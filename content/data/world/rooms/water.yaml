@@ -1,0 +1,825 @@
+# water: the harbor, the lake docks, the pump house
+# migrated from the v1 interior configs (.dev/seed-map-generator/lib/config/{interiors,floors,furniture}, bunkers, networks); see _common.yaml
+
+# Port warehouse — v1 kind warehouse
+# art from v1 warehouseInteriors.floor
+- id: harbor-port-warehouse-floor
+  nameKey: room.harbor-port-warehouse-floor.name
+  area: harbor
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [15, 16], height: [12, 13] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-corrugated.json: 0.7
+      /art/world/indoor/interior-walls/indoor-rooms-cinderblock.json: 0.3
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-corrugated-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-cinderblock-ext.json
+    partitions: {}
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/concrete-floor.png: 0.7
+      /art/world/indoor/interior-floors/concrete-military.png: 0.3
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-corrugated.json
+    chance: 0.7
+    count: [1, 2]
+    shapes: { elevation: 3, indent: 1.5, pit: 0.7, bay: 0.8, block: 1.2 }
+    liquid: { water: 1 }
+    railChance: 0.85
+  props:
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: forklift-husk-vertical, chance: 0.6, at: [open], zone: '', skins: { ransacked: { forklift-husk-vertical: 0.5, forklift-husk-burnt-vertical: 0.5 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-stocked-horizontal, chance: 0.35, at: [aisle], zone: '', skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-sparse-horizontal, chance: 0.25, at: [aisle], zone: '', skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-empty-horizontal, chance: 0.05, at: [aisle], zone: '', skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-stocked-short-horizontal, chance: 0.2, at: [aisle], zone: '', skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-sparse-short-horizontal, chance: 0.15, at: [aisle], zone: '', skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.5, kinds: { doormat_worn: 0.75, doormat: 0.25 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.75, kinds: { hazard_stripe_ew: 2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.85, kinds: { aisle_line_ew: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.6, kinds: { pallet_ghost: 2 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0.15, kinds: { oil_slick: 1 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0.05, kinds: { oil_stain: 2, oil_drip: 2, tire_marks: 3, grime: 2, sawdust: 1.5, drain_grate: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.06, kinds: { pallet_shadow: 3, forklift_tracks: 3, shrink_wrap: 1.5, pallet_boards: 0.8 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.025, kinds: { cardboard: 3, wrappers: 1, boot_prints: 1.5, receipts: 0.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0, kinds: { tin_cans: 4, splinters: 2, grit: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/dock-floor-decals.png, chance: 0.08, kinds: { damp_rot: 2, water_puddle: 2, rope_scrap: 1, fish_scales: 1, grime: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { window_clerestory: 0.66, window_clerestory_broken: 0.12, window_high: 0.018, window_high_boarded: 0.03, window_high_broken: 0.02, vent: 0.08, pipe: 0.08, stain: 0.14, crack: 0.06, oil_sign: 0.03, window_blinds: 0.04, forklift_sign: 0.02 }
+    lore: [rollup_door_tall_west, rollup_door_tall, rollup_door_tall_east, dock_number, safety_first, safety_first_torn]
+  containers: { cardboard_box_pile: 1.2, wooden_crate: 0.8, metal_crate: 0.5, metal_box: 0.6, supply_crate_stack: 0.3, metal_barrel: 0.3 }
+
+# Port warehouse — v1 kind warehouse: zone dock of the same map
+# art from v1 warehouseInteriors.dock
+- id: harbor-port-warehouse-dock
+  nameKey: room.harbor-port-warehouse-dock.name
+  area: harbor
+  depth: 1
+  parent: harbor-port-warehouse-floor
+  entry: doorway
+  chance: 1
+  joins: []
+  size: { width: [4, 5], height: [8, 8] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-corrugated.json: 0.6
+      /art/world/indoor/interior-walls/indoor-rooms-cinderblock.json: 0.4
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-corrugated-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-cinderblock-ext.json
+    partitions: {}
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/concrete-floor.png: 0.7
+      /art/world/indoor/interior-floors/concrete-military.png: 0.3
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-corrugated.json
+    chance: 0.7
+    count: [1, 2]
+    shapes: { elevation: 3, indent: 1.5, pit: 0.7, bay: 0.8, block: 1.2 }
+    liquid: { water: 1 }
+    railChance: 0.85
+  props:
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: pallet-wrapped-tower, chance: 1, at: [side, open], zone: '', skins: { ransacked: { pallet-wrapped-tower-torn: 0.7, pallet-wrapped-tower: 0.3 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: crate-stack-wooden, chance: 0.7, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: pallet-stack-variation-1, chance: 0.5, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: pallet-stack-variation-2, chance: 0.5, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: pallet-flat-variation-1, chance: 0.3, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: pallet-flat-variation-2, chance: 0.3, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/retail-props.json, object: box-pallet-horizontal, chance: 0.6, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: pallet-jack, chance: 0.75, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: oil-drum-rusty, chance: 0.4, at: [side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: forklift-husk-vertical, chance: 0.2, at: [open], zone: '', skins: { ransacked: { forklift-husk-vertical: 0.5, forklift-husk-burnt-vertical: 0.5 } } }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.5, kinds: { doormat_worn: 0.75, doormat: 0.25 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.5, kinds: { hazard_stripe_ew: 2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0, kinds: { aisle_line_ew: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.7, kinds: { pallet_ghost: 2 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0.2, kinds: { oil_slick: 1 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0.05, kinds: { oil_stain: 2, oil_drip: 2, tire_marks: 3, grime: 2, sawdust: 1.5, drain_grate: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.06, kinds: { pallet_shadow: 4.5, forklift_tracks: 3, shrink_wrap: 1.5, pallet_boards: 1.2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.025, kinds: { cardboard: 3, wrappers: 1, boot_prints: 1.5, receipts: 0.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0, kinds: { tin_cans: 4, splinters: 2, grit: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/dock-floor-decals.png, chance: 0.08, kinds: { damp_rot: 2, water_puddle: 2, rope_scrap: 1, fish_scales: 1, grime: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { vent: 0.08, pipe: 0.08, stain: 0.14, crack: 0.06, oil_sign: 0.03, window_blinds: 0.04, forklift_sign: 0.06 }
+    lore: [forklift_sign, rollup_door_tall_west, rollup_door_tall, rollup_door_tall_east, dock_number]
+  containers: { cardboard_box_pile: 1.2, wooden_crate: 0.8, metal_crate: 0.5, metal_box: 0.6, supply_crate_stack: 0.3, metal_barrel: 0.3 }
+
+# Port warehouse — v1 kind warehouse: zone office of the same map
+# art from v1 warehouseInteriors.office
+- id: harbor-port-warehouse-office
+  nameKey: room.harbor-port-warehouse-office.name
+  area: harbor
+  depth: 1
+  parent: harbor-port-warehouse-floor
+  entry: doorway
+  chance: 1
+  joins: []
+  size: { width: [4, 5], height: [4, 5] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-cinderblock-painted.json: 0.5
+      /art/world/indoor/interior-walls/indoor-rooms-stud-plywood.json: 0.3
+      /art/world/indoor/interior-walls/indoor-rooms-drywall-commercial.json: 0.2
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-cinderblock-painted-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-stud-plywood-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-drywall-commercial-ext.json
+    partitions: {}
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/vinyl-plain.png: 0.6
+      /art/world/indoor/interior-floors/linoleum.png: 0.4
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-cinderblock-painted.json
+    chance: 0.7
+    count: [1, 2]
+    shapes: { elevation: 3, indent: 1.5, pit: 0.7, bay: 0.8, block: 1.2 }
+    liquid: { water: 1 }
+    railChance: 0.85
+  props:
+    - { sheet: /art/world/indoor/props/police-props.json, object: bullpen-desk-terminal-horizontal, chance: 1, at: [wall], zone: '', skins: { ransacked: { bullpen-desk-terminal-ransacked-horizontal: 0.7, bullpen-desk-terminal-horizontal: 0.3 } } }
+    - { sheet: /art/world/indoor/props/police-props.json, object: office-chair-facing-north, chance: 0.9, at: ['foot:desk'], zone: '', skins: { ransacked: { office-chair-toppled: 0.5, office-chair-facing-north: 0.5 } } }
+    - { sheet: /art/world/indoor/props/station-furniture.json, object: filing-cabinet-metal, chance: 0.85, at: ['beside:desk', wall, side], zone: '', skins: { ransacked: { filing-cabinet-metal-ransacked: 0.7, filing-cabinet-metal: 0.3 } } }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.5, kinds: { doormat_worn: 0.75, doormat: 0.25 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0, kinds: { hazard_stripe_ew: 2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0, kinds: { aisle_line_ew: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0, kinds: { pallet_ghost: 2 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0, kinds: { oil_slick: 1 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0.05, kinds: { oil_stain: 0.4, oil_drip: 0.4, grime: 2, sawdust: 0.45 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.06, kinds: { shrink_wrap: 0.3 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.025, kinds: { cardboard: 0.9, wrappers: 1.5, boot_prints: 1.5, receipts: 2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0, kinds: { tin_cans: 1.2, grit: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/dock-floor-decals.png, chance: 0.08, kinds: { damp_rot: 2, water_puddle: 2, rope_scrap: 1, fish_scales: 1, grime: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { window_high: 0.036, window_high_boarded: 0.03, window_high_broken: 0.02, vent: 0.08, pipe: 0.024, stain: 0.14, crack: 0.06, calendar: 0.12, window_blinds: 0.16 }
+    lore: [rollup_door_tall_west, rollup_door_tall, rollup_door_tall_east, dock_number]
+  containers: { cardboard_box_pile: 1.2, wooden_crate: 0.8, metal_crate: 0.5, metal_box: 0.6, supply_crate_stack: 0.3, metal_barrel: 0.3 }
+
+# Transit shed (reuse v1 warehouse dock)
+# art from v1 warehouseInteriors.dock
+- id: harbor-transit-shed
+  nameKey: room.harbor-transit-shed.name
+  area: harbor
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [4, 5], height: [8, 8] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-corrugated.json: 0.6
+      /art/world/indoor/interior-walls/indoor-rooms-cinderblock.json: 0.4
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-corrugated-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-cinderblock-ext.json
+    partitions: {}
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/concrete-floor.png: 0.7
+      /art/world/indoor/interior-floors/concrete-military.png: 0.3
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-corrugated.json
+    chance: 0.7
+    count: [1, 2]
+    shapes: { elevation: 3, indent: 1.5, pit: 0.7, bay: 0.8, block: 1.2 }
+    liquid: { water: 1 }
+    railChance: 0.85
+  props:
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: pallet-wrapped-tower, chance: 1, at: [side, open], zone: '', skins: { ransacked: { pallet-wrapped-tower-torn: 0.7, pallet-wrapped-tower: 0.3 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: crate-stack-wooden, chance: 0.7, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: pallet-stack-variation-1, chance: 0.5, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: pallet-stack-variation-2, chance: 0.5, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: pallet-flat-variation-1, chance: 0.3, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: pallet-flat-variation-2, chance: 0.3, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/retail-props.json, object: box-pallet-horizontal, chance: 0.6, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: pallet-jack, chance: 0.75, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: oil-drum-rusty, chance: 0.4, at: [side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: forklift-husk-vertical, chance: 0.2, at: [open], zone: '', skins: { ransacked: { forklift-husk-vertical: 0.5, forklift-husk-burnt-vertical: 0.5 } } }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.5, kinds: { doormat_worn: 0.75, doormat: 0.25 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.5, kinds: { hazard_stripe_ew: 2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0, kinds: { aisle_line_ew: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.7, kinds: { pallet_ghost: 2 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0.2, kinds: { oil_slick: 1 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0.05, kinds: { oil_stain: 2, oil_drip: 2, tire_marks: 3, grime: 2, sawdust: 1.5, drain_grate: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.06, kinds: { pallet_shadow: 4.5, forklift_tracks: 3, shrink_wrap: 1.5, pallet_boards: 1.2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.025, kinds: { cardboard: 3, wrappers: 1, boot_prints: 1.5, receipts: 0.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0, kinds: { tin_cans: 4, splinters: 2, grit: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/dock-floor-decals.png, chance: 0.08, kinds: { damp_rot: 2, water_puddle: 2, rope_scrap: 1, fish_scales: 1, grime: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { vent: 0.08, pipe: 0.08, stain: 0.14, crack: 0.06, oil_sign: 0.03, window_blinds: 0.04, forklift_sign: 0.06 }
+    lore: [forklift_sign, rollup_door_tall_west, rollup_door_tall, rollup_door_tall_east, dock_number]
+  containers: { cardboard_box_pile: 1.2, wooden_crate: 0.8, metal_crate: 0.5, metal_box: 0.6, supply_crate_stack: 0.3, metal_barrel: 0.3 }
+
+# Container freight station (reuse v1 warehouse)
+# art from v1 warehouseInteriors.floor+dock
+- id: harbor-container-freight-station
+  nameKey: room.harbor-container-freight-station.name
+  area: harbor
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [4, 16], height: [8, 13] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-corrugated.json: 0.65
+      /art/world/indoor/interior-walls/indoor-rooms-cinderblock.json: 0.35
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-corrugated-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-cinderblock-ext.json
+    partitions: {}
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/concrete-floor.png: 0.7
+      /art/world/indoor/interior-floors/concrete-military.png: 0.3
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-corrugated.json
+    chance: 0.7
+    count: [1, 2]
+    shapes: { elevation: 3, indent: 1.5, pit: 0.7, bay: 0.8, block: 1.2 }
+    liquid: { water: 1 }
+    railChance: 0.85
+  props:
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: forklift-husk-vertical, chance: 0.6, at: [open], zone: floor, skins: { ransacked: { forklift-husk-vertical: 0.5, forklift-husk-burnt-vertical: 0.5 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-stocked-horizontal, chance: 0.35, at: [aisle], zone: floor, skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-sparse-horizontal, chance: 0.25, at: [aisle], zone: floor, skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-empty-horizontal, chance: 0.05, at: [aisle], zone: floor, skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-stocked-short-horizontal, chance: 0.2, at: [aisle], zone: floor, skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-sparse-short-horizontal, chance: 0.15, at: [aisle], zone: floor, skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: pallet-wrapped-tower, chance: 1, at: [side, open], zone: dock, skins: { ransacked: { pallet-wrapped-tower-torn: 0.7, pallet-wrapped-tower: 0.3 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: crate-stack-wooden, chance: 0.7, at: [side, open], zone: dock, skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: pallet-stack-variation-1, chance: 0.5, at: [side, open], zone: dock, skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: pallet-stack-variation-2, chance: 0.5, at: [side, open], zone: dock, skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: pallet-flat-variation-1, chance: 0.3, at: [side, open], zone: dock, skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: pallet-flat-variation-2, chance: 0.3, at: [side, open], zone: dock, skins: {} }
+    - { sheet: /art/world/indoor/props/retail-props.json, object: box-pallet-horizontal, chance: 0.6, at: [side, open], zone: dock, skins: {} }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: pallet-jack, chance: 0.75, at: [side, open], zone: dock, skins: {} }
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: oil-drum-rusty, chance: 0.4, at: [side], zone: dock, skins: {} }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: forklift-husk-vertical, chance: 0.2, at: [open], zone: dock, skins: { ransacked: { forklift-husk-vertical: 0.5, forklift-husk-burnt-vertical: 0.5 } } }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.5, kinds: { doormat_worn: 0.75, doormat: 0.25 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.75, kinds: { hazard_stripe_ew: 2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.85, kinds: { aisle_line_ew: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.7, kinds: { pallet_ghost: 2 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0.2, kinds: { oil_slick: 1 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0.05, kinds: { oil_stain: 2, oil_drip: 2, tire_marks: 3, grime: 2, sawdust: 1.5, drain_grate: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.06, kinds: { pallet_shadow: 4.5, forklift_tracks: 3, shrink_wrap: 1.5, pallet_boards: 1.2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.025, kinds: { cardboard: 3, wrappers: 1, boot_prints: 1.5, receipts: 0.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0, kinds: { tin_cans: 4, splinters: 2, grit: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/dock-floor-decals.png, chance: 0.08, kinds: { damp_rot: 2, water_puddle: 2, rope_scrap: 1, fish_scales: 1, grime: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { vent: 0.08, pipe: 0.08, stain: 0.14, crack: 0.06, oil_sign: 0.03, window_blinds: 0.04, forklift_sign: 0.06 }
+    lore: [forklift_sign, rollup_door_tall_west, rollup_door_tall, rollup_door_tall_east, dock_number, safety_first, safety_first_torn]
+  containers: { cardboard_box_pile: 1.2, wooden_crate: 0.8, metal_crate: 0.5, metal_box: 0.6, supply_crate_stack: 0.3, metal_barrel: 0.3 }
+
+# Cold store (reuse v1 supermarket freezer)
+# art from v1 citySupermarketInteriors.freezer
+- id: harbor-cold-store
+  nameKey: room.harbor-cold-store.name
+  area: harbor
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [6, 6], height: [9, 9] }
+  skins: { abandoned: 0.35, looted: 0.65 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-steel.json: 0.6
+      /art/world/indoor/interior-walls/indoor-rooms-concrete.json: 0.4
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-steel-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-concrete-ext.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-glass.json: 0.15
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/freezer-floor.png: 0.85
+      /art/world/indoor/interior-floors/vinyl-plain.png: 0.15
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-steel.json
+    chance: 0.35
+    count: [1, 1]
+    shapes: { elevation: 2, indent: 2, pool: 0.6 }
+    liquid: { water: 1, sewer-sludge: 0.6 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/grocery-props.json, object: freezer-island-horizontal, chance: 1, at: [aisle, open], zone: '', skins: { abandoned: { freezer-island-horizontal: 0.4, freezer-island-spoiled-horizontal: 0.6 }, looted: { freezer-island-spoiled-horizontal: 1 } } }
+    - { sheet: /art/world/indoor/props/diner-props.json, object: freezer-shelf-vertical, chance: 0.4, at: [side], zone: '', skins: { looted: { freezer-shelf-looted-vertical: 1 } } }
+    - { sheet: /art/world/indoor/props/diner-props.json, object: freezer-shelf-looted-vertical, chance: 0.4, at: [side], zone: '', skins: { looted: { freezer-shelf-looted-vertical: 1 } } }
+    - { sheet: /art/world/indoor/props/grocery-props.json, object: milk-crate-stack, chance: 0.4, at: [side, open], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.85, kinds: { doormat_worn: 0.5, doormat_red: 0.3, doormat: 0.2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.7, kinds: { counter_mat: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.08, kinds: { receipts: 1.2, wrappers: 2.5, scuff_marks: 2, boot_prints: 2, grime: 3, water_stain: 6, cardboard: 0.8, grit: 0.8 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.07, kinds: {} }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-stains.png, chance: 0.02, kinds: { blood: 1, grime: 2, glass: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.35
+    kinds: { poster: 0.06, stain: 0.08, crack: 0.05, outlet: 0.03, lotto_sign: 0.04, ice_cold_sign: 0.06, wall_clock: 0.03, vent: 0.06, extinguisher: 0.03 }
+    lore: []
+  containers: { cardboard_box_pile: 1.4, metal_box: 0.5, supply_crate_stack: 0.4, wooden_crate: 0.2 }
+
+# Customs (reuse v1 police lobby)
+# art from v1 policeInteriors.lobby
+- id: harbor-customs
+  nameKey: room.harbor-customs.name
+  area: harbor
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [5, 6], height: [9, 10] }
+  skins: { abandoned: 0.5, ransacked: 0.5 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-cinderblock-painted.json: 0.6
+      /art/world/indoor/interior-walls/indoor-rooms-drywall-commercial.json: 0.4
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-cinderblock-painted-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-drywall-commercial-ext.json
+    partitions: {}
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/linoleum-green.png: 0.85
+      /art/world/indoor/interior-floors/vinyl-plain.png: 0.15
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-cinderblock-painted.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/motel-furniture.json, object: front-desk-horizontal, chance: 1, at: [open, wall], zone: '', skins: { ransacked: { front-desk-ransacked-horizontal: 0.75, front-desk-horizontal: 0.25 } } }
+    - { sheet: /art/world/indoor/props/police-props.json, object: office-chair, chance: 0.5, at: [side], zone: '', skins: { ransacked: { office-chair-toppled: 0.6, office-chair: 0.4 } } }
+    - { sheet: /art/world/indoor/props/station-furniture.json, object: filing-cabinet-metal, chance: 0.5, at: [side, wall], zone: '', skins: { ransacked: { filing-cabinet-metal-ransacked: 0.7, filing-cabinet-metal: 0.3 } } }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.75, kinds: { doormat_worn: 0.6, doormat: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-stains.png, chance: 0.06, kinds: { boot_prints: 3, paper: 2.5, water_stain: 2, grime: 1.5, water_stain_large: 0.5, plaster: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { wanted_posters: 0.12, wanted_posters_torn: 0.04, poster: 0.1, calendar: 0.04, window_blinds: 0.14, window_blinds_broken: 0.04, window_dark: 0.06, stain: 0.08, crack: 0.05, outlet: 0.03, light_switch: 0.03 }
+    lore: [wanted_posters, wanted_posters_torn]
+  containers: { metal_box: 1.3, ammo_crate_stack: 0.5, cardboard_box_pile: 0.6 }
+
+# Harbor master office (reuse v1 warehouse office)
+# art from v1 warehouseInteriors.office
+- id: harbor-harbor-master-office
+  nameKey: room.harbor-harbor-master-office.name
+  area: harbor
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [4, 5], height: [4, 5] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-wood-panel.json: 0.6
+      /art/world/indoor/interior-walls/indoor-rooms-drywall-painted.json: 0.4
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-wood-panel-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-drywall-painted-ext.json
+    partitions: {}
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/vinyl-plain.png: 0.6
+      /art/world/indoor/interior-floors/linoleum.png: 0.4
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-wood-panel.json
+    chance: 0.7
+    count: [1, 2]
+    shapes: { elevation: 3, indent: 1.5, pit: 0.7, bay: 0.8, block: 1.2 }
+    liquid: { water: 1 }
+    railChance: 0.85
+  props:
+    - { sheet: /art/world/indoor/props/police-props.json, object: bullpen-desk-terminal-horizontal, chance: 1, at: [wall], zone: '', skins: { ransacked: { bullpen-desk-terminal-ransacked-horizontal: 0.7, bullpen-desk-terminal-horizontal: 0.3 } } }
+    - { sheet: /art/world/indoor/props/police-props.json, object: office-chair-facing-north, chance: 0.9, at: ['foot:desk'], zone: '', skins: { ransacked: { office-chair-toppled: 0.5, office-chair-facing-north: 0.5 } } }
+    - { sheet: /art/world/indoor/props/station-furniture.json, object: filing-cabinet-metal, chance: 0.85, at: ['beside:desk', wall, side], zone: '', skins: { ransacked: { filing-cabinet-metal-ransacked: 0.7, filing-cabinet-metal: 0.3 } } }
+    - { sheet: /art/world/outdoor/structures/props/dock-props.json, object: rope-coil, chance: 0.6, at: [], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.5, kinds: { doormat_worn: 0.75, doormat: 0.25 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0, kinds: { hazard_stripe_ew: 2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0, kinds: { aisle_line_ew: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0, kinds: { pallet_ghost: 2 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0, kinds: { oil_slick: 1 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0.05, kinds: { oil_stain: 0.4, oil_drip: 0.4, grime: 2, sawdust: 0.45 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.06, kinds: { shrink_wrap: 0.3 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.025, kinds: { cardboard: 0.9, wrappers: 1.5, boot_prints: 1.5, receipts: 2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0, kinds: { tin_cans: 1.2, grit: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { window_high: 0.036, window_high_boarded: 0.03, window_high_broken: 0.02, vent: 0.08, pipe: 0.024, stain: 0.14, crack: 0.06, calendar: 0.12, window_blinds: 0.16, life_ring: 1.5, fishing_net: 1, wall_map: 1 }
+    lore: [rollup_door_tall_west, rollup_door_tall, rollup_door_tall_east, dock_number]
+  containers: { cardboard_box_pile: 1.2, wooden_crate: 0.8, metal_crate: 0.5, metal_box: 0.6, supply_crate_stack: 0.3, metal_barrel: 0.3 }
+
+# Ship hold (new)
+# art from v1 warehouseInteriors.floor
+- id: harbor-ship-hold
+  nameKey: room.harbor-ship-hold.name
+  area: harbor
+  depth: 1
+  parent: ''
+  entry: hatch
+  chance: 1
+  joins: []
+  size: { width: [15, 16], height: [12, 13] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-steel.json: 0.6
+      /art/world/indoor/interior-walls/indoor-rooms-bunker-steel.json: 0.4
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-steel-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-bunker-steel-ext.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-glass.json: 0.15
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/metal-grate.png: 0.5
+      /art/world/indoor/interior-floors/bunker-plate.png: 0.5
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-steel.json
+    chance: 0.7
+    count: [1, 2]
+    shapes: { elevation: 3, indent: 1.5, pit: 0.7, bay: 0.8, block: 1.2 }
+    liquid: { water: 1 }
+    railChance: 0.85
+  props:
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: forklift-husk-vertical, chance: 0.6, at: [open], zone: '', skins: { ransacked: { forklift-husk-vertical: 0.5, forklift-husk-burnt-vertical: 0.5 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-stocked-horizontal, chance: 0.35, at: [aisle], zone: '', skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-sparse-horizontal, chance: 0.25, at: [aisle], zone: '', skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-empty-horizontal, chance: 0.05, at: [aisle], zone: '', skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-stocked-short-horizontal, chance: 0.2, at: [aisle], zone: '', skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+    - { sheet: /art/world/indoor/props/warehouse-props.json, object: warehouse-rack-sparse-short-horizontal, chance: 0.15, at: [aisle], zone: '', skins: { ransacked: { warehouse-rack-sparse-horizontal: 0.25, warehouse-rack-empty-horizontal: 0.25, warehouse-rack-toppled-horizontal: 0.2, warehouse-rack-sparse-short-horizontal: 0.15, warehouse-rack-empty-short-horizontal: 0.15 } } }
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: cargo-net-pile, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): cargo-net-pile
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: hull-rib, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): hull-rib
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: ship-ladder, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): ship-ladder
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.5, kinds: { doormat_worn: 0.75, doormat: 0.25 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.75, kinds: { hazard_stripe_ew: 2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.85, kinds: { aisle_line_ew: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.6, kinds: { pallet_ghost: 2 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0.15, kinds: { oil_slick: 1 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0.05, kinds: { oil_stain: 2, oil_drip: 2, tire_marks: 3, grime: 2, sawdust: 1.5, drain_grate: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/warehouse-floor-decals.png, chance: 0.06, kinds: { pallet_shadow: 3, forklift_tracks: 3, shrink_wrap: 1.5, pallet_boards: 0.8 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.025, kinds: { cardboard: 3, wrappers: 1, boot_prints: 1.5, receipts: 0.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0, kinds: { tin_cans: 4, splinters: 2, grit: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { vent: 0.08, pipe: 0.08, stain: 0.14, crack: 0.06, oil_sign: 0.03, forklift_sign: 0.02, pipe_run: 1.5, oil_streaks: 1.5, water_line: 1 }
+    lore: [rollup_door_tall_west, rollup_door_tall, rollup_door_tall_east, dock_number, safety_first, safety_first_torn]
+  containers: { cardboard_box_pile: 1.2, wooden_crate: 0.8, metal_crate: 0.5, metal_box: 0.6, supply_crate_stack: 0.3, metal_barrel: 0.3 }
+
+# v1 kind boathouse
+# art from v1 boathouseInteriors.slip
+- id: lake-docks-boathouse-slip
+  nameKey: room.lake-docks-boathouse-slip.name
+  area: lake-docks
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [8, 10], height: [2, 3] }
+  skins: { abandoned: 0.45, ransacked: 0.3, rotted: 0.25 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-weathered-plank.json: 1
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-weathered-plank-ext.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): swamp-water floor
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-weathered-plank.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/outdoor/structures/props/dock-props.json, object: rowboat-moored-horizontal, chance: 0.95, at: [water], zone: '', skins: { ransacked: { rowboat-swamped-horizontal: 0.6, rowboat-moored-horizontal: 0.4 }, rotted: { rowboat-swamped-horizontal: 1 } } }
+    - { sheet: /art/world/outdoor/biome/props/woods-props.json, object: rowboat-half-sunk-horizontal, chance: 0, at: [water], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/dock-floor-decals.png, chance: 1, kinds: { dock_edge: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/dock-floor-decals.png, chance: 0.08, kinds: { damp_rot: 2, water_puddle: 2, fish_scales: 1.5, rope_scrap: 1, algae_slime: 1, rot_hole: 0.5, grime: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0, kinds: { tin_cans: 2, wrappers: 2, cigarette_butts: 1.5, burnt_paper: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { lantern_hook: 0.2, life_ring: 0.1, fishing_net: 0.04, window_shuttered: 0.15, window_boarded: 0.1, window_dark: 0.08, stain: 0.2, crack: 0.08 }
+    lore: []
+  containers: { toolbox: 1.5, wooden_crate: 1, wooden_barrel: 0.6 }
+
+# v1 kind boathouse: zone dock of the same map
+# art from v1 boathouseInteriors.dock
+- id: lake-docks-boathouse-dock
+  nameKey: room.lake-docks-boathouse-dock.name
+  area: lake-docks
+  depth: 1
+  parent: lake-docks-boathouse-slip
+  entry: doorway
+  chance: 1
+  joins: []
+  size: { width: [8, 10], height: [4, 4] }
+  skins: { abandoned: 0.45, ransacked: 0.3, rotted: 0.25 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-weathered-plank.json: 1
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-weathered-plank-ext.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): dock-plank floor
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.85
+      /art/world/indoor/interior-floors/rustic-plank.png: 0.15
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-weathered-plank.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/outdoor/structures/props/dock-props.json, object: fish-cleaning-table-horizontal, chance: 0.9, at: [wall, side], zone: '', skins: { ransacked: { fish-cleaning-table-ransacked-horizontal: 0.7, fish-cleaning-table-horizontal: 0.3 }, rotted: { fish-cleaning-table-rotted-horizontal: 0.7, fish-cleaning-table-ransacked-horizontal: 0.3 } } }
+    - { sheet: /art/world/outdoor/structures/props/dock-props.json, object: tackle-box, chance: 0.85, at: ['beside:table', wall, side], zone: '', skins: { ransacked: { tackle-box-spilled: 0.7, tackle-box: 0.3 }, rotted: { tackle-box-spilled: 0.5, tackle-box: 0.5 } } }
+    - { sheet: /art/world/outdoor/structures/props/dock-props.json, object: crab-traps-stacked, chance: 0.6, at: [wall, side], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/dock-props.json, object: rope-coil, chance: 0.7, at: [side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/dock-props.json, object: bait-bucket, chance: 0.5, at: ['beside:table', side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/dock-props.json, object: crab-trap, chance: 0.5, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/garage-props.json, object: gas-can, chance: 0.35, at: [side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/cellar-props.json, object: battery-lantern, chance: 0.35, at: [side, wall], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/dock-floor-decals.png, chance: 1, kinds: { dock_edge: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/dock-floor-decals.png, chance: 0.08, kinds: { damp_rot: 2, water_puddle: 2, fish_scales: 1.5, rope_scrap: 1, algae_slime: 1, rot_hole: 0.5, grime: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0, kinds: { tin_cans: 2, wrappers: 2, cigarette_butts: 1.5, burnt_paper: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { lantern_hook: 0.2, life_ring: 0.1, fishing_net: 0.04, window_shuttered: 0.15, window_boarded: 0.1, window_dark: 0.08, stain: 0.2, crack: 0.08 }
+    lore: [fishing_net, fishing_rods, fishing_rods_empty]
+  containers: { toolbox: 1.5, wooden_crate: 1, wooden_barrel: 0.6 }
+
+# v1 kind stilt-shack
+# art from v1 stiltShackInteriors.room
+- id: lake-docks-stilt-shack
+  nameKey: room.lake-docks-stilt-shack.name
+  area: lake-docks
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [6, 7], height: [5, 5] }
+  skins: { abandoned: 0.5, ransacked: 0.3, rotted: 0.2 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-weathered-plank.json: 1
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-weathered-plank-ext.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): dock-plank floor
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.8
+      /art/world/indoor/interior-floors/rustic-plank.png: 0.2
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-weathered-plank.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/bunker-props.json, object: cot-vertical, chance: 1, at: [wall, side], zone: '', skins: { ransacked: { cot-bare-vertical: 1 }, rotted: { cot-bare-vertical: 0.5, cot-vertical: 0.5 } } }
+    - { sheet: /art/world/outdoor/structures/props/dock-props.json, object: hermit-journal-crate, chance: 1, at: ['beside:bed', side, wall], zone: '', skins: { ransacked: { hermit-journal-crate-ransacked: 1 } } }
+    - { sheet: /art/world/indoor/props/cabin-furniture.json, object: wood-stove, chance: 0.9, at: [wall, side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/cabin-furniture.json, object: firewood-pile, chance: 0.5, at: ['beside:stove', side], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/dock-props.json, object: bait-bucket, chance: 0.6, at: [side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/dock-props.json, object: crab-traps-stacked, chance: 0.5, at: [wall, side], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/dock-props.json, object: tackle-box, chance: 0.4, at: [side, wall], zone: '', skins: { ransacked: { tackle-box-spilled: 1 }, rotted: { tackle-box-spilled: 0.5, tackle-box: 0.5 } } }
+    - { sheet: /art/world/indoor/props/shanty-props.json, object: cans-pile, chance: 0.4, at: [side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/cellar-props.json, object: battery-lantern, chance: 0.3, at: [side, wall], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/dock-floor-decals.png, chance: 0.1, kinds: { damp_rot: 3, water_puddle: 1.5, fish_scales: 2, fish_guts: 0.5, rope_scrap: 1, algae_slime: 1, grime: 1.5, rot_hole: 0.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.08, kinds: { tin_cans: 3, cigarette_butts: 2, burnt_paper: 2, blanket_scrap: 1, wrappers: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.4
+    kinds: { dried_fish: 0.25, lantern_hook: 0.15, fishing_rods: 0.08, scrawled_notes: 0.1, window_shuttered: 0.12, window_boarded: 0.1, stain: 0.2, crack: 0.08 }
+    lore: [conspiracy_wall, conspiracy_wall_torn, fishing_net]
+  containers: { wooden_crate: 1.2, cardboard_box_pile: 0.8, toolbox: 0.6 }
+
+# v1 kind pump-house
+# art from v1 pumpHouseInteriors.pump
+- id: pump-house-pump-house-pump
+  nameKey: room.pump-house-pump-house-pump.name
+  area: pump-house
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [6, 7], height: [3, 5] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-concrete.json: 0.45
+      /art/world/indoor/interior-walls/indoor-rooms-cinderblock.json: 0.35
+      /art/world/indoor/interior-walls/indoor-rooms-steel.json: 0.2
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-concrete-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-cinderblock-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-steel-ext.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-glass.json: 0.05
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/concrete-floor.png: 0.55
+      /art/world/indoor/interior-floors/concrete-military.png: 0.35
+      /art/world/indoor/interior-floors/metal-grate.png: 0.1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-concrete.json
+    chance: 0.35
+    count: [1, 1]
+    shapes: { elevation: 2, indent: 2, pool: 0.6 }
+    liquid: { water: 1, sewer-sludge: 0.6 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/utility-props.json, object: pump-machinery, chance: 0.95, at: [open, wall, south], zone: '', skins: { abandoned: { pump-machinery: 0.7, pump-machinery-wrecked: 0.3 }, ransacked: { pump-machinery-wrecked: 0.7, pump-machinery: 0.3 } } }
+    - { sheet: /art/world/indoor/props/utility-props.json, object: generator-broken, chance: 0.85, at: [south, wall, side], zone: '', skins: { abandoned: { generator-broken: 0.6, generator-running: 0.4 } } }
+    - { sheet: /art/world/indoor/props/utility-props.json, object: gauge-panel, chance: 0.75, at: [side, wall], zone: '', skins: { ransacked: { gauge-panel-smashed: 0.7, gauge-panel: 0.3 } } }
+    - { sheet: /art/world/indoor/props/utility-props.json, object: valve-station, chance: 0.6, at: [wall, side, south], zone: '', skins: { ransacked: { valve-station-broken: 0.6, valve-station: 0.4 } } }
+    - { sheet: /art/world/indoor/props/utility-props.json, object: spare-parts-crate, chance: 0.7, at: [side, south, wall], zone: '', skins: { ransacked: { spare-parts-crate-rifled: 0.75, spare-parts-crate: 0.25 } } }
+    - { sheet: /art/world/indoor/props/garage-props.json, object: tool-chest-rolling, chance: 0.3, at: [side, south], zone: '', skins: { ransacked: { tool-chest-rolling-ransacked: 0.75, tool-chest-rolling: 0.25 } } }
+    - { sheet: /art/world/indoor/props/garage-props.json, object: parts-shelving-vertical, chance: 0.35, at: [side], zone: '', skins: { ransacked: { parts-shelving-looted-vertical: 0.7, parts-shelving-vertical: 0.3 } } }
+    - { sheet: /art/world/indoor/props/garage-props.json, object: jerry-cans-olive, chance: 0.225, at: [south, side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/garage-props.json, object: gas-can, chance: 0.225, at: [south, side], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/utility-floor-decals.png, chance: 0.35, kinds: { maintenance_hatch: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/utility-floor-decals.png, chance: 0.08, kinds: { pipe_stub: 1.5, pipe_stub_open: 0.4, cable_floor: 0.8, sump_grate: 0.8, hatch_round: 0.4, hatch_square: 0.3, water_puddle: 2, drip_puddle: 1.5, rust_stain: 2, coolant_spill: 0.6, sludge_leak: 0.8, scorch_mark: 0.6, coiled_hose: 0.8, bolts_washers: 1.2, wrench: 0.5, grit: 2.5 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0.05, kinds: { oil_drip: 3, oil_stain: 2, drain_grate: 1, grime: 2 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.6
+    kinds: { pipe_run: 0.5, valve_wheel: 0.15, pressure_gauges: 0.1, transformer_cage: 0.04, high_voltage_sign: 0.03, pipe: 0.06, vent: 0.08, window_high: 0.06, window_high_boarded: 0.03, stain: 0.08, crack: 0.05 }
+    lore: [breaker_panel, breaker_panel_open]
+  containers: { toolbox: 1.2, metal_box: 1, metal_barrel: 0.4, cardboard_box_pile: 0.2 }
+
+# v1 kind pump-house: zone transformer of the same map
+# art from v1 pumpHouseInteriors.transformer
+- id: pump-house-pump-house-transformer
+  nameKey: room.pump-house-pump-house-transformer.name
+  area: pump-house
+  depth: 1
+  parent: pump-house-pump-house-pump
+  entry: doorway
+  chance: 0.33
+  joins: []
+  size: { width: [7, 7], height: [3, 3] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-concrete.json: 0.6
+      /art/world/indoor/interior-walls/indoor-rooms-cinderblock.json: 0.4
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-concrete-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-cinderblock-ext.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-glass.json: 0.05
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/metal-grate.png: 0.5
+      /art/world/indoor/interior-floors/concrete-floor.png: 0.35
+      /art/world/indoor/interior-floors/concrete-military.png: 0.15
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-concrete.json
+    chance: 0.35
+    count: [1, 1]
+    shapes: { elevation: 2, indent: 2, pool: 0.6 }
+    liquid: { water: 1, sewer-sludge: 0.6 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/industrial-props.json, object: transformer-box-olive, chance: 0.7, at: [side], zone: '', skins: { abandoned: { transformer-box-olive: 0.6, transformer-box-rusted: 0.4 }, ransacked: { transformer-box-rusted: 1 } } }
+    - { sheet: /art/world/indoor/props/utility-props.json, object: switchgear-cabinet, chance: 0.85, at: [side], zone: '', skins: { abandoned: { switchgear-cabinet: 0.75, switchgear-cabinet-burnt: 0.25 }, ransacked: { switchgear-cabinet-burnt: 0.65, switchgear-cabinet: 0.35 } } }
+    - { sheet: /art/world/indoor/props/utility-props.json, object: valve-station, chance: 0.7, at: [wall], zone: '', skins: { ransacked: { valve-station-broken: 0.6, valve-station: 0.4 } } }
+    - { sheet: /art/world/indoor/props/utility-props.json, object: spare-parts-crate, chance: 0.4, at: [south, wall], zone: '', skins: { ransacked: { spare-parts-crate-rifled: 1 } } }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/utility-floor-decals.png, chance: 0, kinds: { maintenance_hatch: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/utility-floor-decals.png, chance: 0.08, kinds: { cable_floor: 1.2, water_puddle: 0.4, rust_stain: 0.6, scorch_mark: 1.8, bolts_washers: 0.48, wrench: 0.2, grit: 3.75 } }
+    - { sheet: /art/world/indoor/interior-floors/floor-garage.png, chance: 0.05, kinds: { oil_drip: 1.2, oil_stain: 0.6, grime: 2 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.6
+    kinds: { pipe_run: 0.5, valve_wheel: 0.15, pressure_gauges: 0.1, transformer_cage: 0.04, high_voltage_sign: 0.03, pipe: 0.06, vent: 0.08, window_high: 0.06, window_high_boarded: 0.03, stain: 0.08, crack: 0.05 }
+    lore: [high_voltage_sign]
+  containers: { toolbox: 1.2, metal_box: 1, metal_barrel: 0.4, cardboard_box_pile: 0.2 }

@@ -51,6 +51,11 @@
 #     alwaysOpen: never blocks, and is a map transition from the moment it spawns: a threshold, a ladder, stairs. Needs an instance destination
 #     invisible: draws nothing and is never met: only its transition rectangle (instance width / height). Only with alwaysOpen
 #     triggerInset: shrinks the transition trigger by this many tiles on every side; 0 = none
+#     facing: a map link's front: the side the player stands on to use it, so the side a player coming IN through it lands on, one step
+#       clear of its trigger, facing away from it (north | south | east | west). A south-facing door on a building front lands them south
+#       of it; a door in a room's south wall faces north, into the room. '' = no front (a floor hatch, trapdoor, hole, floor stairs, a
+#       threshold): they land on the nearest open tile beside it. A map instance may override it (MapInteractable.facing: a side door's
+#       east or west) or pin the exact tile (MapInteractable.arrival)
 # TODO_PENDING (spec fields not read by the game yet): requiredTool -> tools toolType + min gatherPower (bare hands when empty; today an
 #   interactable's tool is requiresItemId), isCraftingStation -> recipes station; decor entries are not loaded by the game yet (the
 #   generator reads the areas' props rules and the sheets directly), they are the catalogue the placement task and a breakable pass read
@@ -86,3 +91,4 @@ interactable:
   alwaysOpen: false
   invisible: false
   triggerInset: 0
+  facing: ''

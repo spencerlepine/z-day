@@ -1,0 +1,97 @@
+# schema for every room in this folder: one file per area group (wilderness, rural, spooky, industrial, dry, military, town, water), each a list of rooms
+# every room lists every field below; the value here is the field's type ([] list, {} map, '' text, 0 number, null map or null when unused)
+# enforced by content/content.test.ts
+# a room is one indoor map behind a building door, hatch, ladder or stair: what art it is drawn from, by category. One entry per indoor room
+# of the old area checklist (TODO-AREAS.md), migrated from the v1 interior configs (.dev/seed-map-generator/lib/config/{interiors,floors,furniture}, bunkers.mjs,
+# terrain.mjs / haunted.mjs / mines.mjs networks). The comment above each room names its v1 room type and the v1 config its art comes from;
+# "(new)" marks a checklist room v1 never had, built from the closest v1 room.
+# Art not drawn yet is the folder's sprite-placeholder (.json sheet or .png floor) with a `# TODO(art): <what>` note on the line, as in world/areas
+# fields:
+#   id: <area>-<room>, unique; nameKey -> locales (room.<id>.name); area -> world/areas id the room belongs to
+#   depth: the layer, fixed here (the shapes are procedural, the nesting is not): 1 = behind a door off the overworld, +1 per trapdoor, stair,
+#     ladder, hole or door into a deeper map. Zones of one v1 map are separate rooms at the same depth joined by a doorway. A shared map
+#     counts at the first layer it is reached. .dev/features/map-v2/V1-ROOMS.md documents every v1 room type, link and layer
+#   parent: room id it is entered from ('' = the area's overworld); entry: how (door | doorway | trapdoor | cellar-door | stairs-down | stairs-up |
+#     ladder-up | ladder-down | hole | grate-hole | rope-hole | hatch | manhole | bunker-hatch | bunker-bulkhead | bunker-stairs-down | wall-vent |
+#     mine-adit | mine-drift | mine-ladder-hole | mine-winze | mine-ore-pass | mine-rope | mine-shaft | mine-hatch | vent-shaft | cave-mouth | dirt-hole;
+#     the v1 `interiors.levels.links` names). Map placement and doors are not here
+#   chance: odds the room exists in a given world (v1 level / side-room chance; for an extra zone, the share of v1 floorplans that had it)
+#   joins: more ways into this same map ({ from: room id or '' = overworld, entry, chance }): v1 shared network maps, one map entered
+#     from several places (four mine adits into the galleries, the vent ducts from every bunker level)
+#   size: floor cells inside the walls, { width: [min, max], height: [min, max] } from the v1 floorplans; null = generator's choice (networks, caves)
+#   skins: condition variants -> weight (abandoned, ransacked, rotted, overgrown, ...); a prop's `skins` swap its object per skin
+#   walls: the room's wall art
+#     sheets: interior wall material sheet (/art/world/indoor/interior-walls/indoor-rooms-<material>.json) -> weight; one rolled per room
+#     shapes: shaped re-draws of those materials (indoor-rooms-<material>--<shape>.json; the flat sheet is `flat-90`) -> weight; {} = flat only
+#     extras: overflow / context sheets the materials need (indoor-rooms-<material>-ext decor slots, indoor-wall-extras-<material>--<shape>)
+#     partitions: sheet -> chance a room builds its inner partitions in it instead (cage bars, observation glass)
+#     northDepth: extra face rows on the north wall (0 = one-row walls, 1 = the tall north wall)
+#   floor: sheets: interior floor PNG (/art/world/indoor/interior-floors/<name>.png) -> weight; rugs: rug PNG (interior-floor-decor) -> weight,
+#     rugChance: chance the room lays one
+#   ledges: half-height indoor ledges (raised platforms, indents, pits, pools); sheet: /art/world/shared/cliffs-ledges/indoor-ledges-<material>.json
+#     matching the walls, chance per room (0 = none), count: [min, max], shapes: elevation | indent | pool | pit | bay | block | step -> weight,
+#     liquid: what fills pools (water, sewer-sludge, radioactive-sludge) -> weight, railChance: safety railing on tall drops
+#   props: furniture and fixtures with a hitbox, one rule per object: sheet (object sheet served path) + object (name in it), chance to place it,
+#     at: where (wall, side, open, south, corner, water, beside:<another prop's v1 id>, ...), zone: the v1 floorplan zone ('' = the whole room),
+#     skins: skin -> { object: weight } swapped in for that condition
+#   decor: same shape as props, for small walk-through objects with no hitbox (cobwebs, bones, litter piles; /art/world/indoor/decor)
+#   floorDecals: flat paint on the floor, rules of sheet (interior-floor-decor PNG, or an interior-floors PNG for a stamped floor) + chance per
+#     cell + kinds -> weight (the kinds are the sheet's cells, named as in the v1 floor sets)
+#   wallDecals: sheet (interior-wall-decals/wall-decals.json), chance per plain north-run cell, kinds -> weight (the sheet's tile name minus its
+#     base piece: wall_run_north_<kind>), lore: kinds pinned once per room (plot clues, signs, trims)
+#   containers: loot containers along the walls: containers or world/props id -> weight
+# TODO_PENDING: map placement (door cells, parent links on the map), music / ambience, spawn-tables, loot-table overrides, effects
+id: ''
+nameKey: ''
+area: ''
+depth: 0
+parent: ''
+entry: ''
+chance: 0
+joins:
+  - from: ''
+    entry: ''
+    chance: 0
+size: null
+skins: {}
+walls:
+  sheets: {}
+  shapes: {}
+  extras: []
+  partitions: {}
+  northDepth: 0
+floor:
+  sheets: {}
+  rugs: {}
+  rugChance: 0
+ledges:
+  sheet: ''
+  chance: 0
+  count: []
+  shapes: {}
+  liquid: {}
+  railChance: 0
+props:
+  - sheet: ''
+    object: ''
+    chance: 0
+    at: []
+    zone: ''
+    skins: {}
+decor:
+  - sheet: ''
+    object: ''
+    chance: 0
+    at: []
+    zone: ''
+    skins: {}
+floorDecals:
+  - sheet: ''
+    chance: 0
+    kinds: {}
+wallDecals:
+  sheet: ''
+  chance: 0
+  kinds: {}
+  lore: []
+containers: {}

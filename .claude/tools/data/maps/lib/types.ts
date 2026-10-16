@@ -11,7 +11,7 @@ export interface Point {
   y: number;
 }
 
-export type Plane = string; // 'overworld' or `indoor:<depth>`
+export type Plane = string; // 'overworld' or `indoor:<storey>` (0 ground, +1 up, -1 down)
 
 // Config entries, as listed in lib/config/areas.ts and indoors.ts.
 export interface AreaConfig {
@@ -28,8 +28,9 @@ export interface RoomConfig {
   name: string;
   width: number;
   height: number;
-  door?: string;
-  link?: string;
+  door?: string; // entered from this map: an area (ground storey) or the room above (one storey down)
+  stairs?: string; // entered by stairs up from this room: one storey up
+  link?: string; // joined to this room on its storey
   exits?: string[];
 }
 
@@ -38,7 +39,7 @@ export interface Node extends Rect {
   id: string;
   name: string;
   plane: Plane;
-  depth?: number;
+  storey?: number; // rooms: 0 at ground level, +1 a floor up (an attic), -1 a floor down (a cellar)
   foundations?: Rect[]; // overworld areas: claimed clear markers, world tiles (lib/areas/place.ts)
 }
 
@@ -122,18 +123,26 @@ export interface Grid extends Rect {
   biomeStats?: BiomeStats;
 }
 
-// A door interactable (the game's MapInteractable, src/entities/world/InteractableRegistry.ts): `arrival`
-// is the tile off the door's own where a player stepping back out through its partner lands.
+// A door interactable (the game's MapInteractable, src/entities/world/InteractableRegistry.ts). A player
+// coming in through it lands one step out from its `facing` (its front: the side it is used from; the
+// game's arrivalTile), so no arrival tile is pinned here. Without `facing` the type's own (content/data/world/props
+// `facing`) applies, and a link with none there (a hatch, floor stairs) lands them on the nearest open tile
+// beside it. A cellar hatch (opened, then stepped onto), the ladder up out of the cellar and the stairs
+// up / down (walked into) are doors with the game's own art (hatches.yaml, ladders.yaml, stairs.yaml), so
+// they carry no `sprites`.
 export interface Door {
   id: string;
-  type: 'door';
+  type: 'door' | 'cellar_hatch' | 'cellar_ladder' | 'stairs_up' | 'stairs_down';
   x: number;
   y: number;
   destination: string;
-  arrival: Point;
-  arrivalFacing: 'up' | 'down' | 'left' | 'right';
-  sprites: { intact: string; damaged: string; highlight: string };
+  facing?: DoorFacing;
+  sprites?: { intact: string; damaged: string; highlight: string };
 }
+
+// A door's front (the game's Facing): the wall it is set in faces this way.
+export type DoorFacing = 'north' | 'south' | 'east' | 'west';
+export const DOOR_FACING = { n: 'north', s: 'south', e: 'east', w: 'west' } as const satisfies Record<string, DoorFacing>;
 
 // An invisible overworld transition (the game's `area_exit`, src/entities/world/InteractableRegistry.ts): walking
 // into its rectangle carries the player to `destination`, arriving by that map's exit back to this one.

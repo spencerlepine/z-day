@@ -1,7 +1,7 @@
 # Area Placement Spec: Terrain-First + Clear Markers
 
 **Audience:** AI coding agents working on `.claude/tools/data/maps`. Companion to
-`TODO-AREAS.md` (what each area contains) and `MAP-V2-BIOMES-DESIGN.md` (how terrain generates).
+`content/data/world/areas/*.yaml` (what each area contains) and `MAP-V2-BIOMES-DESIGN.md` (how terrain generates).
 
 ## Problem
 
@@ -45,7 +45,7 @@ New:
 Per area: `chunks: [{size, count}]` (how many clear squares of each size it needs), `fits: [biomes]`,
 `nearWater?: true`, and `buildings: []` — the TODO hook. When the building list for an area is filled
 in, the stamper (TODO in `lib/area.ts`) packs them into that area's foundations. Chunk budgets are
-derived from the building lists in TODO-AREAS.md and the sheet footprints.
+derived from the building lists in `content/data/world/areas/*.yaml` and the sheet footprints.
 
 ## Still TODO (left as code TODOs)
 

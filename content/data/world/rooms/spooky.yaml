@@ -1,0 +1,1115 @@
+# spooky: the haunted church and house, the crypt levels under the graveyard, the mausoleum, the belfry
+# migrated from the v1 interior configs (.dev/seed-map-generator/lib/config/{interiors,floors,furniture}, bunkers, networks); see _common.yaml
+
+# Haunted church: nave, transepts, apse; the haunted house rooms open off it — v1 network haunted-church
+# art from v1 networks.haunted-church
+- id: graveyard-haunted-church
+  nameKey: room.graveyard-haunted-church.name
+  area: graveyard
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: null
+  skins: { haunted: 1 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-gothic-stone.json: 1
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-gothic-stone-ext.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/gothic-flag.png: 1
+    rugs:
+      /art/world/indoor/interior-floor-decor/rug-haunted.png: 1
+    rugChance: 0.55
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-gothic-stone.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/church-props.json, object: altar-desecrated-horizontal, chance: 1, at: [south], zone: apse, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: iron-candelabrum-tall, chance: 1, at: ['beside:altar'], zone: apse, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: skull-candle, chance: 0.8, at: ['beside:altar', side], zone: apse, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: pew-long-broken-horizontal, chance: 0.4, at: [aisle], zone: nave, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: pew-long-overturned-horizontal, chance: 0.4, at: [aisle], zone: nave, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: candle-stand-out, chance: 0.7, at: [side], zone: nave, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: knight-armor-statue, chance: 0.523, at: [wall], zone: west-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: knight-armor-mace, chance: 0.428, at: [wall], zone: west-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: weeping-angel-statue, chance: 0.7, at: [wall], zone: west-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: coffin-on-bier, chance: 0.6, at: [open], zone: west-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: iron-candelabrum-tall, chance: 0.9, at: [wall], zone: west-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-vertical, chance: 0.85, at: [side], zone: west-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: knight-armor-toppled-horizontal, chance: 0.4, at: [open], zone: west-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: knight-armor-statue, chance: 0.523, at: [wall], zone: east-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: knight-armor-mace, chance: 0.428, at: [wall], zone: east-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: gargoyle-statue, chance: 0.7, at: [wall], zone: east-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: coffin-on-bier-open, chance: 0.6, at: [open], zone: east-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: iron-candelabrum-tall, chance: 0.9, at: [wall], zone: east-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-vertical, chance: 0.85, at: [side], zone: east-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: knight-armor-toppled-horizontal, chance: 0.4, at: [open], zone: east-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: iron-candelabrum-tall, chance: 0.25, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: candle-stand-out, chance: 0.25, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: knight-armor-statue, chance: 0.22, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: knight-armor-mace, chance: 0.18, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: knight-armor-toppled-horizontal, chance: 0.25, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: jack-o-lantern, chance: 0.3, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: jack-o-lantern-rotten, chance: 0.2, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: gargoyle-statue, chance: 0.135, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: weeping-angel-statue, chance: 0.135, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: hooded-saint-statue, chance: 0.18, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: hanging-censer-stand, chance: 0.4, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: funerary-urn, chance: 0.21, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: funerary-urn-smashed, chance: 0.14, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: wooden-coffin-horizontal, chance: 0.25, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: wooden-coffin-open-horizontal, chance: 0.25, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: skull-candle-cluster, chance: 0.5, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: knight-armor-statue, chance: 0.275, at: [wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: knight-armor-mace, chance: 0.225, at: [wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: iron-candelabrum-tall, chance: 0.7, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: pew-short-broken-horizontal, chance: 0.2, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: pew-short-overturned-horizontal, chance: 0.2, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-horizontal, chance: 0.25, at: [south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-open-horizontal, chance: 0.25, at: [south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: skull-candle, chance: 0.3, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: candle-stand-out, chance: 0.3, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: reliquary-chest, chance: 0.3, at: [wall, side, south], zone: alcove, skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: candle-cluster-floor, chance: 0.7, at: [open], zone: apse, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: candle-cluster-floor, chance: 0.8, at: [open], zone: nave, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: candle-cluster-floor, chance: 0.7, at: [open], zone: west-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: candle-cluster-floor, chance: 0.7, at: [open], zone: east-arm, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: chandelier-lit, chance: 1, at: [open], zone: crossing, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: candle-cluster-floor, chance: 0.6, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: chandelier-lit, chance: 0.3, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: candle-cluster-floor, chance: 0.6, at: [open], zone: junction, skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-church-decals.png, chance: 1, kinds: { haunted_runner: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-church-decals.png, chance: 1, kinds: { haunted_medallion: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-depths-decals.png, chance: 0.25, kinds: { ritual_circle: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-depths-decals.png, chance: 0.07, kinds: { wax_drips: 3, wax_pool: 4.5, black_candle_stub: 4, black_candles_toppled: 0.6, cobweb_sw: 0.8, cobweb_se: 0.8, blood_smear: 0.5, rubble_masonry: 0.24 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0.06, kinds: { dust: 3, candle_wax: 2, hymnal_pages: 1.2, stained_glass: 0.8, splinters: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { stained_glass_tall_haunted: 1.2, stained_glass_tall_haunted_shattered: 0.4, candle_sconce: 2, candle_sconce_out: 1, torch_sconce: 0.8, portrait_haunted: 0.8, portrait_haunted_slashed: 0.3, cobweb: 1, bat_roost: 0.5, wick_sigil: 0.3, inverted_cross: 0.2, wax_drip_wall: 0.4, crypt_niche: 0.3, stain: 0.5 }
+    lore: [arch_trim]
+  containers: { wooden_chest: 1.2, wooden_crate: 0.8, wooden_barrel: 0.4, cardboard_box_pile: 0.1, toolbox: 0.1 }
+
+# Portrait Gallery — v1 kind haunted-gallery
+# art from v1 hauntedRoomInteriors.gallery
+- id: graveyard-portrait-gallery
+  nameKey: room.graveyard-portrait-gallery.name
+  area: graveyard
+  depth: 2
+  parent: graveyard-haunted-church
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [17, 17], height: [5, 5] }
+  skins: { haunted: 1 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-haunted-wallpaper.json: 1
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-haunted-wallpaper-ext.json
+    partitions: {}
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/haunted-parquet.png: 1
+    rugs:
+      /art/world/indoor/interior-floor-decor/rug-haunted.png: 1
+    rugChance: 0.4
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-haunted-wallpaper.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: knight-armor-statue, chance: 0.495, at: [wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: knight-armor-mace, chance: 0.405, at: [wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: gargoyle-statue, chance: 0.32, at: [wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: weeping-angel-statue, chance: 0.48, at: [wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: portrait-easel, chance: 0.8, at: [wall, side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: iron-candelabrum-tall, chance: 0.8, at: [wall, side], zone: '', skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: chandelier-lit, chance: 0.9, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: candle-cluster-floor, chance: 0.6, at: [open], zone: '', skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-depths-decals.png, chance: 0.06, kinds: { wax_drips: 2, black_candle_stub: 1.5, cobweb_sw: 1, cobweb_se: 1, blood_smear: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0.05, kinds: { dust: 3, hymnal_pages: 1.5, splinters: 0.6, candle_wax: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.45
+    kinds: { portrait_haunted: 0.35, portrait_haunted_slashed: 0.15, mirror_cracked: 0.1, wallpaper_torn: 0.2, candle_sconce: 0.2, candle_sconce_out: 0.1, wax_drip_wall: 0.08, cobweb: 0.1, bat_roost: 0.05, stain: 0.05, crack: 0.05 }
+    lore: [portrait_haunted, portrait_haunted_slashed, mirror_cracked]
+  containers: { wooden_chest: 1, wooden_tall_cabinet: 0.6, wooden_crate: 0.3 }
+
+# Library — v1 kind haunted-library
+# art from v1 hauntedRoomInteriors.library
+- id: graveyard-library
+  nameKey: room.graveyard-library.name
+  area: graveyard
+  depth: 2
+  parent: graveyard-haunted-church
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [11, 11], height: [8, 8] }
+  skins: { haunted: 1 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-haunted-wallpaper.json: 1
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-haunted-wallpaper-ext.json
+    partitions: {}
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/haunted-parquet.png: 1
+    rugs:
+      /art/world/indoor/interior-floor-decor/rug-haunted.png: 1
+    rugChance: 0.8
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-haunted-wallpaper.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: gothic-bookcase, chance: 0.95, at: [wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: gothic-bookcase-toppled, chance: 0.5, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: gothic-armchair, chance: 0.4, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: gothic-armchair-torn, chance: 0.4, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: grandfather-clock, chance: 0.6, at: [wall, side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: iron-candelabrum-tall, chance: 0.8, at: [side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: skull-candle, chance: 0.5, at: [open], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-depths-decals.png, chance: 0.06, kinds: { wax_drips: 2, black_candle_stub: 1.5, cobweb_sw: 1, cobweb_se: 1, blood_smear: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0.05, kinds: { dust: 3, hymnal_pages: 1.5, splinters: 0.6, candle_wax: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.45
+    kinds: { portrait_haunted: 0.35, portrait_haunted_slashed: 0.15, mirror_cracked: 0.1, wallpaper_torn: 0.2, candle_sconce: 0.2, candle_sconce_out: 0.1, wax_drip_wall: 0.08, cobweb: 0.1, bat_roost: 0.05, stain: 0.05, crack: 0.05 }
+    lore: [portrait_haunted, portrait_haunted_slashed, mirror_cracked]
+  containers: { wooden_chest: 1, wooden_tall_cabinet: 0.6, wooden_crate: 0.3 }
+
+# Dining Hall — v1 kind haunted-dining
+# art from v1 hauntedRoomInteriors.dining
+- id: graveyard-dining-hall
+  nameKey: room.graveyard-dining-hall.name
+  area: graveyard
+  depth: 2
+  parent: graveyard-haunted-church
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [13, 13], height: [7, 7] }
+  skins: { haunted: 1 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-haunted-wallpaper.json: 1
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-haunted-wallpaper-ext.json
+    partitions: {}
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/haunted-parquet.png: 1
+    rugs:
+      /art/world/indoor/interior-floor-decor/rug-haunted.png: 1
+    rugChance: 0.9
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-haunted-wallpaper.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: banquet-table-horizontal, chance: 0.75, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: banquet-table-overturned, chance: 0.25, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: gothic-armchair, chance: 0.63, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: gothic-armchair-torn, chance: 0.27, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: iron-candelabrum-tall, chance: 0.9, at: [wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: pumpkin-pile, chance: 0.7, at: [side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: jack-o-lantern, chance: 0.4, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: jack-o-lantern-rotten, chance: 0.4, at: [side, open], zone: '', skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: chandelier-lit, chance: 0.63, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: chandelier-fallen, chance: 0.27, at: [open], zone: '', skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-depths-decals.png, chance: 0.06, kinds: { wax_drips: 2, black_candle_stub: 1.5, cobweb_sw: 1, cobweb_se: 1, blood_smear: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0.05, kinds: { dust: 3, hymnal_pages: 1.5, splinters: 0.6, candle_wax: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.45
+    kinds: { portrait_haunted: 0.35, portrait_haunted_slashed: 0.15, mirror_cracked: 0.1, wallpaper_torn: 0.2, candle_sconce: 0.2, candle_sconce_out: 0.1, wax_drip_wall: 0.08, cobweb: 0.1, bat_roost: 0.05, stain: 0.05, crack: 0.05 }
+    lore: [portrait_haunted, portrait_haunted_slashed, mirror_cracked]
+  containers: { wooden_chest: 1, wooden_tall_cabinet: 0.6, wooden_crate: 0.3 }
+
+# Parlour — v1 kind haunted-parlour
+# art from v1 hauntedRoomInteriors.parlour
+- id: graveyard-parlour
+  nameKey: room.graveyard-parlour.name
+  area: graveyard
+  depth: 2
+  parent: graveyard-haunted-church
+  entry: door
+  chance: 0.8
+  joins: []
+  size: { width: [9, 9], height: [7, 7] }
+  skins: { haunted: 1 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-haunted-wallpaper.json: 1
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-haunted-wallpaper-ext.json
+    partitions: {}
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/haunted-parquet.png: 1
+    rugs:
+      /art/world/indoor/interior-floor-decor/rug-haunted.png: 1
+    rugChance: 1
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-haunted-wallpaper.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: harpsichord, chance: 0.57, at: [wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: harpsichord-smashed, chance: 0.38, at: [wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: grandfather-clock, chance: 0.9, at: [wall, side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: gothic-armchair, chance: 0.45, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: gothic-armchair-torn, chance: 0.45, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: jack-o-lantern, chance: 0.48, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: jack-o-lantern-rotten, chance: 0.32, at: [side, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: iron-candelabrum-tall, chance: 0.7, at: [wall, side], zone: '', skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: chandelier-lit, chance: 0.7, at: [open], zone: '', skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-depths-decals.png, chance: 0.06, kinds: { wax_drips: 2, black_candle_stub: 1.5, cobweb_sw: 1, cobweb_se: 1, blood_smear: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0.05, kinds: { dust: 3, hymnal_pages: 1.5, splinters: 0.6, candle_wax: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.45
+    kinds: { portrait_haunted: 0.35, portrait_haunted_slashed: 0.15, mirror_cracked: 0.1, wallpaper_torn: 0.2, candle_sconce: 0.2, candle_sconce_out: 0.1, wax_drip_wall: 0.08, cobweb: 0.1, bat_roost: 0.05, stain: 0.05, crack: 0.05 }
+    lore: [portrait_haunted, portrait_haunted_slashed, mirror_cracked]
+  containers: { wooden_chest: 1, wooden_tall_cabinet: 0.6, wooden_crate: 0.3 }
+
+# Vestry — v1 kind haunted-vestry
+# art from v1 hauntedVestryInteriors.vestry
+- id: graveyard-vestry
+  nameKey: room.graveyard-vestry.name
+  area: graveyard
+  depth: 2
+  parent: graveyard-haunted-church
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [7, 7], height: [6, 6] }
+  skins: { haunted: 1 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-gothic-stone.json: 1
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-gothic-stone-ext.json
+    partitions: {}
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/haunted-parquet.png: 1
+    rugs:
+      /art/world/indoor/interior-floor-decor/rug-haunted.png: 1
+    rugChance: 0.3
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-gothic-stone.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/church-props.json, object: vestry-wardrobe, chance: 0.4, at: [side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: vestry-wardrobe-ransacked, chance: 0.6, at: [side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: wick-shrine, chance: 0.95, at: [wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: hooded-saint-statue, chance: 0.8, at: [wall, side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: wax-effigy, chance: 0.8, at: [wall, side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: ritual-bowl, chance: 0.6, at: [open], zone: '', skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/haunted-church-props.json, object: candle-cluster-floor, chance: 0.8, at: [open], zone: '', skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-depths-decals.png, chance: 0.06, kinds: { wax_drips: 2, black_candle_stub: 1.5, cobweb_sw: 1, cobweb_se: 1, blood_smear: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0.05, kinds: { dust: 3, hymnal_pages: 1.5, splinters: 0.6, candle_wax: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.45
+    kinds: { portrait_haunted: 0.07, portrait_haunted_slashed: 0.15, candle_sconce: 0.2, candle_sconce_out: 0.1, wax_drip_wall: 0.08, cobweb: 0.1, bat_roost: 0.05, stain: 0.05, crack: 0.05 }
+    lore: [wick_sigil]
+  containers: { wooden_chest: 1, wooden_tall_cabinet: 0.6, wooden_crate: 0.3 }
+
+# Crypt — v1 network haunted-crypt
+# art from v1 networks.haunted-crypt
+- id: graveyard-haunted-crypt
+  nameKey: room.graveyard-haunted-crypt.name
+  area: graveyard
+  depth: 2
+  parent: graveyard-haunted-church
+  entry: stairs-down
+  chance: 1
+  joins: [{ from: graveyard-vestry, entry: trapdoor, chance: 1 }]
+  size: null
+  skins: { abandoned: 1 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-crypt-stone.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-crypt-stone.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-crypt-stone--rounded-top.json: 0.15
+      /art/world/indoor/interior-walls/indoor-rooms-crypt-stone--bevel-chamfer.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-crypt-stone--rough-damaged.json: 0.4
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-crypt-stone-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-crypt-stone--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-crypt-stone--bevel-chamfer.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-crypt-stone--rough-damaged.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/crypt-flag.png: 1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-crypt-stone.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: wooden-coffin-horizontal, chance: 0.248, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: wooden-coffin-open-horizontal, chance: 0.165, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: wooden-coffin-broken-horizontal, chance: 0.138, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: wooden-coffin-vertical, chance: 0.21, at: [side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: wooden-coffin-open-vertical, chance: 0.14, at: [side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: funerary-urn, chance: 0.2, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: funerary-urn-smashed, chance: 0.2, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: skull-candle-cluster, chance: 0.35, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-effigy-horizontal, chance: 0.32, at: [south, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-effigy-robbed-horizontal, chance: 0.24, at: [south, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-horizontal, chance: 0.24, at: [south, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-open-horizontal, chance: 0.25, at: [open, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: coffin-stack, chance: 0.5, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: crypt-gate-iron, chance: 0.35, at: [wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: tomb-slab-broken, chance: 0.35, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: candelabra-lit, chance: 0.35, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: candelabra-toppled-vertical, chance: 0.35, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: floor-candles, chance: 0.5, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: wooden-coffin-open-horizontal, chance: 0.3, at: [south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: wooden-coffin-broken-horizontal, chance: 0.3, at: [south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: reliquary-chest, chance: 0.4, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: skull-pile, chance: 0.214, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: bone-pile, chance: 0.214, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: scattered-skulls, chance: 0.171, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: skeleton-sprawled-horizontal, chance: 0.3, at: [south, wall], zone: alcove, skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: tomb-slab-floor, chance: 0.35, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: rusted-chains-floor, chance: 0.2, at: [open], zone: tunnel, skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0.35, kinds: { bone_pile: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0.1, kinds: { dust_drift: 3, cobweb_nw: 1.5, cobweb_ne: 1.5, cobweb: 1, cobweb_torn: 1, rat_droppings: 1.2, dried_flowers: 1, wilted_wreath: 0.6, bone_fragments: 2, bones: 2.4, skull: 1.2, coffin_splinters: 1, stone_chips: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-depths-decals.png, chance: 0.05, kinds: { wax_drips: 2, black_candle_stub: 2, coffin_nails: 1.5, cobweb_sw: 1, cobweb_se: 1, wick_sigil: 0.3 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/lower-level-floor-decals.png, chance: 0.025, kinds: { offering_coins: 1, rosary: 1, torch_stub: 1.5, bone_dust: 1.5, damp_puddle: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.24
+    kinds: { crypt_niche: 3, crypt_niche_robbed: 1.5, iron_gate: 0.8, candle_sconce: 1, candle_sconce_out: 1.5, torch_sconce_out: 1, cobweb: 1.5, wall_chains: 0.4, wick_sigil: 0.3, stain: 1 }
+    lore: [arch_trim]
+  containers: { wooden_chest: 1.2, wooden_crate: 0.8, wooden_barrel: 0.4, cardboard_box_pile: 0.1, toolbox: 0.1 }
+
+# Vesper Family Vault — v1 kind crypt
+# art from v1 cryptInteriors.vault
+- id: graveyard-vesper-family-vault
+  nameKey: room.graveyard-vesper-family-vault.name
+  area: graveyard
+  depth: 3
+  parent: graveyard-haunted-crypt
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [7, 9], height: [6, 6] }
+  skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rounded-top.json: 0.15
+      /art/world/indoor/interior-walls/indoor-rooms-stone--bevel-chamfer.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rough-damaged.json: 0.4
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-stone-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--bevel-chamfer.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rough-damaged.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 0.12
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/stone-flag.png: 1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-stone.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-effigy-horizontal, chance: 0.75, at: [south], zone: '', skins: { robbed: { sarcophagus-effigy-robbed-horizontal: 0.8, sarcophagus-effigy-horizontal: 0.2 }, desecrated: { sarcophagus-effigy-robbed-horizontal: 0.5, sarcophagus-effigy-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-vertical, chance: 0.9, at: [side], zone: '', skins: { robbed: { sarcophagus-open-vertical: 0.7, sarcophagus-vertical: 0.3 }, desecrated: { sarcophagus-open-vertical: 0.5, sarcophagus-vertical: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-horizontal, chance: 0.55, at: [aisle, south], zone: '', skins: { robbed: { sarcophagus-open-horizontal: 0.7, sarcophagus-horizontal: 0.3 }, desecrated: { sarcophagus-open-horizontal: 0.5, sarcophagus-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: candelabra-lit, chance: 0.42, at: ['beside:tomb', side], zone: '', skins: { robbed: { candelabra-lit: 0.3, candelabra-toppled-vertical: 0.7 }, desecrated: { candelabra-lit: 1 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: candelabra-toppled-vertical, chance: 0.28, at: ['beside:tomb', side], zone: '', skins: { robbed: { candelabra-lit: 0.3, candelabra-toppled-vertical: 0.7 }, desecrated: { candelabra-lit: 1 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: funerary-urn, chance: 0.7, at: ['beside:tomb', side, wall], zone: '', skins: { robbed: { funerary-urn-smashed: 0.7, funerary-urn: 0.3 }, desecrated: { funerary-urn-smashed: 0.5, funerary-urn: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: floor-candles, chance: 0.35, at: ['beside:tomb', side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: skeleton-sprawled-horizontal, chance: 0.15, at: [open, aisle, wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/bunker-props.json, object: skeleton-slumped, chance: 0.25, at: [wall, side], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0, kinds: { blood_circle: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0, kinds: { bone_pile: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0.1, kinds: { dust: 5, candle_wax: 1.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0.09, kinds: { dust_drift: 3, cobweb_nw: 2, cobweb_ne: 2, cobweb: 1.5, cobweb_torn: 1.5, rat_droppings: 1.5, dried_flowers: 1, bone_fragments: 0.5, wilted_wreath: 0.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/lower-level-floor-decals.png, chance: 0.04, kinds: { bone_dust: 2, damp_puddle: 1.5, offering_coins: 1.5, torch_stub: 0.8, rosary: 0.6 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.6
+    kinds: { candle_sconce: 0.1, candle_sconce_out: 0.25, stain: 0.2, crack: 0.15, blood_symbol: 0.02, crypt_niche: 0.6, crypt_niche_robbed: 0.2, iron_gate: 0.06, cobweb: 0.3, ossuary_wall: 0.04, ossuary_wall_collapsed: 0.02 }
+    lore: [crypt_niche, candle_sconce_out, candle_sconce]
+  containers: { wooden_crate: 0.8, cardboard_box_pile: 0.2 }
+
+# Vesper Family Vault — v1 kind crypt: zone ossuary of the same map
+# art from v1 cryptInteriors.ossuary
+- id: graveyard-vesper-family-vault-ossuary
+  nameKey: room.graveyard-vesper-family-vault-ossuary.name
+  area: graveyard
+  depth: 3
+  parent: graveyard-vesper-family-vault
+  entry: doorway
+  chance: 0.5
+  joins: []
+  size: { width: [3, 3], height: [6, 6] }
+  skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rounded-top.json: 0.15
+      /art/world/indoor/interior-walls/indoor-rooms-stone--bevel-chamfer.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rough-damaged.json: 0.4
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-stone-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--bevel-chamfer.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rough-damaged.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 0.12
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/stone-flag.png: 1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-stone.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/lower-level-props.json, object: loculi-shelf-horizontal, chance: 0.9, at: [south, wall], zone: '', skins: { robbed: { loculi-shelf-collapsed-horizontal: 0.6, loculi-shelf-horizontal: 0.4 }, desecrated: { loculi-shelf-collapsed-horizontal: 0.5, loculi-shelf-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: funerary-urn, chance: 0.45, at: [side], zone: '', skins: { robbed: { funerary-urn-smashed: 0.7, funerary-urn: 0.3 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: floor-candles, chance: 0.3, at: [side], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0, kinds: { blood_circle: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0.2, kinds: { bone_pile: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0.1, kinds: { dust: 5, candle_wax: 1.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0.09, kinds: { dust_drift: 3, cobweb_nw: 2, cobweb_ne: 2, cobweb: 1.5, cobweb_torn: 1.5, rat_droppings: 1.5, dried_flowers: 0.3, bone_fragments: 1, bones: 2, skull: 2, ribs: 2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/lower-level-floor-decals.png, chance: 0.04, kinds: { bone_dust: 6, damp_puddle: 1.5, offering_coins: 0.75, torch_stub: 0.8, rosary: 0.6 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.6
+    kinds: { candle_sconce: 0.1, candle_sconce_out: 0.25, stain: 0.2, crack: 0.15, blood_symbol: 0.02, crypt_niche: 0.18, crypt_niche_robbed: 0.06, iron_gate: 0.06, cobweb: 0.3, ossuary_wall: 0.04, ossuary_wall_collapsed: 0.02 }
+    lore: [iron_gate, ossuary_wall]
+  containers: { wooden_crate: 0.8, cardboard_box_pile: 0.2 }
+
+# Catacombs — v1 network haunted-catacombs
+# art from v1 networks.haunted-catacombs
+- id: graveyard-haunted-catacombs
+  nameKey: room.graveyard-haunted-catacombs.name
+  area: graveyard
+  depth: 3
+  parent: graveyard-haunted-crypt
+  entry: hole
+  chance: 1
+  joins: [{ from: graveyard-haunted-crypt, entry: hole, chance: 1 }]
+  size: null
+  skins: { abandoned: 1 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-ossuary-bone.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-ossuary-bone.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-ossuary-bone--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-ossuary-bone--rough-damaged.json: 0.3
+      /art/world/indoor/interior-walls/indoor-rooms-ossuary-bone--bumpy-varying.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-ossuary-bone--rocky-low-poly.json: 0.2
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-ossuary-bone-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-ossuary-bone--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-ossuary-bone--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-ossuary-bone--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-ossuary-bone--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/ossuary-dirt.png: 1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-ossuary-bone.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: skull-pile, chance: 0.179, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: bone-pile, chance: 0.179, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: scattered-skulls, chance: 0.143, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: ossuary-pillar, chance: 0.35, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: skull-candle-cluster, chance: 0.3, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: wick-altar, chance: 0.55, at: [south, wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: wax-effigy, chance: 0.6, at: ['beside:altar', side], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: ritual-bowl, chance: 0.6, at: ['beside:altar', open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: iron-maiden, chance: 0.2, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: iron-maiden-open, chance: 0.2, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: hanging-cage, chance: 0.45, at: [wall, side, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: torture-rack-horizontal, chance: 0.21, at: [open, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: stocks, chance: 0.14, at: [open, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: skull-pyramid, chance: 0.3, at: [side, wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: bone-pile-large, chance: 0.3, at: [side, wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: ossuary-pillar, chance: 0.4, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: skull-candle-cluster, chance: 0.5, at: [side, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: bone-pile-large, chance: 0.3, at: [south, wall, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: skull-pyramid, chance: 0.3, at: [south, wall, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: skull-pile, chance: 0.214, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: bone-pile, chance: 0.214, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: scattered-skulls, chance: 0.171, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: wooden-coffin-broken-horizontal, chance: 0.3, at: [south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: reliquary-chest, chance: 0.25, at: [wall, side, south], zone: alcove, skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/decor/vent-crawl-props.json, object: bones-scattered, chance: 0.4, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: scattered-skulls, chance: 0.4, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-crypt-props.json, object: rusted-chains-floor, chance: 0.2, at: [open], zone: tunnel, skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-depths-decals.png, chance: 0.6, kinds: { ritual_circle: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0.5, kinds: { bone_pile: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-depths-decals.png, chance: 0.1, kinds: { skull_cracked: 1.5, skull_jawed: 1.5, skull_wick: 0.8, skulls_small: 2, bones_scattered: 3, ribcage: 1, wax_drips: 3, black_candle_stub: 3, wick_sigil: 1.5, blood_smear: 0.4, cobweb_sw: 0.6, cobweb_se: 0.6 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0.06, kinds: { bones: 2, bone_fragments: 2, ribs: 1, skull: 1, dust_footprints: 1, rat_droppings: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.26
+    kinds: { ossuary_wall: 2.5, ossuary_wall_collapsed: 0.8, crypt_niche_robbed: 1.2, candle_sconce: 0.6, candle_sconce_out: 1, torch_sconce: 0.8, torch_sconce_out: 0.8, wick_sigil: 1, inverted_cross: 0.4, wax_drip_wall: 0.8, wall_chains: 0.8, cobweb: 1, bat_roost: 0.4 }
+    lore: []
+  containers: { wooden_chest: 1.2, wooden_crate: 0.8, wooden_barrel: 0.4, cardboard_box_pile: 0.1, toolbox: 0.1 }
+
+# Burial Gallery — v1 kind catacomb
+# art from v1 catacombInteriors.gallery
+- id: graveyard-burial-gallery
+  nameKey: room.graveyard-burial-gallery.name
+  area: graveyard
+  depth: 4
+  parent: graveyard-haunted-catacombs
+  entry: door
+  chance: 0.9
+  joins: []
+  size: { width: [14, 19], height: [3, 4] }
+  skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rounded-top.json: 0.15
+      /art/world/indoor/interior-walls/indoor-rooms-stone--bevel-chamfer.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rough-damaged.json: 0.4
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-stone-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--bevel-chamfer.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rough-damaged.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 0.12
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/stone-flag.png: 0.8
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.2
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-stone.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/lower-level-props.json, object: loculi-shelf-horizontal, chance: 0.95, at: [south], zone: '', skins: { robbed: { loculi-shelf-collapsed-horizontal: 0.45, loculi-shelf-horizontal: 0.55 }, desecrated: { loculi-shelf-collapsed-horizontal: 0.35, loculi-shelf-horizontal: 0.65 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-horizontal, chance: 0.25, at: [south], zone: '', skins: { robbed: { sarcophagus-open-horizontal: 0.7, sarcophagus-horizontal: 0.3 }, desecrated: { sarcophagus-open-horizontal: 0.5, sarcophagus-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: funerary-urn, chance: 0.35, at: [south], zone: '', skins: { robbed: { funerary-urn-smashed: 0.7, funerary-urn: 0.3 }, desecrated: { funerary-urn-smashed: 0.5, funerary-urn: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: floor-candles, chance: 0.3, at: [south, wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: skeleton-sprawled-horizontal, chance: 0.1, at: [wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/bunker-props.json, object: skeleton-slumped, chance: 0.2, at: [wall, side], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0, kinds: { blood_circle: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0.15, kinds: { bone_pile: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0.11, kinds: { dust_drift: 3, cobweb_nw: 1.5, cobweb_ne: 1.5, cobweb: 2, cobweb_torn: 1.5, rat_droppings: 2, bone_fragments: 1, bones: 0.5, dried_flowers: 0.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/lower-level-floor-decals.png, chance: 0.05, kinds: { bone_dust: 3, damp_puddle: 2, offering_coins: 0.8, torch_stub: 0.6, rosary: 0.3 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0.03, kinds: { dust: 3, candle_wax: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.85
+    kinds: { crypt_niche: 0.7, crypt_niche_robbed: 0.3, cobweb: 0.2, candle_sconce_out: 0.1, candle_sconce: 0.03, stain: 0.12, crack: 0.12, iron_gate: 0.04, blood_symbol: 0.01, ossuary_wall: 0.35, ossuary_wall_collapsed: 0.08 }
+    lore: [crypt_niche]
+  containers: { wooden_crate: 0.8, cardboard_box_pile: 0.1 }
+
+# Burial Gallery — v1 kind catacomb: zone chamber of the same map
+# art from v1 catacombInteriors.chamber
+- id: graveyard-burial-gallery-chamber
+  nameKey: room.graveyard-burial-gallery-chamber.name
+  area: graveyard
+  depth: 4
+  parent: graveyard-burial-gallery
+  entry: doorway
+  chance: 0.33
+  joins: []
+  size: { width: [5, 5], height: [4, 4] }
+  skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rounded-top.json: 0.15
+      /art/world/indoor/interior-walls/indoor-rooms-stone--bevel-chamfer.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rough-damaged.json: 0.4
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-stone-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--bevel-chamfer.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rough-damaged.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 0.12
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/stone-flag.png: 1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-stone.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/lower-level-props.json, object: ossuary-altar-horizontal, chance: 1, at: [wall, side, south], zone: '', skins: { robbed: { ossuary-altar-desecrated-horizontal: 0.4, ossuary-altar-horizontal: 0.6 }, desecrated: { ossuary-altar-desecrated-horizontal: 1 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: floor-candles, chance: 0.6, at: ['beside:altar', side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/lower-level-props.json, object: loculi-shelf-horizontal, chance: 0.7, at: [south], zone: '', skins: { robbed: { loculi-shelf-collapsed-horizontal: 0.5, loculi-shelf-horizontal: 0.5 }, desecrated: { loculi-shelf-collapsed-horizontal: 0.4, loculi-shelf-horizontal: 0.6 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: funerary-urn, chance: 0.45, at: ['beside:altar', side], zone: '', skins: { robbed: { funerary-urn-smashed: 0.7, funerary-urn: 0.3 }, desecrated: { funerary-urn-smashed: 0.5, funerary-urn: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-vertical, chance: 0.2, at: [side], zone: '', skins: { robbed: { sarcophagus-open-vertical: 0.7, sarcophagus-vertical: 0.3 }, desecrated: { sarcophagus-open-vertical: 0.5, sarcophagus-vertical: 0.5 } } }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0, kinds: { blood_circle: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0, kinds: { bone_pile: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0.11, kinds: { dust_drift: 3, cobweb_nw: 1.5, cobweb_ne: 1.5, cobweb: 1, cobweb_torn: 1.5, rat_droppings: 2, bone_fragments: 1, bones: 0.5, dried_flowers: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/lower-level-floor-decals.png, chance: 0.05, kinds: { bone_dust: 3, damp_puddle: 2, offering_coins: 2, torch_stub: 0.6, rosary: 0.6 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0.03, kinds: { dust: 3, candle_wax: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.85
+    kinds: { crypt_niche: 0.7, crypt_niche_robbed: 0.3, cobweb: 0.2, candle_sconce_out: 0.2, candle_sconce: 0.03, stain: 0.12, crack: 0.12, iron_gate: 0.12, blood_symbol: 0.01, ossuary_wall: 0.7, ossuary_wall_collapsed: 0.08 }
+    lore: [crypt_niche, ossuary_wall, candle_sconce]
+  containers: { wooden_crate: 0.8, cardboard_box_pile: 0.1 }
+
+# The Hollow — v1 network the-hollow
+# art from v1 networks.the-hollow
+- id: graveyard-the-hollow
+  nameKey: room.graveyard-the-hollow.name
+  area: graveyard
+  depth: 4
+  parent: graveyard-haunted-catacombs
+  entry: dirt-hole
+  chance: 1
+  joins: [{ from: graveyard-haunted-catacombs, entry: dirt-hole, chance: 1 }]
+  size: null
+  skins: { abandoned: 1 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/ossuary-dirt.png: 0.5
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.5
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-rock.json
+    chance: 0.35
+    count: [1, 1]
+    shapes: { elevation: 2, indent: 2, pool: 0.6 }
+    liquid: { water: 1, sewer-sludge: 0.6 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: stalagmite, chance: 0.2, at: [wall, side, open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: stalagmite-broken, chance: 0.15, at: [wall, side, open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: stalagmite-cluster-horizontal, chance: 0.15, at: [wall, side, open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: timber-prop-collapsed-horizontal, chance: 0.24, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: timber-crib, chance: 0.16, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.245, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.105, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: mine-cart-bones-horizontal, chance: 0.25, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/biome/props/boulders.json, object: rock-medium-variation-1, chance: 0.117, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/biome/props/boulders.json, object: rock-medium-variation-2, chance: 0.117, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/biome/props/boulders.json, object: rock-medium-variation-3, chance: 0.117, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in, chance: 0.24, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in-large-horizontal, chance: 0.16, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: ore-chute-wreck, chance: 0.35, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: webbed-corpse-horizontal, chance: 0.4, at: [wall, south, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: wax-pillar-cave, chance: 0.5, at: [side, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: candle-niche-rock, chance: 0.5, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: skull-on-rock, chance: 0.5, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: stalagmite-cluster-horizontal, chance: 0.3, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: stalagmite, chance: 0.2, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-skeleton-horizontal, chance: 0.3, at: [south, open, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in, chance: 0.3, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in-large-horizontal, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: webbed-corpse-horizontal, chance: 0.35, at: [south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: bone-altar-horizontal, chance: 1, at: [south, open], zone: shrine, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: bone-throne, chance: 1, at: ['beside:altar', open], zone: shrine, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: wax-pillar-cave, chance: 1, at: [open], zone: shrine, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: skull-on-rock, chance: 0.8, at: [open], zone: shrine, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: candle-niche-rock, chance: 0.9, at: [side, wall], zone: shrine-rim, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: webbed-corpse-horizontal, chance: 0.7, at: [wall, south], zone: shrine-rim, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: stalagmite, chance: 0.3, at: [side, wall], zone: shrine-rim, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: stalagmite-broken, chance: 0.3, at: [side, wall], zone: shrine-rim, skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: skulls-in-dirt-variation-1, chance: 0.2, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: skulls-in-dirt-variation-2, chance: 0.2, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: skulls-in-dirt-variation-3, chance: 0.2, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: bone-strewn-rubble, chance: 0.133, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: cave-mushroom-glow, chance: 0.4, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: cave-mushroom-glow, chance: 0.6, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: rope-ladder-coil, chance: 0.3, at: [open], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: skulls-in-dirt-variation-2, chance: 0.25, at: [open], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: skulls-in-dirt-variation-3, chance: 0.25, at: [open], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: skulls-in-dirt-variation-1, chance: 0.4, at: [open], zone: shrine, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: skulls-in-dirt-variation-3, chance: 0.4, at: [open], zone: shrine, skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-depths-decals.png, chance: 1, kinds: { ritual_circle: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.08, kinds: { rock_chips: 3, gravel_scatter: 2, drip_puddle: 1.5, rockfall: 1, broken_sleeper: 0.8, candle_stub: 1, mineral_seep: 0.8, boot_prints: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-depths-decals.png, chance: 0.07, kinds: { skulls_small: 6, skull_cracked: 1, bones_scattered: 1.5, mushrooms_tiny: 0.4, rail_fragment: 0.8, wax_drips: 3.6, wax_pool: 0.4, skull_wick: 0.8, black_candle_stub: 1.2 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { timber_support: 1.5, timber_support_broken: 2, water_seep: 1.2, root_tendrils_hanging: 0.5, lantern_hook: 0.4, ore_vein: 0.6, ore_vein_glint: 0.3, wick_sigil: 0.4, wax_drip_wall: 0.6, bat_roost: 0.6, wall_chains: 0.3, stain: 0.8 }
+    lore: [timber_frame]
+  containers: { wooden_chest: 1.2, wooden_crate: 0.8, wooden_barrel: 0.4, cardboard_box_pile: 0.1, toolbox: 0.1 }
+
+# v1 kind mausoleum
+# art from v1 mausoleumInteriors.crypt
+- id: graveyard-mausoleum
+  nameKey: room.graveyard-mausoleum.name
+  area: graveyard
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [6, 7], height: [5, 6] }
+  skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rounded-top.json: 0.15
+      /art/world/indoor/interior-walls/indoor-rooms-stone--bevel-chamfer.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rough-damaged.json: 0.4
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-stone-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--bevel-chamfer.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rough-damaged.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 0.12
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/stone-flag.png: 1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-stone.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-effigy-horizontal, chance: 0.9, at: [south], zone: '', skins: { robbed: { sarcophagus-effigy-robbed-horizontal: 0.8, sarcophagus-effigy-horizontal: 0.2 }, desecrated: { sarcophagus-effigy-robbed-horizontal: 0.5, sarcophagus-effigy-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-vertical, chance: 0.9, at: [side], zone: '', skins: { robbed: { sarcophagus-open-vertical: 0.7, sarcophagus-vertical: 0.3 }, desecrated: { sarcophagus-open-vertical: 0.5, sarcophagus-vertical: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-horizontal, chance: 0.5, at: [wall], zone: '', skins: { robbed: { sarcophagus-open-horizontal: 0.7, sarcophagus-horizontal: 0.3 }, desecrated: { sarcophagus-open-horizontal: 0.5, sarcophagus-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: skeleton-sprawled-horizontal, chance: 0.1, at: [open, aisle, wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: candelabra-lit, chance: 0.7, at: ['beside:tomb', side], zone: '', skins: { robbed: { candelabra-lit: 0.3, candelabra-toppled-vertical: 0.7 }, desecrated: { candelabra-lit: 1 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: candelabra-toppled-vertical, chance: 0.16, at: ['beside:tomb', side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: funerary-urn, chance: 0.8, at: ['beside:tomb', side, wall], zone: '', skins: { robbed: { funerary-urn-smashed: 0.7, funerary-urn: 0.3 }, desecrated: { funerary-urn-smashed: 0.5, funerary-urn: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: floor-candles, chance: 0.4, at: ['beside:tomb', side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/bunker-props.json, object: skeleton-slumped, chance: 0.3, at: [wall, side], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0, kinds: { blood_circle: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0, kinds: { bone_pile: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0.12, kinds: { dust: 5, candle_wax: 1.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0.1, kinds: { dust_drift: 3, cobweb_nw: 2, cobweb_ne: 2, cobweb: 1.5, cobweb_torn: 1.5, dried_flowers: 1.5, rat_droppings: 1.5, wilted_wreath: 0.8, bone_fragments: 0.3 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.6
+    kinds: { candle_sconce: 0.1, candle_sconce_out: 0.25, stain: 0.2, crack: 0.15, blood_symbol: 0.02, crypt_niche: 0.6, crypt_niche_robbed: 0.2, iron_gate: 0.12, cobweb: 0.3 }
+    lore: [crypt_niche, candle_sconce_out, candle_sconce]
+  containers: { wooden_crate: 0.6, cardboard_box_pile: 0.3 }
+
+# Catacomb — v1 kind catacomb
+# art from v1 catacombInteriors.gallery
+- id: graveyard-catacomb-gallery
+  nameKey: room.graveyard-catacomb-gallery.name
+  area: graveyard
+  depth: 2
+  parent: graveyard-mausoleum
+  entry: stairs-down
+  chance: 0.7
+  joins: []
+  size: { width: [14, 19], height: [3, 4] }
+  skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rounded-top.json: 0.15
+      /art/world/indoor/interior-walls/indoor-rooms-stone--bevel-chamfer.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rough-damaged.json: 0.4
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-stone-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--bevel-chamfer.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rough-damaged.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 0.12
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/stone-flag.png: 0.8
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.2
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-stone.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/lower-level-props.json, object: loculi-shelf-horizontal, chance: 0.95, at: [south], zone: '', skins: { robbed: { loculi-shelf-collapsed-horizontal: 0.45, loculi-shelf-horizontal: 0.55 }, desecrated: { loculi-shelf-collapsed-horizontal: 0.35, loculi-shelf-horizontal: 0.65 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-horizontal, chance: 0.25, at: [south], zone: '', skins: { robbed: { sarcophagus-open-horizontal: 0.7, sarcophagus-horizontal: 0.3 }, desecrated: { sarcophagus-open-horizontal: 0.5, sarcophagus-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: funerary-urn, chance: 0.35, at: [south], zone: '', skins: { robbed: { funerary-urn-smashed: 0.7, funerary-urn: 0.3 }, desecrated: { funerary-urn-smashed: 0.5, funerary-urn: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: floor-candles, chance: 0.3, at: [south, wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: skeleton-sprawled-horizontal, chance: 0.1, at: [wall], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/bunker-props.json, object: skeleton-slumped, chance: 0.2, at: [wall, side], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0, kinds: { blood_circle: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0.15, kinds: { bone_pile: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0.11, kinds: { dust_drift: 3, cobweb_nw: 1.5, cobweb_ne: 1.5, cobweb: 2, cobweb_torn: 1.5, rat_droppings: 2, bone_fragments: 1, bones: 0.5, dried_flowers: 0.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/lower-level-floor-decals.png, chance: 0.05, kinds: { bone_dust: 3, damp_puddle: 2, offering_coins: 0.8, torch_stub: 0.6, rosary: 0.3 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0.03, kinds: { dust: 3, candle_wax: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.85
+    kinds: { crypt_niche: 0.7, crypt_niche_robbed: 0.3, cobweb: 0.2, candle_sconce_out: 0.1, candle_sconce: 0.03, stain: 0.12, crack: 0.12, iron_gate: 0.04, blood_symbol: 0.01, ossuary_wall: 0.35, ossuary_wall_collapsed: 0.08 }
+    lore: [crypt_niche]
+  containers: { wooden_crate: 0.8, cardboard_box_pile: 0.1 }
+
+# Catacomb — v1 kind catacomb: zone chamber of the same map
+# art from v1 catacombInteriors.chamber
+- id: graveyard-catacomb-chamber
+  nameKey: room.graveyard-catacomb-chamber.name
+  area: graveyard
+  depth: 2
+  parent: graveyard-catacomb-gallery
+  entry: doorway
+  chance: 0.33
+  joins: []
+  size: { width: [5, 5], height: [4, 4] }
+  skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rounded-top.json: 0.15
+      /art/world/indoor/interior-walls/indoor-rooms-stone--bevel-chamfer.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rough-damaged.json: 0.4
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-stone-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--bevel-chamfer.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rough-damaged.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 0.12
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/stone-flag.png: 1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-stone.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/lower-level-props.json, object: ossuary-altar-horizontal, chance: 1, at: [wall, side, south], zone: '', skins: { robbed: { ossuary-altar-desecrated-horizontal: 0.4, ossuary-altar-horizontal: 0.6 }, desecrated: { ossuary-altar-desecrated-horizontal: 1 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: floor-candles, chance: 0.6, at: ['beside:altar', side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/lower-level-props.json, object: loculi-shelf-horizontal, chance: 0.7, at: [south], zone: '', skins: { robbed: { loculi-shelf-collapsed-horizontal: 0.5, loculi-shelf-horizontal: 0.5 }, desecrated: { loculi-shelf-collapsed-horizontal: 0.4, loculi-shelf-horizontal: 0.6 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: funerary-urn, chance: 0.45, at: ['beside:altar', side], zone: '', skins: { robbed: { funerary-urn-smashed: 0.7, funerary-urn: 0.3 }, desecrated: { funerary-urn-smashed: 0.5, funerary-urn: 0.5 } } }
+    - { sheet: /art/world/indoor/props/church-props.json, object: sarcophagus-vertical, chance: 0.2, at: [side], zone: '', skins: { robbed: { sarcophagus-open-vertical: 0.7, sarcophagus-vertical: 0.3 }, desecrated: { sarcophagus-open-vertical: 0.5, sarcophagus-vertical: 0.5 } } }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0, kinds: { blood_circle: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0, kinds: { bone_pile: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/crypt-floor-decals.png, chance: 0.11, kinds: { dust_drift: 3, cobweb_nw: 1.5, cobweb_ne: 1.5, cobweb: 1, cobweb_torn: 1.5, rat_droppings: 2, bone_fragments: 1, bones: 0.5, dried_flowers: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/lower-level-floor-decals.png, chance: 0.05, kinds: { bone_dust: 3, damp_puddle: 2, offering_coins: 2, torch_stub: 0.6, rosary: 0.6 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0.03, kinds: { dust: 3, candle_wax: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.85
+    kinds: { crypt_niche: 0.7, crypt_niche_robbed: 0.3, cobweb: 0.2, candle_sconce_out: 0.2, candle_sconce: 0.03, stain: 0.12, crack: 0.12, iron_gate: 0.12, blood_symbol: 0.01, ossuary_wall: 0.7, ossuary_wall_collapsed: 0.08 }
+    lore: [crypt_niche, ossuary_wall, candle_sconce]
+  containers: { wooden_crate: 0.8, cardboard_box_pile: 0.1 }
+
+# Belfry (new for the haunted church; v1 hung it off the plain church)
+# art from v1 bunkerTemplates.bell-platform
+- id: graveyard-belfry
+  nameKey: room.graveyard-belfry.name
+  area: graveyard
+  depth: 2
+  parent: graveyard-haunted-church
+  entry: ladder-up
+  chance: 1
+  joins: []
+  size: { width: [7, 7], height: [7, 7] }
+  skins: {}
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rounded-top.json: 0.15
+      /art/world/indoor/interior-walls/indoor-rooms-stone--bevel-chamfer.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rough-damaged.json: 0.4
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-stone-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--bevel-chamfer.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rough-damaged.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 0.12
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/rustic-plank.png: 1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-stone.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/church-props.json, object: church-bell, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/church-props.json, object: bell-rope-coil, chance: 1, at: [], zone: '', skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/decor/sprite-placeholder.json, object: bat-guano, chance: 0.5, at: [], zone: '', skins: {} }  # TODO(art): bat-guano
+    - { sheet: /art/world/indoor/decor/sprite-placeholder.json, object: pigeon-feathers, chance: 0.5, at: [], zone: '', skins: {} }  # TODO(art): pigeon-feathers
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/level-floor-decals.png, chance: 0.3, kinds: { pigeon_droppings: 4, grey_feathers: 2.5, bird_nest: 1, plank_gap: 1, rope_frayed: 0.8, bell_rope_hole: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/church-floor-decals.png, chance: 0.08, kinds: { dust: 3, splinters: 2 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { window_curtain: 0.25, window_boarded: 0.25, window_dark: 0.15, poster: 0.15, vent: 0.1, stain: 0.1, pipe: 0.06, crack: 0.3, calendar: 0.02, wall_map: 0.02, blood_symbol: 0.09, bat_roost: 1, cobweb: 2 }
+    lore: [belfry_louver, belfry_louver_broken]
+  containers: { wooden_crate: 1, cardboard_box_pile: 0.5 }

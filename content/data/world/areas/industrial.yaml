@@ -6,6 +6,7 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: concrete walls, tracks / sidings
   buildings:
     - pick: [{ building: train-station-station-house-brick, facing: s, height: 2, condition: intact }]
     - pick: [{ building: train-station-station-house-clapboard, facing: s, height: 2, condition: intact }]
@@ -13,6 +14,8 @@
     - pick: [{ building: train-station-platform-shelter-long, facing: s, height: 2, condition: intact }]
     - pick: [{ building: train-station-platform-shelter, facing: s, height: 2, condition: intact }]
     - pick: [{ building: silos-water-tank, facing: s, height: 3, condition: intact }]
+    # TODO(art): building: an engine shed / roundhouse (~8x5)
+    # TODO(art): building: a freight goods shed (~6x4)
   # A railway yard: station houses, a signal box and platform shelters, rolling stock on the sidings, signals and crossings, coal and tie heaps, a turntable and coaling tower, chain-link round the yard.
   sheets:
     - /art/world/outdoor/structures/props/junk.json
@@ -28,6 +31,7 @@
     - { block: 6, chance: 0.3, objects: { platform-bench-*: 2, baggage-cart-*: 1, platform-lamp*: 2, ticket-booth*: 1, station-clock-post*: 1, departure-board*: 1, mail-sacks: 1 } }
     - { block: 10, chance: 0.3, objects: { crossbuck*: 1, crossing-gate-*: 1, turntable-*: 1, coaling-tower-*: 1, hobo-camp-*: 1 } }  # TODO(art): turntable-*, coaling-tower-*, hobo-camp-*
     - { block: 6, chance: 0.35, objects: { oil-drum-rusty: 3, oil-drum-rusty-cluster-*: 1, pallet-stack-*: 2, pallet-flat-*: 2, tire-pile-3-*: 1, tire-single-*: 1, scrap-pile-*: 1 } }
+    # TODO(art): handcar-* (rail maintenance cart)
   decals:
     - { block: 4, chance: 0.25, objects: { coal-spill: 2, oil-stain-*: 2, gravel-spill-*: 1 } }
   roads: { rail-road: 4, gravel-path: 2, dirt-road: 1 }
@@ -51,6 +55,7 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: indoor rooms and interactable-only art (out of scope)
   buildings:
     - pick: [{ building: broadcast-transmitter-hall, facing: s, height: 2, condition: intact }]
     - pick: [{ building: broadcast-studio, facing: s, height: 2, condition: intact }]
@@ -96,6 +101,7 @@
   nearWater: true
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: concrete / concertina walls, reactor / dome / cooling tower (TODO art)
   buildings:
     - pick: [{ building: [pumphouses-pumphouse-block, pumphouses-pumphouse-brick], facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
     - pick:
@@ -114,6 +120,9 @@
     - pick:
         - { building: guardshacks-guardshack-block, facing: s, height: 1, condition: abandoned-2 }
         - { building: guardshacks-guardshack-steel, facing: s, height: 1, condition: abandoned-1 }
+    # TODO(art): building: a round cooling tower (~8x8)
+    # TODO(art): building: a containment dome (~8x8)
+    # TODO(art): building: a turbine hall (~12x6); the pump houses stand in
   # An abandoned plant by the lake: cooling tower and containment dome, the turbine hall, pump houses and the substation, pylons marching out, a guard shack; radiation signs, drums, pipe runs.
   sheets:
     - /art/world/outdoor/structures/props/barriers.json
@@ -156,6 +165,7 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: sawhorses, TODO art (scaffolding, crane, site trailer)
   buildings:
     - pick: [{ building: concrete-foundation, facing: s, height: 1, condition: intact }]
     - pick: [{ building: concrete-foundation, facing: s, height: 1, condition: intact }]
@@ -165,6 +175,8 @@
     - pick: [{ building: concrete-foundation-small, facing: s, height: 1, condition: intact }]
     - pick: [{ building: concrete-foundation-small, facing: s, height: 1, condition: intact }]
     - pick: [{ building: concrete-foundation-small, facing: s, height: 1, condition: intact }]
+    # TODO(art): building: an unfinished steel-frame building (~8x6, open floors); the foundations stand in
+    # TODO(art): building: a site office trailer (4x2)
   # A building site stopped mid-pour: foundation slabs, a steel frame, a tower crane, scaffolding, equipment wrecks, material stacks, portable toilets, plywood hoarding.
   sheets:
     - /art/world/outdoor/structures/props/barriers.json
@@ -185,6 +197,7 @@
     - { block: 3, chance: 0.25, objects: { oil-stain-*: 2, oil-puddle-*: 1, puddle-*: 2, gravel-spill-*: 2 } }
   roads: { gravel-path: 3, dirt-road: 2, paved-road: 1 }
   layout: null
+  # TODO(art): a plywood site hoarding wall material (walls-fence/outdoor-walls-plywood.json)
   walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.05 }
   fences: { site-hoarding: 3, metal_fence_c: 1 }
   interactables:
@@ -204,6 +217,7 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: warehouse buildings, concrete blocks, fences, indoor rooms
   buildings:
     - pick: [{ building: warehouses-galv, facing: s, height: 2, condition: intact }]
     - pick: [{ building: warehouses-barrel-tan, facing: s, height: 2, condition: intact }]
@@ -212,6 +226,8 @@
     - pick: [{ building: warehouses-garage-rust, facing: s, height: 2, condition: intact }]
     - pick: [{ building: [concrete-medium-block, concrete-medium-shelled], facing: s, height: 3, condition: intact }]
     - pick: [{ building: [concrete-small-block, concrete-small-gutted], facing: s, height: 2, condition: intact }]
+    # TODO(art): building: a large brick sawtooth factory hall (~12x6); the warehouses stand in
+    # TODO(art): building: a boiler house (~4x4)
   # V1 Factory Grounds and Industrial Zone: warehouses and concrete blocks on metal-grate and concrete yards, shelled ash, the army's crates and a tank where it held the gate; steam over the grates, smoulders in the ash.
   sheets:
     - /art/world/outdoor/structures/props/barriers.json
@@ -260,6 +276,7 @@
   nearWater: false
   zones: []
   paths: { material: paved-road, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: concrete walls, garage lift, indoor rooms
   buildings:
     - pick: [{ building: [warehouses-blue, warehouses-galv], facing: s, height: 2, condition: intact }]
     - pick: [{ building: warehouses-barrel-tan, facing: s, height: 2, condition: intact }]
@@ -315,6 +332,7 @@
   nearWater: false
   zones: []
   paths: { material: dirt-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: TODO art (car crusher, magnet crane, stacked wrecks), interiors
   buildings:
     - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
@@ -326,6 +344,7 @@
     - pick: [{ building: [sheds-abandoned-rust, sheds-urban-metal], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [sheds-urban-cinder, sheds-urban-metal], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [sheds-abandoned-rust, sheds-urban-metal], facing: s, height: 1, condition: intact }]
+    # TODO(art): building: a junkyard office shack with a big sign (~4x3); the shanties stand in
   # V1 Industrial Zone's fenced junkyard district: wreck heaps and crushed-car bales for walls, tires and drums in every gap, oil over
   # the ground, a yard office in a trailer, the owner's shack. Gravel lanes, a chain-link ring round the yard, the Junkyard Titan's mounds.
   sheets:
@@ -343,6 +362,7 @@
     - { block: 8, chance: 0.25, objects: { shipping-container-*: 2, dumpster-green-*: 1, dumpster-blue-*: 1 } }
     - { block: 12, chance: 0.5, objects: { car-crusher-*: 1, scrap-magnet-crane-*: 1 } }  # TODO(art): car-crusher-*, scrap-magnet-crane-* (world/props/junk.yaml)
     - { block: 10, chance: 0.2, objects: { doghouse-chain-*: 1, radio-mast-snapped: 1, telephone-pole-*: 1 } }  # TODO(art): doghouse-chain-* (world/props/junk.yaml)
+    # TODO(art): car-pile-mound-* (Junkyard Titan boss arena mounds)
   decals:
     - { block: 3, chance: 0.3, objects: { oil-stain-*: 3, oil-puddle-*: 2, scorch-mark-*: 1 } }
     - { block: 4, chance: 0.1, objects: { blood-splatter-*: 1, newspaper-litter-*: 1 } }
@@ -369,6 +389,7 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: control room / bunkhouse interiors
   buildings:
     - pick: [{ building: [pumphouses-pumphouse-block, pumphouses-pumphouse-brick], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [pumphouses-pumphouse-block, pumphouses-substation-concrete], facing: s, height: 1, condition: intact }]
@@ -377,6 +398,8 @@
     - pick: [{ building: [trailers-trailer-cream, trailers-trailer-rusted], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [trailers-trailer-rusted, trailers-trailer-white], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
+    # TODO(art): building: a distillation column / cracking tower
+    # TODO(art): building: a refinery process unit block
   # Pumpjacks nodding over the scrub: a derrick, wellheads, a flare stack, pump houses and a substation, tank farm drums and pipe runs, the crew's trailers and shanties, a tanker wreck.
   sheets:
     - /art/world/outdoor/structures/props/junk.json

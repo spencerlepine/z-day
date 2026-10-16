@@ -1,9 +1,12 @@
 import type { RoomConfig } from '../types.ts';
 
 // Indoor rooms. The id encodes the nesting: `001-001_room` is a ground-level room under `001_overworld`,
-// `001-001-001_room` one level deeper (a cellar, attic, bunker floor…). Depth = id segments - 1.
-//   door: X  entered from X through a door/hatch/ladder — one level deeper than X, starts a new cluster
-//   link: Y  joined to Y on the same level, placed off one of Y's sides (a branch of Y's cluster)
+// `001-001-001_room` hangs off that room (a cellar, attic, bunker floor…). Nesting = id segments - 1.
+// Each room sits on a storey: 0 at ground level, -1 a floor down, +1 a floor up (lib/layout.ts).
+//   door: X    entered from X: from an area, a ground-storey room through its building door; from a room,
+//              one storey down through a hatch in X's floor (the ladder back up). Starts a new cluster.
+//   stairs: X  entered from room X by stairs up — one storey up, with the stairs back down. As door.
+//   link: Y    joined to Y on the same storey, placed off one of Y's sides (a branch of Y's cluster)
 //   exits: [kind, …]  extra doors out, resolved by lib/exits.ts against the laid-out world:
 //                     'home'              up to the room's own overworld area (the id's first segment)
 //                     'neighbor'          straight up into an overworld area linked to it (hatch/ladder)
@@ -14,19 +17,19 @@ import type { RoomConfig } from '../types.ts';
 const ROOM_SIZE = { width: 25, height: 25 };
 
 const ROOMS: RoomConfig[] = [
-  // 001 — Log Cabin: two ground rooms, cellar + pantry, tunnel under the cellar
+  // 001 — Log Cabin: the dev testing rooms. The ground room; a dead-end cellar under it reached by a
+  // cellar hatch in the cabin's floor, with the ladder back up; and a dead-end attic over it reached by
+  // stairs up, with the stairs back down (lib/indoor.ts).
   { id: '001-001_room', name: 'Log Cabin', door: '001_overworld' },
-  { id: '001-002_room', name: 'Cabin Bedroom', link: '001-001_room' },
   { id: '001-001-001_room', name: 'Cabin Cellar', door: '001-001_room' },
-  { id: '001-001-002_room', name: 'Cabin Pantry', link: '001-001-001_room' },
-  { id: '001-001-001-001_room', name: 'Cellar Tunnel', door: '001-001-001_room', exits: ['neighbor'] },
+  { id: '001-001-002_room', name: 'Cabin Attic', stairs: '001-001_room' },
 
   // 003 — Farmhouse (three-room chain + attic) and a separate shed
   { id: '003-001_room', name: 'Farmhouse', door: '003_overworld' },
   { id: '003-002_room', name: 'Farmhouse Kitchen', link: '003-001_room' },
   { id: '003-003_room', name: 'Farmhouse Study', link: '003-002_room' },
   { id: '003-004_room', name: 'Tool Shed', door: '003_overworld' },
-  { id: '003-001-001_room', name: 'Farmhouse Attic', door: '003-001_room' },
+  { id: '003-001-001_room', name: 'Farmhouse Attic', stairs: '003-001_room' },
 
   // 006 — Bunker, three levels down, branching on each
   { id: '006-001_room', name: 'Bunker Entrance', door: '006_overworld' },

@@ -7,8 +7,9 @@ generation tool so the area generates, seeded, inside its claimed ground. Do not
 
 ## Inputs you get
 
-- The area name (one entry in `.dev/TODO-AREAS.md` — read its checklist section for the full content
-  list: buildings, props, walls, indoor rooms, bosses/loot notes).
+- The area name: one entry in `content/data/world/areas/*.yaml` (buildings, props, walls, fences, interactables; its
+  `TODO(art)` notes and `# Map v2 … not placed yet:` line say what is still missing) and its rooms in
+  `content/data/world/rooms/*.yaml` (`area: <id>`).
 - The art, already shipped: buildings `content/art/world/outdoor/structures/buildings/buildings-*.json`,
   props `*-props.json`, outdoor walls `16x16-outdoor-walls-*`, interactables (doors, hatches) in
   `objects/interactable/`, indoor materials `indoor-rooms-*` / `indoor-ledges-*`. Every sheet JSON
@@ -20,7 +21,7 @@ generation tool so the area generates, seeded, inside its claimed ground. Do not
 `/home/spenlep/workplace/z-day/.claude/tools/data/maps` — read its README.md and
 `/home/spenlep/workplace/z-day/MAP-V2-AREAS-DESIGN.md` first. Key files:
 
-- `lib/config/areas.ts` — the area's id, name, rect size (its id is in TODO-AREAS/areas config already).
+- `lib/config/areas.ts` — the area's id, name, rect size (its id is in the areas YAML / areas config already).
 - `lib/config/area-content.ts` — THE ENTRY POINT: the area's `chunks` (clear squares it claims),
   `fits` biomes, and its `buildings` list, which you fill in.
 - `lib/areas/place.ts` / `openings.ts` — how the area got its **foundations** (open same-level squares,
@@ -63,5 +64,5 @@ npm run render:areas     # debug: foundations/areas overview PNG
 npm run render:crop -- <x> <y> 80 60   # real art at the area — LOOK at it, 1x and zoomed
 ```
 
-Run `regen:maps` twice; output must be byte-identical. Then check off the finished items in
-`.dev/TODO-AREAS.md` and note anything you couldn't place (and why) under the area's entry.
+Run `regen:maps` twice; output must be byte-identical. Then remove the `TODO(art)` notes you resolved in
+the area's YAML and update its `# Map v2 … not placed yet:` line with anything you couldn't place (and why).

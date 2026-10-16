@@ -6,6 +6,7 @@
   nearWater: false
   zones: []
   paths: { material: dirt-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: picket fence enclosure, rowboat (needs water), dirt path between the buildings (area-internal paths still TODO), furniture in the rooms; rooms `001-002`, cellar, pantry and tunnel still have no doors
   buildings:
     - pick: [{ building: [cabins-cabin, cabins-cabin-shed], facing: s, height: 1, condition: intact }]
     - pick: [{ building: sheds-wood-plank, facing: s, height: 1, condition: intact }]
@@ -48,10 +49,13 @@
   nearWater: false
   zones: []
   paths: { material: dirt-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: crypt room, stone-wall ring (outdoor walls unsupported)
   buildings:
     - pick: [{ building: churches-chapel-ruined, facing: s, height: 2, condition: [abandoned-1, abandoned-2, collapsed, damaged] }]
     - pick: [{ building: churches-chapel-stone, facing: s, height: 2, condition: [burnt, collapsed] }]
     - pick: [{ building: churches-chapel-stone, facing: s, height: 2, condition: [abandoned-1, abandoned-2, damaged] }]
+    # TODO(art): building: a ruined stone tower / keep stub (3x3)
+    # TODO(art): building: a roofless stone cottage shell, walk-in (4x3)
   # Mysterious fieldstone ruins in the woods: a ruined chapel over a crypt, a standing-stone circle, fallen columns, an altar, rubble gaps in the dry-stone walls.
   sheets:
     - /art/world/outdoor/biome/props/boulders.json
@@ -85,6 +89,7 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: mine adit / portal entrances and tunnel + deep chamber rooms (no `enter`/rooms wired)
   buildings:
     - pick: [{ building: mines-headframe-timber, facing: s, height: 1, condition: intact }]
     - pick: [{ building: mines-hoist-house, facing: s, height: 1, condition: intact }]
@@ -145,10 +150,12 @@
     - { block: 5, chance: 0.4, objects: { carved-pillar-*: 3, serpent-statue-*: 2, stone-column-*: 2, stone-brazier-*: 2, offering-urn-*: 2 } }  # TODO(art): carved-pillar-*, serpent-statue-*, stone-column-*, stone-brazier-*, offering-urn-*
     - { block: 12, chance: 0.6, objects: { idol-pedestal-*: 1, temple-trap-*: 2, stone-archway-*: 1 } }  # TODO(art): idol-pedestal-*, temple-trap-*, stone-archway-*
     - { block: 4, chance: 0.25, objects: { rock-mossy-*: 3, bramble-*: 2, bush-dense-*: 2, log-*: 1, fern-clump-*: 2 } }
+    # TODO(art): treasure-pile-* (temple treasure heap)
   decals:
     - { block: 3, chance: 0.3, objects: { hanging-vines-*: 3, moss-patch-*: 3, leaf-litter-*: 2, blood-*: 1 } }  # TODO(art): hanging-vines-*
   roads: { dirt-path: 1 }
   layout: null
+  # TODO(art): a mossy jungle-stone outdoor wall material (walls-fence/outdoor-walls-jungle-stone.json); stone stands in
   walls: { materials: { stone: 1 }, damage: heavy, overgrown: 0.2 }
   fences: { stone-wall-chunky: 1 }
   interactables:
@@ -165,6 +172,7 @@
   nearWater: false
   zones: []
   paths: { material: dirt-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: farm fence, indoor rooms
   buildings:
     - pick: [{ building: ranger-station, facing: s, height: 2, condition: intact }]
     - pick: [{ building: ranger-hunting-cabin, facing: s, height: 2, condition: intact }]

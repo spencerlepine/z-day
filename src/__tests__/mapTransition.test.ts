@@ -112,10 +112,82 @@ describe('arrivalTile', () => {
 		).toEqual(['002_overworld', '001-001_room']);
 	});
 
-	it('falls back to the spawn when the door back declares no arrival, or there is none', () => {
-		expect(arrivalTile(map, '001-001_room')).toEqual({ x: 50, y: 40 });
+	it('falls back to the spawn when there is no door back', () => {
 		expect(arrivalTile(map, '009_overworld')).toEqual({ x: 50, y: 40 });
 		expect(arrivalTile(map, null)).toEqual({ x: 50, y: 40 });
+	});
+
+	describe("from the door's facing, without a pinned arrival", () => {
+		const door = (over: Partial<MapInteractable>): MapInteractable => ({
+			id: 'd',
+			type: InteractableType.WOODEN_DOOR,
+			x: 10,
+			y: 10,
+			destination: 'away',
+			...over,
+		});
+		const on = (
+			it: MapInteractable,
+			isOpen?: (x: number, y: number) => boolean,
+		) =>
+			arrivalTile(
+				{ spawnX: 0, spawnY: 0, width: 30, height: 30, interactables: [it] },
+				'away',
+				isOpen,
+			);
+
+		it("a south-facing door (its type's facing) lands them below it, clear of its wall-door grace, facing down", () => {
+			expect(INTERACTABLE_DEFS[InteractableType.WOODEN_DOOR].facing).toBe(
+				'south',
+			);
+			expect(on(door({}))).toEqual({ x: 10, y: 12, facing: Direction.DOWN });
+		});
+
+		it('a door in a south wall faces north: walking in lands them above it, facing up', () => {
+			expect(on(door({ facing: 'north' }))).toEqual({
+				x: 10,
+				y: 9,
+				facing: Direction.UP,
+			});
+		});
+
+		it('a side door lands them on its side', () => {
+			expect(
+				on(door({ type: InteractableType.SIDE_DOOR, facing: 'east' })),
+			).toEqual({ x: 11, y: 10, facing: Direction.RIGHT });
+			expect(
+				on(door({ type: InteractableType.SIDE_DOOR, facing: 'west' })),
+			).toEqual({ x: 9, y: 10, facing: Direction.LEFT });
+		});
+
+		it('a blocked front tile moves to the nearest open one', () => {
+			const open = (x: number, y: number) => !(x === 10 && y === 12);
+			const at = on(door({}), open);
+			expect(at.facing).toBe(Direction.DOWN);
+			expect(Math.abs(at.x - 10) + Math.abs(at.y - 12)).toBe(1);
+			expect(open(at.x, at.y)).toBe(true);
+		});
+
+		it('a link with no front (a trapdoor) lands them on the nearest open tile beside it, below first', () => {
+			const trapdoor = door({ type: InteractableType.TRAPDOOR });
+			expect(
+				INTERACTABLE_DEFS[InteractableType.TRAPDOOR].facing,
+			).toBeUndefined();
+			expect(on(trapdoor, () => true)).toEqual({
+				x: 10,
+				y: 11,
+				facing: Direction.DOWN,
+			});
+			expect(on(trapdoor, (x, y) => !(y === 11))).toEqual({
+				x: 11,
+				y: 10,
+				facing: Direction.DOWN,
+			});
+		});
+
+		it('a pinned arrival still wins over the facing', () => {
+			expect(on(door({ arrival: { x: 3, y: 4 } }))).toEqual({ x: 3, y: 4 });
+		});
 	});
 });
 

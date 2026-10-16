@@ -12,7 +12,8 @@ import { paintTerrain } from './terrain.ts';
 import { paintBiome } from './biome/index.ts';
 import { ensureBiomeCoverage } from './biome/voronoi.ts';
 import { buildArea } from './area.ts';
-import { buildRoom } from './indoor.ts';
+import { buildRoom, type Entry } from './indoor.ts';
+import { OVERWORLD_ID } from './chunks.ts';
 import { buildDepth } from './depth/index.ts';
 import { buildRoads } from './roads/index.ts';
 import { buildProps } from './props/index.ts';
@@ -119,13 +120,27 @@ function buildWorld(cache: Cache) {
     const key = hash(codeHash(import.meta.resolve('./area.ts')), area, content, planted.tilesets, layers, flat, keep, terrain, transitions, sheets);
     return cache.step('area', key, () => buildArea(area, layers, planted.tilesets, flat, keep, terrain, transitions)); // 7. areas
   });
-  // Rooms entered through a stamped building door get the door back out, onto that door's map.
-  const entered = new Map(areaMaps.flatMap((m) => (m.interactables as Door[]).filter((d) => d.type === 'door').map((d): [string, string] => [d.destination, m.id])));
+  // Rooms entered through a stamped building door get the door back out. The game never loads an area
+  // by its id: every area is pasted into the one streamed overworld map (lib/chunks.ts), so the door
+  // back targets OVERWORLD_ID and the game lands the player by the overworld's door into the room.
+  // A room whose `door` is another room is entered through a hatch in that room's floor and climbs back
+  // up by ladder; one whose `stairs` is a room is entered by stairs up from it, with the stairs back down.
+  const entered = new Set(areaMaps.flatMap((m) => (m.interactables as Door[]).filter((d) => d.type === 'door').map((d) => d.destination)));
+  const config = new Map(ROOMS.map((r) => [r.id, r]));
   stage('building indoor rooms');
   const roomMaps = rooms.map((room, i) => {
     tick('room', i + 1, rooms.length);
-    const from = entered.get(room.id) ?? null;
-    return cache.step('room', hash(codeHash(import.meta.resolve('./indoor.ts')), room, from), () => buildRoom(room, from)); // 8. indoor
+    const { door, stairs } = config.get(room.id) ?? {};
+    const entry: Entry | null = entered.has(room.id)
+      ? { from: OVERWORLD_ID, via: 'door' }
+      : door && config.has(door)
+        ? { from: door, via: 'hatch' }
+        : stairs && config.has(stairs)
+          ? { from: stairs, via: 'stairs' }
+          : null;
+    const below = ROOMS.filter((r) => r.door === room.id).map((r) => r.id);
+    const above = ROOMS.filter((r) => r.stairs === room.id).map((r) => r.id);
+    return cache.step('room', hash(codeHash(import.meta.resolve('./indoor.ts')), room, entry, below, above), () => buildRoom(room, entry, below, above)); // 8. indoor
   });
   return { grid: planted, depth, roads, props, areas, areaStats, areaMaps, roomMaps, graph };
 }

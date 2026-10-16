@@ -188,6 +188,37 @@ for (const entry of ow.chunks) {
     }
   }
 }
+// Doors (a door, hatch or ladder: any transition but an `area_exit`): every one's destination is a map the
+// game can load — the streamed overworld or an indoor room, never an area (areas only exist inside the
+// overworld) — and that map has a door back, so the player lands beside it (the game's arrivalTile, from its
+// pinned arrival or its facing) instead of on the spawn. A pinned arrival must be off the door's own tile (which
+// would carry them straight back) and inside the map; a facing must have its front tile inside the map.
+const loadable = new Map<string, { id: string; width: number; height: number; interactables: GameMap['interactables'] }>([
+  [ow.id, { id: ow.id, width: ow.width, height: ow.height, interactables: ow.interactables }],
+  ...maps.filter((m) => m.indoor).map((m): [string, GameMap] => [m.id, m]),
+]);
+const doorsOf = (m: { interactables: GameMap['interactables'] }) =>
+  m.interactables.filter((i) => i.type !== 'area_exit' && i.destination) as unknown as { id: string; x: number; y: number; destination: string; arrival?: { x: number; y: number }; facing?: string }[];
+const FRONT: Record<string, [number, number]> = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
+for (const m of loadable.values()) {
+  for (const d of doorsOf(m)) {
+    const where = `doors: ${m.id} ${d.id} → ${d.destination}`;
+    if (d.arrival && d.arrival.x === d.x && d.arrival.y === d.y) failures.push(`${where} arrives on its own tile`);
+    if (d.arrival && !(d.arrival.x >= 0 && d.arrival.y >= 0 && d.arrival.x < m.width && d.arrival.y < m.height)) failures.push(`${where} arrives outside the map`);
+    if (d.facing) {
+      const step = FRONT[d.facing];
+      if (!step) failures.push(`${where} has an unknown facing ${d.facing}`);
+      else if (!(d.x + step[0] >= 0 && d.y + step[1] >= 0 && d.x + step[0] < m.width && d.y + step[1] < m.height)) failures.push(`${where} faces off the map`);
+    }
+    const other = loadable.get(d.destination);
+    if (!other) {
+      failures.push(`${where} is not a map the game can load`);
+      continue;
+    }
+    if (!doorsOf(other).some((b) => b.destination === m.id)) failures.push(`${where} has no door back`);
+  }
+}
+
 for (const m of maps.filter((m) => !m.indoor)) {
   const ax = m.globalPosistion.x - ow.origin.x;
   const ay = m.globalPosistion.y - ow.origin.y;

@@ -1,0 +1,2180 @@
+# dry: the quarry mines (surface rooms and four levels down), the western town, the ice caves, the rock caves
+# migrated from the v1 interior configs (.dev/seed-map-generator/lib/config/{interiors,floors,furniture}, bunkers, networks); see _common.yaml
+
+# v1 kind mine-office
+# art from v1 mineSurfaceInteriors.office
+- id: quarry-mines-foreman-office
+  nameKey: room.quarry-mines-foreman-office.name
+  area: quarry-mines
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [8, 8], height: [6, 6] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-weathered-plank.json: 0.6
+      /art/world/indoor/interior-walls/indoor-rooms-stud-plywood.json: 0.4
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-weathered-plank-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-stud-plywood-ext.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/rustic-plank.png: 0.7
+      /art/world/indoor/interior-floors/wood-plank.png: 0.3
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-weathered-plank.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-foreman-desk-horizontal, chance: 1, at: [wall], zone: '', skins: { ransacked: { mine-foreman-desk-ransacked-horizontal: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-payroll-safe, chance: 0.45, at: ['beside:desk', side], zone: '', skins: { ransacked: { mine-payroll-safe-blown: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-payroll-safe-blown, chance: 0.45, at: ['beside:desk', side], zone: '', skins: { ransacked: { mine-payroll-safe-blown: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-plan-table, chance: 0.45, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-plan-table-askew, chance: 0.45, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-shift-board, chance: 0.49, at: [side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-shift-board-toppled-horizontal, chance: 0.21, at: [side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove, chance: 0.28, at: [side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove-cold, chance: 0.42, at: [side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-coffee-crate, chance: 0.5, at: [side, south], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.05, kinds: { boot_prints: 3, gravel_scatter: 1.5, rock_chips: 1, ore_chips: 0.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.05, kinds: { grit: 2, splinters: 1.5, cigarette_butts: 1, burnt_paper: 1, tin_cans: 0.5, wrappers: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.5
+    kinds: { window_boarded: 0.25, window_dark: 0.15, stain: 0.15, crack: 0.1, lantern_hook: 0.12, bare_bulb_out: 0.08, safety_first: 0.06, calendar: 0.03, wall_map: 0.03, blood_symbol: 0.02 }
+    lore: [shift_board, wall_map, warning_signs, hard_hat_hooks, punch_clock]
+  containers: { wooden_crate: 1, toolbox: 0.6, wooden_tall_cabinet: 0.5, metal_box: 0.3, cardboard_box_pile: 0.3 }
+
+# v1 kind mine-assay
+# art from v1 mineSurfaceInteriors.assay
+- id: quarry-mines-assay-office
+  nameKey: room.quarry-mines-assay-office.name
+  area: quarry-mines
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [6, 6], height: [5, 5] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rounded-top.json: 0.15
+      /art/world/indoor/interior-walls/indoor-rooms-stone--bevel-chamfer.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rough-damaged.json: 0.4
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-stone-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--bevel-chamfer.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rough-damaged.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 0.12
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/stone-flag.png: 0.7
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.3
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-stone.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-assay-bench-horizontal, chance: 0.6, at: [wall], zone: '', skins: { ransacked: { mine-assay-bench-smashed-horizontal: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-assay-bench-smashed-horizontal, chance: 0.4, at: [wall], zone: '', skins: { ransacked: { mine-assay-bench-smashed-horizontal: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-ore-sample-shelf-horizontal, chance: 0.9, at: [wall, side], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-silver-vein-rock, chance: 0.3, at: [side, south], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-quartz-vein-rock, chance: 0.3, at: [side, south], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-sacks, chance: 0.6, at: [side, south], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.05, kinds: { boot_prints: 3, gravel_scatter: 1.5, rock_chips: 1, ore_chips: 0.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.05, kinds: { grit: 2, splinters: 1.5, cigarette_butts: 1, burnt_paper: 1, tin_cans: 0.5, wrappers: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.5
+    kinds: { window_boarded: 0.25, window_dark: 0.15, stain: 0.15, crack: 0.1, lantern_hook: 0.12, bare_bulb_out: 0.08, safety_first: 0.06, calendar: 0.03, wall_map: 0.03, blood_symbol: 0.02 }
+    lore: [shift_board, wall_map, warning_signs, hard_hat_hooks, punch_clock]
+  containers: { wooden_crate: 1, toolbox: 0.6, wooden_tall_cabinet: 0.5, metal_box: 0.3, cardboard_box_pile: 0.3 }
+
+# v1 kind mine-hoist
+# art from v1 mineSurfaceInteriors.hoist
+- id: quarry-mines-hoist-house
+  nameKey: room.quarry-mines-hoist-house.name
+  area: quarry-mines
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [8, 8], height: [6, 6] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-corrugated.json: 1
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-corrugated-ext.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/gravel-floor.png: 0.5
+      /art/world/indoor/interior-floors/concrete-floor.png: 0.5
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-corrugated.json
+    chance: 0.35
+    count: [1, 1]
+    shapes: { elevation: 2, indent: 2, pool: 0.6 }
+    liquid: { water: 1, sewer-sludge: 0.6 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-hoist-drum, chance: 1, at: [wall, open], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-yard-props.json, object: mine-cable-reel, chance: 0.48, at: [side, wall, open], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-yard-props.json, object: mine-wire-rope-coil, chance: 0.32, at: [side, wall, open], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-chain-hoist-tripod, chance: 0.6, at: [side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-yard-props.json, object: mine-wheel-sets, chance: 0.5, at: [side, south], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-pipe-valve-horizontal, chance: 0.5, at: [wall], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.05, kinds: { boot_prints: 3, gravel_scatter: 1.5, rock_chips: 1, ore_chips: 0.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.05, kinds: { grit: 2, splinters: 1.5, cigarette_butts: 1, burnt_paper: 1, tin_cans: 0.5, wrappers: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.5
+    kinds: { window_boarded: 0.25, window_dark: 0.15, stain: 0.15, crack: 0.1, lantern_hook: 0.12, bare_bulb_out: 0.08, safety_first: 0.06, calendar: 0.03, wall_map: 0.03, blood_symbol: 0.02 }
+    lore: [shift_board, wall_map, warning_signs, hard_hat_hooks, punch_clock]
+  containers: { wooden_crate: 1, toolbox: 0.6, wooden_tall_cabinet: 0.5, metal_box: 0.3, cardboard_box_pile: 0.3 }
+
+# Change house / bunkhouse — v1 kind mine-change
+# art from v1 mineSurfaceInteriors.change
+- id: quarry-mines-change-house
+  nameKey: room.quarry-mines-change-house.name
+  area: quarry-mines
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [11, 11], height: [6, 6] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-weathered-plank.json: 0.5
+      /art/world/indoor/interior-walls/indoor-rooms-barn-board.json: 0.5
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-weathered-plank-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-barn-board-ext.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/rustic-plank.png: 1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-weathered-plank.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-bunk-pine-vertical, chance: 0.4, at: [wall], zone: '', skins: { ransacked: { mine-bunk-pine-stripped-vertical: 0.7, mine-bunk-pine-vertical: 0.3 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-bunk-triple-vertical, chance: 0.4, at: [wall], zone: '', skins: { ransacked: { mine-bunk-pine-stripped-vertical: 0.7, mine-bunk-pine-vertical: 0.3 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-bunk-pine-stripped-vertical, chance: 0.2, at: [wall], zone: '', skins: { ransacked: { mine-bunk-pine-stripped-vertical: 0.7, mine-bunk-pine-vertical: 0.3 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lockers-pine, chance: 0.45, at: [wall, side], zone: '', skins: { ransacked: { mine-lockers-pine-looted: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lockers-pine-looted, chance: 0.45, at: [wall, side], zone: '', skins: { ransacked: { mine-lockers-pine-looted: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-footlocker-pine, chance: 0.35, at: [side, south], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-footlocker-pine-rifled, chance: 0.35, at: [side, south], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-card-table-horizontal, chance: 0.48, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-card-table-overturned-horizontal, chance: 0.32, at: [open], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove, chance: 0.28, at: [side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove-cold, chance: 0.42, at: [side, wall], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lunch-pails, chance: 0.5, at: [side, south], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.05, kinds: { boot_prints: 3, gravel_scatter: 1.5, rock_chips: 1, ore_chips: 0.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.05, kinds: { grit: 2, splinters: 1.5, cigarette_butts: 1, burnt_paper: 1, tin_cans: 0.5, wrappers: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.5
+    kinds: { window_boarded: 0.25, window_dark: 0.15, stain: 0.15, crack: 0.1, lantern_hook: 0.12, bare_bulb_out: 0.08, safety_first: 0.06, calendar: 0.03, wall_map: 0.03, blood_symbol: 0.02 }
+    lore: [shift_board, wall_map, warning_signs, hard_hat_hooks, punch_clock]
+  containers: { wooden_crate: 1, toolbox: 0.6, wooden_tall_cabinet: 0.5, metal_box: 0.3, cardboard_box_pile: 0.3 }
+
+# Timber Adit: L1 upper galleries, L2 ore workings, L3 flooded deep, L4 the Motherlode (Miner boss) below — v1 template mines-adit-timber — v1 network mines-adit
+# art from v1 networks.mines-adit
+- id: quarry-mines-timber-adit
+  nameKey: room.quarry-mines-timber-adit.name
+  area: quarry-mines
+  depth: 1
+  parent: ''
+  entry: mine-adit
+  chance: 1
+  joins: []
+  size: null
+  skins: { abandoned: 0.6, ransacked: 0.4 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/mine-stone.png: 0.566
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.333
+      /art/world/indoor/interior-floors/gravel-floor.png: 0.1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-rock.json
+    chance: 0.35
+    count: [1, 1]
+    shapes: { elevation: 2, indent: 2, pool: 0.6 }
+    liquid: { water: 1, sewer-sludge: 0.6 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-horizontal, chance: 0.18, at: [wall], zone: tunnel, skins: { ransacked: { mine-cart-tipped-horizontal: 0.5, mine-cart-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.27, at: [wall], zone: tunnel, skins: { ransacked: { mine-cart-tipped-horizontal: 0.5, mine-cart-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.2, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.2, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-post-hook, chance: 0.21, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-crib-jack, chance: 0.14, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-danger-sign-post, chance: 0.3, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lunch-pails, chance: 0.15, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-coffee-crate, chance: 0.15, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lamp-rack-horizontal, chance: 0.36, at: [wall, south], zone: junction, skins: { ransacked: { mine-lamp-rack-empty-horizontal: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lamp-rack-empty-horizontal, chance: 0.24, at: [wall, south], zone: junction, skins: { ransacked: { mine-lamp-rack-empty-horizontal: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-check-tag-board, chance: 0.3, at: ['beside:lamps', wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-check-tag-board-sparse, chance: 0.2, at: ['beside:lamps', wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-shift-board, chance: 0.21, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-shift-board-toppled-horizontal, chance: 0.14, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-stack-horizontal, chance: 0.16, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-pallet-horizontal, chance: 0.12, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-full, chance: 0.12, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-basket-hoist, chance: 0.15, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-basket-hoist-dropped, chance: 0.15, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-card-table-horizontal, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-card-table-overturned-horizontal, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove, chance: 0.09, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove-cold, chance: 0.21, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.27, at: [wall, open, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-horizontal, chance: 0.18, at: [wall, open, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.25, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.25, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in, chance: 0.21, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in-large-horizontal, chance: 0.14, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg, chance: 0.18, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg-stack, chance: 0.135, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg-cracked, chance: 0.135, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-footlocker-pine, chance: 0.175, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-footlocker-pine-rifled, chance: 0.175, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-first-aid-box, chance: 0.12, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-first-aid-box-opened, chance: 0.18, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-stretcher-body-horizontal, chance: 0.2, at: [south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-sacks, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: timber-pile-horizontal, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-broken, chance: 0.125, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-crossing, chance: 0.125, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-sticks-scattered-variation-1, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-sticks-scattered-variation-2, chance: 0.15, at: [open], zone: junction, skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.3, kinds: { plank_bridge_ew: 1, plank_bridge_ns: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.08, kinds: { rock_chips: 3, gravel_scatter: 2.5, ore_chips: 3.6, coal_spill: 2, drip_puddle: 1.5, water_puddle: 0.8, rockfall: 1, mineral_seep: 0.8, boot_prints: 1, broken_sleeper: 1.6, candle_stub: 1.8, lamp_wick: 1.2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.02, kinds: { grit: 2, splinters: 2, tin_cans: 0.5, cigarette_butts: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { timber_support: 3, timber_support_broken: 1.5, lantern_hook: 1, water_seep: 0.6, stain: 1, root_tendrils_hanging: 1, mine_warning_sign: 0.5 }
+    lore: [timber_frame]
+  containers: { wooden_crate: 1.4, toolbox: 0.8, wooden_barrel: 0.5, metal_box: 0.3, supply_crate_stack: 0.15 }
+
+# Upper Galleries — v1 network mines-galleries
+# art from v1 networks.mines-galleries
+- id: quarry-mines-galleries
+  nameKey: room.quarry-mines-galleries.name
+  area: quarry-mines
+  depth: 2
+  parent: quarry-mines-timber-adit
+  entry: mine-drift
+  chance: 1
+  joins: [{ from: quarry-mines-concrete-adit, entry: mine-drift, chance: 1 }, { from: quarry-mines-caved-adit, entry: mine-drift, chance: 1 }, { from: quarry-mines-quarry-cave, entry: mine-drift, chance: 1 }]
+  size: null
+  skins: { abandoned: 0.6, ransacked: 0.4 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/mine-stone.png: 0.566
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.333
+      /art/world/indoor/interior-floors/gravel-floor.png: 0.1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-rock.json
+    chance: 0.6
+    count: [1, 2]
+    shapes: { step: 3, indent: 1.5, bay: 1.2, pit: 1, block: 0.5 }
+    liquid: { water: 1 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-horizontal, chance: 0.18, at: [wall], zone: tunnel, skins: { ransacked: { mine-cart-tipped-horizontal: 0.5, mine-cart-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.27, at: [wall], zone: tunnel, skins: { ransacked: { mine-cart-tipped-horizontal: 0.5, mine-cart-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.2, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.2, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-post-hook, chance: 0.21, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-crib-jack, chance: 0.14, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-danger-sign-post, chance: 0.3, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lunch-pails, chance: 0.15, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-coffee-crate, chance: 0.15, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lamp-rack-horizontal, chance: 0.36, at: [wall, south], zone: junction, skins: { ransacked: { mine-lamp-rack-empty-horizontal: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lamp-rack-empty-horizontal, chance: 0.24, at: [wall, south], zone: junction, skins: { ransacked: { mine-lamp-rack-empty-horizontal: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-check-tag-board, chance: 0.3, at: ['beside:lamps', wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-check-tag-board-sparse, chance: 0.2, at: ['beside:lamps', wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-shift-board, chance: 0.21, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-shift-board-toppled-horizontal, chance: 0.14, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-stack-horizontal, chance: 0.16, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-pallet-horizontal, chance: 0.12, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-full, chance: 0.12, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-basket-hoist, chance: 0.15, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-basket-hoist-dropped, chance: 0.15, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-card-table-horizontal, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-card-table-overturned-horizontal, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove, chance: 0.09, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove-cold, chance: 0.21, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.27, at: [wall, open, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-horizontal, chance: 0.18, at: [wall, open, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.25, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.25, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in, chance: 0.21, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in-large-horizontal, chance: 0.14, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg, chance: 0.18, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg-stack, chance: 0.135, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg-cracked, chance: 0.135, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-footlocker-pine, chance: 0.175, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-footlocker-pine-rifled, chance: 0.175, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-first-aid-box, chance: 0.12, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-first-aid-box-opened, chance: 0.18, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-stretcher-body-horizontal, chance: 0.2, at: [south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-sacks, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: timber-pile-horizontal, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-broken, chance: 0.125, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-crossing, chance: 0.125, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-sticks-scattered-variation-1, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-sticks-scattered-variation-2, chance: 0.15, at: [open], zone: junction, skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.3, kinds: { plank_bridge_ew: 1, plank_bridge_ns: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.08, kinds: { rock_chips: 3, gravel_scatter: 2.5, ore_chips: 3.6, coal_spill: 2, drip_puddle: 1.5, water_puddle: 0.8, rockfall: 1, mineral_seep: 0.8, boot_prints: 1, broken_sleeper: 1.6, candle_stub: 1.8, lamp_wick: 1.2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.02, kinds: { grit: 2, splinters: 2, tin_cans: 0.5, cigarette_butts: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.2
+    kinds: { timber_support: 3, timber_support_broken: 1, lantern_hook: 1, ore_vein: 1, ore_vein_glint: 0.3, water_seep: 0.6, stain: 1, mine_warning_sign: 0.4, root_tendrils_hanging: 0.4, distance_marker: 0.3 }
+    lore: [timber_frame]
+  containers: { wooden_crate: 1.4, toolbox: 0.8, wooden_barrel: 0.5, metal_box: 0.3, supply_crate_stack: 0.15 }
+
+# Lamp Room — v1 template mine-lamp-room
+# art from v1 bunkerTemplates.mine-lamp-room
+- id: quarry-mines-lamp-room
+  nameKey: room.quarry-mines-lamp-room.name
+  area: quarry-mines
+  depth: 3
+  parent: quarry-mines-galleries
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [9, 9], height: [8, 8] }
+  skins: {}
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-shored-earth.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-shored-earth.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-shored-earth--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-shored-earth--rough-damaged.json: 0.3
+      /art/world/indoor/interior-walls/indoor-rooms-shored-earth--bumpy-varying.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-shored-earth--rocky-low-poly.json: 0.2
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-shored-earth-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-shored-earth--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-shored-earth--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-shored-earth--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-shored-earth--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/rustic-plank.png: 0.6
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.4
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-shored-earth.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lamp-rack-horizontal, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-check-tag-board, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lockers-pine, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-bunk-triple-vertical, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lunch-pails, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-first-aid-box-opened, chance: 1, at: [], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.06, kinds: { boot_prints: 2, rock_chips: 1.5, gravel_scatter: 1, candle_stub: 1, lamp_wick: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.04, kinds: { grit: 2, splinters: 1.5, cigarette_butts: 1, burnt_paper: 0.5, tin_cans: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { poster: 0.15, vent: 0.05, stain: 0.3, calendar: 0.02, wall_map: 0.02, blood_symbol: 0.03 }
+    lore: [hard_hat_hooks, sign_out_board]
+  containers: { wooden_crate: 1, toolbox: 0.6 }
+
+# Foreman's Office — v1 template mine-foreman-office
+# art from v1 bunkerTemplates.mine-foreman-office
+- id: quarry-mines-foremans-office
+  nameKey: room.quarry-mines-foremans-office.name
+  area: quarry-mines
+  depth: 3
+  parent: quarry-mines-galleries
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [9, 9], height: [8, 8] }
+  skins: {}
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-shored-earth.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-shored-earth.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-shored-earth--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-shored-earth--rough-damaged.json: 0.3
+      /art/world/indoor/interior-walls/indoor-rooms-shored-earth--bumpy-varying.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-shored-earth--rocky-low-poly.json: 0.2
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-shored-earth-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-shored-earth--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-shored-earth--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-shored-earth--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-shored-earth--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/rustic-plank.png: 0.6
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.4
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-shored-earth.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-foreman-desk-ransacked-horizontal, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-shift-board, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-plan-table-askew, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-payroll-safe-blown, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove-cold, chance: 1, at: [], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.06, kinds: { boot_prints: 2, rock_chips: 1.5, gravel_scatter: 1, candle_stub: 1, lamp_wick: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.04, kinds: { grit: 2, splinters: 1.5, cigarette_butts: 1, burnt_paper: 0.5, tin_cans: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { poster: 0.15, vent: 0.05, stain: 0.3, calendar: 0.02, wall_map: 0.02, blood_symbol: 0.03 }
+    lore: [wall_map, tally_marks]
+  containers: { wooden_crate: 0.8, metal_box: 0.8 }
+
+# Powder Magazine — v1 template mines-magazine-room
+# art from v1 bunkerTemplates.mines-magazine-room
+- id: quarry-mines-powder-magazine
+  nameKey: room.quarry-mines-powder-magazine.name
+  area: quarry-mines
+  depth: 3
+  parent: quarry-mines-galleries
+  entry: door
+  chance: 0.8
+  joins: []
+  size: { width: [9, 9], height: [8, 8] }
+  skins: {}
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/rustic-plank.png: 0.6
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.4
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-rock.json
+    chance: 0.35
+    count: [1, 1]
+    shapes: { elevation: 2, indent: 2, pool: 0.6 }
+    liquid: { water: 1, sewer-sludge: 0.6 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-magazine-shelf-horizontal, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-stack-tall, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg-stack, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-plunger-detonator, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-firing-wire-coil, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-magazine-shelf-looted-horizontal, chance: 1, at: [], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.06, kinds: { boot_prints: 2, rock_chips: 1.5, gravel_scatter: 1, candle_stub: 1, lamp_wick: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.04, kinds: { grit: 2, splinters: 1.5, cigarette_butts: 1, burnt_paper: 0.5, tin_cans: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { stain: 0.2, crack: 0.2, calendar: 0.02, wall_map: 0.02, blood_symbol: 0.03 }
+    lore: [mine_warning_sign, warning_signs]
+  containers: { wooden_crate: 1.5, toolbox: 0.6 }
+
+# Ore Workings — v1 network mines-workings — also entered from the overworld as v1 template mines-collar
+# art from v1 networks.mines-workings
+- id: quarry-mines-workings
+  nameKey: room.quarry-mines-workings.name
+  area: quarry-mines
+  depth: 3
+  parent: quarry-mines-galleries
+  entry: mine-ladder-hole
+  chance: 1
+  joins: [{ from: quarry-mines-galleries, entry: mine-winze, chance: 1 }, { from: '', entry: mine-shaft, chance: 1 }, { from: quarry-mines-prospect-raise, entry: mine-ladder-hole, chance: 1 }]
+  size: null
+  skins: { abandoned: 0.5, ransacked: 0.5 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): rock, packed-dirt floor
+      /art/world/indoor/interior-floors/mine-stone.png: 0.317
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.634
+      /art/world/indoor/interior-floors/gravel-floor.png: 0.05
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-rock.json
+    chance: 0.6
+    count: [1, 2]
+    shapes: { step: 3, bay: 1.5, pit: 1.2, indent: 1, block: 0.6 }
+    liquid: { water: 1 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-silver-vein-rock, chance: 0.167, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-iron-ore-rock, chance: 0.133, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-quartz-vein-rock, chance: 0.1, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.28, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-tipped-horizontal, chance: 0.12, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-post-hook, chance: 0.175, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-crib-jack, chance: 0.175, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-pipe-valve-horizontal, chance: 0.3, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.15, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.15, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-jaw-crusher-horizontal, chance: 0.175, at: [wall, south, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-jaw-crusher-broken-horizontal, chance: 0.175, at: [wall, south, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-stamp-mill-horizontal, chance: 0.3, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-silver-vein-rock-large, chance: 0.25, at: [wall, side, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-silver-vein-rock-horizontal, chance: 0.25, at: [wall, side, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-sluice-horizontal, chance: 0.18, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-sluice-broken-horizontal, chance: 0.12, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-hand-pump, chance: 0.21, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-chain-hoist-tripod, chance: 0.14, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-cage, chance: 0.1, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-cage-crashed, chance: 0.15, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-set-horizontal, chance: 0.15, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-set-broken-horizontal, chance: 0.15, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-pile, chance: 0.225, at: [side, south, wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-sacks, chance: 0.225, at: [side, south, wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-charged-rock-face-horizontal, chance: 0.275, at: [wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-blast-rubble-horizontal, chance: 0.275, at: [wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-jackleg-drill, chance: 0.27, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-drill-steel-rack-horizontal, chance: 0.18, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-choked-raise, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-silver-vein-rock, chance: 0.208, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-iron-ore-rock, chance: 0.167, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-quartz-vein-rock, chance: 0.125, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-plunger-detonator, chance: 0.14, at: [side, wall, open], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-plunger-detonator-fired, chance: 0.105, at: [side, wall, open], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-firing-wire-coil, chance: 0.105, at: [side, wall, open], zone: alcove, skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-broken, chance: 0.18, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-crossing, chance: 0.12, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-switch, chance: 0.175, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-curve-ne, chance: 0.088, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-curve-nw, chance: 0.088, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-turntable, chance: 0.3, at: [open], zone: junction, skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.3, kinds: { plank_bridge_ew: 1, plank_bridge_ns: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.1, kinds: { rock_chips: 3, gravel_scatter: 2.5, ore_chips: 7.2, coal_spill: 1.5, drip_puddle: 1.5, water_puddle: 0.8, rockfall: 2, mineral_seep: 0.8, boot_prints: 1, broken_sleeper: 0.8, candle_stub: 1.8, lamp_wick: 1.2 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { ore_vein: 2.5, ore_vein_glint: 1.2, timber_support: 2, timber_support_broken: 1.5, water_seep: 1, lantern_hook: 0.5, stain: 0.8, mine_warning_sign: 0.3 }
+    lore: [timber_frame]
+  containers: { wooden_crate: 1.4, toolbox: 0.8, wooden_barrel: 0.5, metal_box: 0.3, supply_crate_stack: 0.15 }
+
+# Flooded Deep — v1 network mines-flooded
+# art from v1 networks.mines-flooded
+- id: quarry-mines-flooded
+  nameKey: room.quarry-mines-flooded.name
+  area: quarry-mines
+  depth: 3
+  parent: quarry-mines-galleries
+  entry: mine-winze
+  chance: 1
+  joins: [{ from: quarry-mines-workings, entry: mine-ore-pass, chance: 1 }, { from: quarry-mines-workings, entry: mine-ladder-hole, chance: 1 }]
+  size: null
+  skins: { abandoned: 1 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-wet-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-wet-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-wet-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-wet-rock--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): rock, packed-dirt floor
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.55
+      /art/world/indoor/interior-floors/mine-stone.png: 0.45
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-wet-rock.json
+    chance: 0.7
+    count: [1, 2]
+    shapes: { step: 3, pool: 2.5, indent: 0.8 }
+    liquid: { water: 1 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-timbers-drowned-horizontal, chance: 0.15, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-cart-sunk-horizontal, chance: 0.15, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-amber-fungus-post, chance: 0.175, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-dripstone-column, chance: 0.175, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: stalagmite, chance: 0.14, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: stalagmite-broken, chance: 0.105, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: stalagmite-cluster-horizontal, chance: 0.105, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-small-variation-1, chance: 0.15, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-small-variation-2, chance: 0.15, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.25, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-drowned-miner-horizontal, chance: 0.4, at: [open, south, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-staff-gauge, chance: 0.4, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-beam-pump, chance: 0.18, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-hand-pump, chance: 0.12, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-medium, chance: 0.2, at: [side, wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-boulder-horizontal, chance: 0.12, at: [side, wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-stump, chance: 0.08, at: [side, wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-giant-mushroom, chance: 0.24, at: [side, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-mushroom-ring-horizontal, chance: 0.16, at: [side, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: webbed-corpse-horizontal, chance: 0.3, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-cage-crashed, chance: 0.3, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-drowned-miner-horizontal, chance: 0.35, at: [south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-skeleton-horizontal, chance: 0.2, at: [south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-large, chance: 0.175, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-medium, chance: 0.175, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in, chance: 0.18, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in-large-horizontal, chance: 0.12, at: [wall, south, side], zone: alcove, skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-seep-puddle, chance: 0.179, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-wet-sheen, chance: 0.179, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-runoff-puddle, chance: 0.143, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-pool-large, chance: 0.25, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-pool-horizontal, chance: 0.25, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-hose-winze-horizontal, chance: 0.3, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: skulls-in-dirt-variation-1, chance: 0.175, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: skulls-in-dirt-variation-2, chance: 0.175, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-pool-small, chance: 0.25, at: [open], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-seep-puddle, chance: 0.25, at: [open], zone: alcove, skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/basement-floor-decals.png, chance: 0.5, kinds: { standing_water: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.35, kinds: { plank_bridge_ew: 1, plank_bridge_ns: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.11, kinds: { drip_puddle: 4, water_puddle: 3, mineral_seep: 2.5, rock_chips: 1.5, rockfall: 1.5, broken_sleeper: 2, ore_chips: 2.4, boot_prints: 0.3, coal_spill: 2, candle_stub: 3, lamp_wick: 3 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-depths-decals.png, chance: 0.03, kinds: { skulls_small: 1, bones_scattered: 1.5, mushrooms_tiny: 2, rail_fragment: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { water_seep: 3, timber_support_broken: 2, timber_support: 0.8, ore_vein_glint: 1, ore_vein: 0.8, root_tendrils_hanging: 0.5, bat_roost: 0.4, stain: 1, slime_streaks: 0.6 }
+    lore: [timber_frame]
+  containers: { wooden_crate: 1.4, toolbox: 0.8, wooden_barrel: 0.5, metal_box: 0.3, supply_crate_stack: 0.15 }
+
+# Hoist Room — v1 template mine-hoist-room
+# art from v1 bunkerTemplates.mine-hoist-room
+- id: quarry-mines-hoist-room
+  nameKey: room.quarry-mines-hoist-room.name
+  area: quarry-mines
+  depth: 4
+  parent: quarry-mines-workings
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [10, 10], height: [8, 8] }
+  skins: {}
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/rustic-plank.png: 0.6
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.4
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-rock.json
+    chance: 0.35
+    count: [1, 1]
+    shapes: { elevation: 2, indent: 2, pool: 0.6 }
+    liquid: { water: 1, sewer-sludge: 0.6 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-hoist-drum, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-chain-hoist-tripod, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-windlass-winze, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-beam-pump, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: timber-pile-horizontal, chance: 1, at: [], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.06, kinds: { boot_prints: 2, rock_chips: 1.5, gravel_scatter: 1, candle_stub: 1, lamp_wick: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.04, kinds: { grit: 2, splinters: 1.5, cigarette_butts: 1, burnt_paper: 0.5, tin_cans: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { stain: 0.2, crack: 0.2, calendar: 0.02, wall_map: 0.02, blood_symbol: 0.03 }
+    lore: [mine_warning_sign, lantern_hook]
+  containers: { toolbox: 1.2, wooden_crate: 0.8 }
+
+# The Motherlode — v1 network mines-motherlode
+# art from v1 networks.mines-motherlode
+- id: quarry-mines-motherlode
+  nameKey: room.quarry-mines-motherlode.name
+  area: quarry-mines
+  depth: 4
+  parent: quarry-mines-flooded
+  entry: mine-rope
+  chance: 1
+  joins: []
+  size: null
+  skins: { abandoned: 1 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-crystal.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-crystal.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-crystal--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-crystal--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-crystal--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-crystal--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-crystal-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-crystal--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-crystal--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-crystal--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-crystal--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt, rock floor
+      /art/world/indoor/interior-floors/mine-stone.png: 0.35
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.65
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-crystal.json
+    chance: 0.5
+    count: [1, 1]
+    shapes: { step: 3, pit: 1, bay: 1 }
+    liquid: { water: 1 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-motherlode-geode, chance: 1, at: [open], zone: geode, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-cage-crushed, chance: 0.9, at: [open], zone: geode, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-large, chance: 0.24, at: [open], zone: geode, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-medium, chance: 0.24, at: [open], zone: geode, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-boulder-horizontal, chance: 0.12, at: [open], zone: geode, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-boss-nest, chance: 1, at: [wall, open], zone: nest, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-drowned-miner-horizontal, chance: 0.6, at: [open, side], zone: nest, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-large, chance: 0.24, at: [side, wall, south], zone: geode-rim, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-medium, chance: 0.24, at: [side, wall, south], zone: geode-rim, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-dripstone-column, chance: 0.12, at: [side, wall, south], zone: geode-rim, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-small-variation-1, chance: 0.3, at: [side, wall, open], zone: geode-rim, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-small-variation-2, chance: 0.3, at: [side, wall, open], zone: geode-rim, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-medium, chance: 0.18, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-stump, chance: 0.135, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-small-variation-1, chance: 0.135, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-timber-set-horizontal, chance: 0.4, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-large, chance: 0.25, at: [side, wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-boulder-horizontal, chance: 0.25, at: [side, wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-giant-mushroom, chance: 0.4, at: [side, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-large, chance: 0.3, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-medium, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-offering-circle, chance: 0.9, at: [open], zone: geode, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-small-variation-1, chance: 0.3, at: [open], zone: geode, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-deep-props.json, object: mine-deep-crystal-small-variation-2, chance: 0.3, at: [open], zone: geode, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: skulls-in-dirt-variation-1, chance: 0.2, at: [open], zone: geode, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: skulls-in-dirt-variation-3, chance: 0.2, at: [open], zone: geode, skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: bone-strewn-rubble, chance: 0.2, at: [open], zone: geode, skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.07, kinds: { rock_chips: 3, mineral_seep: 2, drip_puddle: 1.5, rockfall: 1, ore_chips: 3, coal_spill: 2, broken_sleeper: 2, candle_stub: 3, lamp_wick: 3 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/haunted-depths-decals.png, chance: 0.06, kinds: { bones_scattered: 8, skulls_small: 1.5, ribcage: 2.4, mushrooms_tiny: 2, blood_smear: 0.4, skull_cracked: 2 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.24
+    kinds: { ore_vein_glint: 3, water_seep: 1, timber_support_broken: 0.6, bat_roost: 0.3, stain: 0.5 }
+    lore: []
+  containers: { wooden_crate: 1.4, toolbox: 0.8, wooden_barrel: 0.5, metal_box: 0.3, supply_crate_stack: 0.15 }
+
+# Concrete Adit — v1 template mines-adit-concrete — v1 network mines-adit
+# art from v1 networks.mines-adit
+- id: quarry-mines-concrete-adit
+  nameKey: room.quarry-mines-concrete-adit.name
+  area: quarry-mines
+  depth: 1
+  parent: ''
+  entry: mine-adit
+  chance: 1
+  joins: []
+  size: null
+  skins: { abandoned: 0.6, ransacked: 0.4 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/mine-stone.png: 0.566
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.333
+      /art/world/indoor/interior-floors/gravel-floor.png: 0.1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-rock.json
+    chance: 0.35
+    count: [1, 1]
+    shapes: { elevation: 2, indent: 2, pool: 0.6 }
+    liquid: { water: 1, sewer-sludge: 0.6 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-horizontal, chance: 0.18, at: [wall], zone: tunnel, skins: { ransacked: { mine-cart-tipped-horizontal: 0.5, mine-cart-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.27, at: [wall], zone: tunnel, skins: { ransacked: { mine-cart-tipped-horizontal: 0.5, mine-cart-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.2, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.2, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-post-hook, chance: 0.21, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-crib-jack, chance: 0.14, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-danger-sign-post, chance: 0.3, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lunch-pails, chance: 0.15, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-coffee-crate, chance: 0.15, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lamp-rack-horizontal, chance: 0.36, at: [wall, south], zone: junction, skins: { ransacked: { mine-lamp-rack-empty-horizontal: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lamp-rack-empty-horizontal, chance: 0.24, at: [wall, south], zone: junction, skins: { ransacked: { mine-lamp-rack-empty-horizontal: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-check-tag-board, chance: 0.3, at: ['beside:lamps', wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-check-tag-board-sparse, chance: 0.2, at: ['beside:lamps', wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-shift-board, chance: 0.21, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-shift-board-toppled-horizontal, chance: 0.14, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-stack-horizontal, chance: 0.16, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-pallet-horizontal, chance: 0.12, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-full, chance: 0.12, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-basket-hoist, chance: 0.15, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-basket-hoist-dropped, chance: 0.15, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-card-table-horizontal, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-card-table-overturned-horizontal, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove, chance: 0.09, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove-cold, chance: 0.21, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.27, at: [wall, open, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-horizontal, chance: 0.18, at: [wall, open, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.25, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.25, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in, chance: 0.21, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in-large-horizontal, chance: 0.14, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg, chance: 0.18, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg-stack, chance: 0.135, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg-cracked, chance: 0.135, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-footlocker-pine, chance: 0.175, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-footlocker-pine-rifled, chance: 0.175, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-first-aid-box, chance: 0.12, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-first-aid-box-opened, chance: 0.18, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-stretcher-body-horizontal, chance: 0.2, at: [south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-sacks, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: timber-pile-horizontal, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-broken, chance: 0.125, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-crossing, chance: 0.125, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-sticks-scattered-variation-1, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-sticks-scattered-variation-2, chance: 0.15, at: [open], zone: junction, skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.3, kinds: { plank_bridge_ew: 1, plank_bridge_ns: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.08, kinds: { rock_chips: 3, gravel_scatter: 2.5, ore_chips: 3.6, coal_spill: 2, drip_puddle: 1.5, water_puddle: 0.8, rockfall: 1, mineral_seep: 0.8, boot_prints: 1, broken_sleeper: 1.6, candle_stub: 1.8, lamp_wick: 1.2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.02, kinds: { grit: 2, splinters: 2, tin_cans: 0.5, cigarette_butts: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { timber_support: 3, timber_support_broken: 1.5, lantern_hook: 1, water_seep: 0.6, stain: 1, root_tendrils_hanging: 1, mine_warning_sign: 0.5 }
+    lore: [timber_frame]
+  containers: { wooden_crate: 1.4, toolbox: 0.8, wooden_barrel: 0.5, metal_box: 0.3, supply_crate_stack: 0.15 }
+
+# Caved Adit — v1 template mines-adit-caved — v1 network mines-adit
+# art from v1 networks.mines-adit
+- id: quarry-mines-caved-adit
+  nameKey: room.quarry-mines-caved-adit.name
+  area: quarry-mines
+  depth: 1
+  parent: ''
+  entry: mine-adit
+  chance: 1
+  joins: []
+  size: null
+  skins: { abandoned: 0.6, ransacked: 0.4 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/mine-stone.png: 0.566
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.333
+      /art/world/indoor/interior-floors/gravel-floor.png: 0.1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-rock.json
+    chance: 0.35
+    count: [1, 1]
+    shapes: { elevation: 2, indent: 2, pool: 0.6 }
+    liquid: { water: 1, sewer-sludge: 0.6 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-horizontal, chance: 0.18, at: [wall], zone: tunnel, skins: { ransacked: { mine-cart-tipped-horizontal: 0.5, mine-cart-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.27, at: [wall], zone: tunnel, skins: { ransacked: { mine-cart-tipped-horizontal: 0.5, mine-cart-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.2, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.2, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-post-hook, chance: 0.21, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-crib-jack, chance: 0.14, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-danger-sign-post, chance: 0.3, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lunch-pails, chance: 0.15, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-coffee-crate, chance: 0.15, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lamp-rack-horizontal, chance: 0.36, at: [wall, south], zone: junction, skins: { ransacked: { mine-lamp-rack-empty-horizontal: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lamp-rack-empty-horizontal, chance: 0.24, at: [wall, south], zone: junction, skins: { ransacked: { mine-lamp-rack-empty-horizontal: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-check-tag-board, chance: 0.3, at: ['beside:lamps', wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-check-tag-board-sparse, chance: 0.2, at: ['beside:lamps', wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-shift-board, chance: 0.21, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-shift-board-toppled-horizontal, chance: 0.14, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-stack-horizontal, chance: 0.16, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-pallet-horizontal, chance: 0.12, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-full, chance: 0.12, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-basket-hoist, chance: 0.15, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-basket-hoist-dropped, chance: 0.15, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-card-table-horizontal, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-card-table-overturned-horizontal, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove, chance: 0.09, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove-cold, chance: 0.21, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.27, at: [wall, open, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-horizontal, chance: 0.18, at: [wall, open, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.25, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.25, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in, chance: 0.21, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in-large-horizontal, chance: 0.14, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg, chance: 0.18, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg-stack, chance: 0.135, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg-cracked, chance: 0.135, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-footlocker-pine, chance: 0.175, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-footlocker-pine-rifled, chance: 0.175, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-first-aid-box, chance: 0.12, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-first-aid-box-opened, chance: 0.18, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-stretcher-body-horizontal, chance: 0.2, at: [south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-sacks, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: timber-pile-horizontal, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-broken, chance: 0.125, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-crossing, chance: 0.125, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-sticks-scattered-variation-1, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-sticks-scattered-variation-2, chance: 0.15, at: [open], zone: junction, skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.3, kinds: { plank_bridge_ew: 1, plank_bridge_ns: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.08, kinds: { rock_chips: 3, gravel_scatter: 2.5, ore_chips: 3.6, coal_spill: 2, drip_puddle: 1.5, water_puddle: 0.8, rockfall: 1, mineral_seep: 0.8, boot_prints: 1, broken_sleeper: 1.6, candle_stub: 1.8, lamp_wick: 1.2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.02, kinds: { grit: 2, splinters: 2, tin_cans: 0.5, cigarette_butts: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { timber_support: 3, timber_support_broken: 1.5, lantern_hook: 1, water_seep: 0.6, stain: 1, root_tendrils_hanging: 1, mine_warning_sign: 0.5 }
+    lore: [timber_frame]
+  containers: { wooden_crate: 1.4, toolbox: 0.8, wooden_barrel: 0.5, metal_box: 0.3, supply_crate_stack: 0.15 }
+
+# Quarry Cave — v1 template mines-cave-rock — v1 network mines-adit
+# art from v1 networks.mines-adit
+- id: quarry-mines-quarry-cave
+  nameKey: room.quarry-mines-quarry-cave.name
+  area: quarry-mines
+  depth: 1
+  parent: ''
+  entry: cave-mouth
+  chance: 1
+  joins: []
+  size: null
+  skins: { abandoned: 0.6, ransacked: 0.4 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/mine-stone.png: 0.566
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.333
+      /art/world/indoor/interior-floors/gravel-floor.png: 0.1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-rock.json
+    chance: 0.35
+    count: [1, 1]
+    shapes: { elevation: 2, indent: 2, pool: 0.6 }
+    liquid: { water: 1, sewer-sludge: 0.6 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-horizontal, chance: 0.18, at: [wall], zone: tunnel, skins: { ransacked: { mine-cart-tipped-horizontal: 0.5, mine-cart-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.27, at: [wall], zone: tunnel, skins: { ransacked: { mine-cart-tipped-horizontal: 0.5, mine-cart-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.2, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.2, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-post-hook, chance: 0.21, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-crib-jack, chance: 0.14, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-danger-sign-post, chance: 0.3, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lunch-pails, chance: 0.15, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-coffee-crate, chance: 0.15, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lamp-rack-horizontal, chance: 0.36, at: [wall, south], zone: junction, skins: { ransacked: { mine-lamp-rack-empty-horizontal: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-lamp-rack-empty-horizontal, chance: 0.24, at: [wall, south], zone: junction, skins: { ransacked: { mine-lamp-rack-empty-horizontal: 1 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-check-tag-board, chance: 0.3, at: ['beside:lamps', wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-check-tag-board-sparse, chance: 0.2, at: ['beside:lamps', wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-shift-board, chance: 0.21, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-shift-board-toppled-horizontal, chance: 0.14, at: [wall, side], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-stack-horizontal, chance: 0.16, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-pallet-horizontal, chance: 0.12, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-crate-full, chance: 0.12, at: [wall, side, south], zone: junction, skins: { ransacked: { mine-dynamite-crate-tipped-horizontal: 0.6, mine-dynamite-crate-full: 0.4 } } }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-basket-hoist, chance: 0.15, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-basket-hoist-dropped, chance: 0.15, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-card-table-horizontal, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-card-table-overturned-horizontal, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove, chance: 0.09, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-potbelly-stove-cold, chance: 0.21, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.27, at: [wall, open, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-horizontal, chance: 0.18, at: [wall, open, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.25, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.25, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in, chance: 0.21, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in-large-horizontal, chance: 0.14, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg, chance: 0.18, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg-stack, chance: 0.135, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-powder-keg-cracked, chance: 0.135, at: [wall, side, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-footlocker-pine, chance: 0.175, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-footlocker-pine-rifled, chance: 0.175, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-first-aid-box, chance: 0.12, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-first-aid-box-opened, chance: 0.18, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/outdoor/structures/props/mine-camp-props.json, object: mine-stretcher-body-horizontal, chance: 0.2, at: [south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-sacks, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: timber-pile-horizontal, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-broken, chance: 0.125, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-crossing, chance: 0.125, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-sticks-scattered-variation-1, chance: 0.15, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-dynamite-sticks-scattered-variation-2, chance: 0.15, at: [open], zone: junction, skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.3, kinds: { plank_bridge_ew: 1, plank_bridge_ns: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.08, kinds: { rock_chips: 3, gravel_scatter: 2.5, ore_chips: 3.6, coal_spill: 2, drip_puddle: 1.5, water_puddle: 0.8, rockfall: 1, mineral_seep: 0.8, boot_prints: 1, broken_sleeper: 1.6, candle_stub: 1.8, lamp_wick: 1.2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.02, kinds: { grit: 2, splinters: 2, tin_cans: 0.5, cigarette_butts: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { timber_support: 3, timber_support_broken: 1.5, lantern_hook: 1, water_seep: 0.6, stain: 1, root_tendrils_hanging: 1, mine_warning_sign: 0.5 }
+    lore: [timber_frame]
+  containers: { wooden_crate: 1.4, toolbox: 0.8, wooden_barrel: 0.5, metal_box: 0.3, supply_crate_stack: 0.15 }
+
+# Prospect Raise — v1 template mines-ground-hatch — v1 network mines-raise
+# art from v1 networks.mines-raise
+- id: quarry-mines-prospect-raise
+  nameKey: room.quarry-mines-prospect-raise.name
+  area: quarry-mines
+  depth: 1
+  parent: ''
+  entry: mine-hatch
+  chance: 1
+  joins: []
+  size: null
+  skins: { abandoned: 0.5, ransacked: 0.5 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): rock, packed-dirt floor
+      /art/world/indoor/interior-floors/mine-stone.png: 0.317
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.634
+      /art/world/indoor/interior-floors/gravel-floor.png: 0.05
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-rock.json
+    chance: 0.35
+    count: [1, 1]
+    shapes: { elevation: 2, indent: 2, pool: 0.6 }
+    liquid: { water: 1, sewer-sludge: 0.6 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-silver-vein-rock, chance: 0.167, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-iron-ore-rock, chance: 0.133, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-quartz-vein-rock, chance: 0.1, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.28, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-tipped-horizontal, chance: 0.12, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-post-hook, chance: 0.175, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-crib-jack, chance: 0.175, at: [side, wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-pipe-valve-horizontal, chance: 0.3, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.15, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.15, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-jaw-crusher-horizontal, chance: 0.175, at: [wall, south, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-jaw-crusher-broken-horizontal, chance: 0.175, at: [wall, south, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-stamp-mill-horizontal, chance: 0.3, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-silver-vein-rock-large, chance: 0.25, at: [wall, side, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-silver-vein-rock-horizontal, chance: 0.25, at: [wall, side, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-sluice-horizontal, chance: 0.18, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-sluice-broken-horizontal, chance: 0.12, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-hand-pump, chance: 0.21, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-chain-hoist-tripod, chance: 0.14, at: [side, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-cage, chance: 0.1, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-cage-crashed, chance: 0.15, at: [wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-set-horizontal, chance: 0.15, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-timber-set-broken-horizontal, chance: 0.15, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-pile, chance: 0.225, at: [side, south, wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-sacks, chance: 0.225, at: [side, south, wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-charged-rock-face-horizontal, chance: 0.275, at: [wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-blast-rubble-horizontal, chance: 0.275, at: [wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-jackleg-drill, chance: 0.27, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-drill-steel-rack-horizontal, chance: 0.18, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-choked-raise, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in, chance: 0.2, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-silver-vein-rock, chance: 0.208, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-iron-ore-rock, chance: 0.167, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-quartz-vein-rock, chance: 0.125, at: [side, wall, south], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-plunger-detonator, chance: 0.14, at: [side, wall, open], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-plunger-detonator-fired, chance: 0.105, at: [side, wall, open], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-blasting-props.json, object: mine-firing-wire-coil, chance: 0.105, at: [side, wall, open], zone: alcove, skins: {} }
+  decor:
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-broken, chance: 0.18, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-crossing, chance: 0.12, at: [open], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-switch, chance: 0.175, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-curve-ne, chance: 0.088, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-curve-nw, chance: 0.088, at: [open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-workings-props.json, object: mine-rail-turntable, chance: 0.3, at: [open], zone: junction, skins: {} }
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.3, kinds: { plank_bridge_ew: 1, plank_bridge_ns: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.1, kinds: { rock_chips: 3, gravel_scatter: 2.5, ore_chips: 7.2, coal_spill: 1.5, drip_puddle: 1.5, water_puddle: 0.8, rockfall: 2, mineral_seep: 0.8, boot_prints: 1, broken_sleeper: 0.8, candle_stub: 1.8, lamp_wick: 1.2 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { ore_vein: 2, ore_vein_glint: 0.8, timber_support: 2, timber_support_broken: 1.5, water_seep: 1, stain: 0.8 }
+    lore: [timber_frame]
+  containers: { wooden_crate: 1.4, toolbox: 0.8, wooden_barrel: 0.5, metal_box: 0.3, supply_crate_stack: 0.15 }
+
+# Saloon bar floor (new)
+# art from v1 dinerInteriors.dining
+- id: western-town-saloon
+  nameKey: room.western-town-saloon.name
+  area: western-town
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [8, 8], height: [9, 9] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-weathered-plank.json: 0.6
+      /art/world/indoor/interior-walls/indoor-rooms-wood-panel-dark.json: 0.4
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-weathered-plank-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-wood-panel-dark-ext.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/rustic-plank.png: 0.7
+      /art/world/indoor/interior-floors/wood-plank.png: 0.3
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-weathered-plank.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/retail-props.json, object: bottle-shelf, chance: 0.8, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: saloon-bar-counter, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): saloon-bar-counter
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: back-bar-shelf, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): back-bar-shelf
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: upright-piano, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): upright-piano
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: card-table, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): card-table
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: bar-stool, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): bar-stool
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: spittoon, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): spittoon
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: swinging-doors, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): swinging-doors
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.75, kinds: { doormat_red: 0.45, doormat_worn: 0.35, doormat: 0.2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/diner-floor-decals.png, chance: 0.08, kinds: { grime: 2, boot_prints: 2, napkins: 2, coffee_spill: 1.5, water_stain: 1.5, sugar_spill: 1, grease_spill: 0.4, food_scraps: 1, broken_plates: 0.5, cutlery: 0.5, ketchup: 0.4, blood: 0.2, blood_drag: 0.045 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { window_diner: 0.45, window_diner_broken: 0.06, window_storefront: 0.1, poster: 0.06, stain: 0.08, crack: 0.05, outlet: 0.04, light_switch: 0.03, wanted_posters: 1.5, wanted_posters_torn: 0.5, deer_head: 0.4, antlers: 0.4, lantern_hook: 1 }
+    lore: [menu_board]
+  containers: { cardboard_box_pile: 1, metal_box: 0.6, metal_crate: 0.3 }
+
+# Saloon upstairs rooms (new)
+# art from v1 motelInteriors.room
+- id: western-town-saloon-upstairs
+  nameKey: room.western-town-saloon-upstairs.name
+  area: western-town
+  depth: 2
+  parent: western-town-saloon
+  entry: stairs-up
+  chance: 1
+  joins: []
+  size: { width: [5, 6], height: [5, 6] }
+  skins: { abandoned: 0.5, ransacked: 0.35, trashed: 0.15 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-weathered-plank.json: 0.6
+      /art/world/indoor/interior-walls/indoor-rooms-wood-panel-dark.json: 0.4
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-weathered-plank-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-wood-panel-dark-ext.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/rustic-plank.png: 0.7
+      /art/world/indoor/interior-floors/wood-plank.png: 0.3
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-weathered-plank.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/house-furniture.json, object: double-bed-vertical, chance: 0.9, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/house-furniture.json, object: dresser-horizontal, chance: 0.6, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/house-furniture.json, object: nightstand, chance: 0.6, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: washstand-basin, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): washstand-basin
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-stains.png, chance: 0.04, kinds: { water_stain: 3, water_stain_large: 1, grime: 1, plaster: 1, crumbs: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { window_curtain_heavy: 0.4, window_curtain: 0.04, window_dark: 0.06, art_cheap: 0.12, art_cheap_crooked: 0.02, light_switch: 0.06, outlet: 0.06, stain: 0.1, crack: 0.06, wanted_posters: 1.5, wanted_posters_torn: 0.5, deer_head: 0.4, antlers: 0.4, lantern_hook: 1 }
+    lore: [art_cheap, art_cheap_crooked]
+  containers: { cardboard_box_pile: 1.2 }
+
+# Sheriff office (new)
+# art from v1 policeInteriors.bullpen
+- id: western-town-sheriff-office
+  nameKey: room.western-town-sheriff-office.name
+  area: western-town
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [7, 7], height: [6, 6] }
+  skins: { abandoned: 0.5, ransacked: 0.5 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-weathered-plank.json: 0.6
+      /art/world/indoor/interior-walls/indoor-rooms-wood-panel-dark.json: 0.4
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-weathered-plank-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-wood-panel-dark-ext.json
+    partitions: {}
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/rustic-plank.png: 0.7
+      /art/world/indoor/interior-floors/wood-plank.png: 0.3
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-weathered-plank.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/station-furniture.json, object: gun-locker, chance: 0.7, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/station-furniture.json, object: filing-cabinet-metal, chance: 0.5, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: sheriff-rolltop-desk, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): sheriff-rolltop-desk
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: wanted-board-stand, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): wanted-board-stand
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.75, kinds: { doormat_worn: 0.6, doormat: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-stains.png, chance: 0.06, kinds: { boot_prints: 3, paper: 5, water_stain: 2, grime: 1.5, water_stain_large: 0.5, plaster: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { wanted_posters: 1.5, wanted_posters_torn: 0.5, poster: 0.1, calendar: 0.04, window_blinds: 0.14, window_blinds_broken: 0.04, window_dark: 0.06, stain: 0.08, crack: 0.05, outlet: 0.03, light_switch: 0.03, deer_head: 0.4, antlers: 0.4, lantern_hook: 1 }
+    lore: [precinct_map, corkboard, corkboard_torn]
+  containers: { metal_box: 1.3, ammo_crate_stack: 0.5, cardboard_box_pile: 0.6 }
+
+# Sheriff jail (new): cells reuse police-props
+# art from v1 policeInteriors.cells
+- id: western-town-jail
+  nameKey: room.western-town-jail.name
+  area: western-town
+  depth: 1
+  parent: western-town-sheriff-office
+  entry: doorway
+  chance: 1
+  joins: []
+  size: { width: [4, 4], height: [9, 10] }
+  skins: { abandoned: 0.5, ransacked: 0.5 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-weathered-plank.json: 0.6
+      /art/world/indoor/interior-walls/indoor-rooms-wood-panel-dark.json: 0.4
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-weathered-plank-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-wood-panel-dark-ext.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 1
+    northDepth: 1
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/rustic-plank.png: 0.7
+      /art/world/indoor/interior-floors/wood-plank.png: 0.3
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-weathered-plank.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/police-props.json, object: cell-bunk-vertical, chance: 1, at: [side, wall], zone: '', skins: { ransacked: { cell-bunk-stripped-vertical: 0.7, cell-bunk-vertical: 0.3 } } }
+    - { sheet: /art/world/indoor/props/police-props.json, object: cell-toilet, chance: 1, at: [wall, side], zone: '', skins: { abandoned: { cell-toilet: 0.6, cell-toilet-filthy: 0.4 }, ransacked: { cell-toilet-filthy: 0.8, cell-toilet: 0.2 } } }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.75, kinds: { doormat_worn: 0.6, doormat: 0.4 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-stains.png, chance: 0.06, kinds: { boot_prints: 3, paper: 0.5, water_stain: 4, grime: 4.5, water_stain_large: 0.5, plaster: 0.5, blood: 1.5, crumbs: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { wanted_posters: 1.5, wanted_posters_torn: 0.5, window_dark: 0.06, stain: 0.32, crack: 0.15, deer_head: 0.4, antlers: 0.4, lantern_hook: 1 }
+    lore: []
+  containers: { metal_box: 1.3, ammo_crate_stack: 0.5, cardboard_box_pile: 0.6 }
+
+# General store (new)
+# art from v1 storefrontInteriors.retail
+- id: western-town-general-store
+  nameKey: room.western-town-general-store.name
+  area: western-town
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [8, 11], height: [5, 8] }
+  skins: { video-rental: 1, pharmacy: 1, liquor: 1, arcade: 1, pawn-shop: 1, laundromat: 1, office: 1 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-weathered-plank.json: 0.6
+      /art/world/indoor/interior-walls/indoor-rooms-wood-panel-dark.json: 0.4
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-weathered-plank-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-wood-panel-dark-ext.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/rustic-plank.png: 0.7
+      /art/world/indoor/interior-floors/wood-plank.png: 0.3
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-weathered-plank.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/retail-props.json, object: shelf-run-sparse-horizontal, chance: 0.8, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/retail-props.json, object: camping-shelf, chance: 0.6, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/cellar-props.json, object: potato-crate, chance: 0.5, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/cabin-furniture.json, object: grain-sacks, chance: 0.6, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: dry-goods-counter, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): dry-goods-counter
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: counter-scale, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): counter-scale
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: cracker-barrel, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): cracker-barrel
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: pot-belly-stove, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): pot-belly-stove
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.85, kinds: { doormat: 0.5, doormat_worn: 0.3, doormat_red: 0.2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.08, kinds: { scuff_marks: 3, receipts: 2, flyers: 1.5, grime: 2, water_stain: 1.5, boot_prints: 1.5, wrappers: 1, grit: 0.5, cardboard: 0.1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { window_storefront: 0.5, window_storefront_boarded: 0.2, poster: 0.06, stain: 0.08, crack: 0.05, outlet: 0.04, light_switch: 0.03, movie_posters: 0.25, new_releases: 0.05, health_poster: 0.2, pharmacy_cross: 0.04, beer_neon: 0.12, lotto_sign: 0.12, arcade_marquee: 0.04, arcade_posters: 0.25, high_score_board: 0.06, prize_wall: 0.08, change_machine: 0.08, change_machine_smashed: 0.05, pawn_sign: 0.04, guitar_wall: 0.15, guitar_wall_empty: 0.1, tool_wall: 0.12, tv_shelf: 0.12, window_barred: 0.4, window_barred_broken: 0.12, handgun_board: 0.05, laundromat_sign: 0.04, laundry_rules: 0.12, dryer_vent: 0.15, office_directory: 0.04, whiteboard: 0.1, whiteboard_smeared: 0.08, motivational_poster: 0.15, wall_clock: 0.08, window_blinds: 0.3, corkboard: 0.06, wanted_posters: 1.5, wanted_posters_torn: 0.5, deer_head: 0.4, antlers: 0.4, lantern_hook: 1 }
+    lore: [new_releases, pharmacy_cross, beer_neon, arcade_marquee, high_score_board, pawn_sign, guitar_wall, laundromat_sign, laundry_rules, office_directory, whiteboard]
+  containers: { cardboard_box_pile: 1.2, metal_box: 0.5, metal_crate: 0.4, wooden_crate: 0.2 }
+
+# Western bank (new): the teller cage
+# art from v1 cityOfficeInteriors.retail
+- id: western-town-bank-hall
+  nameKey: room.western-town-bank-hall.name
+  area: western-town
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [8, 11], height: [5, 8] }
+  skins: { office: 1 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-weathered-plank.json: 0.6
+      /art/world/indoor/interior-walls/indoor-rooms-wood-panel-dark.json: 0.4
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-weathered-plank-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-wood-panel-dark-ext.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 1
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/rustic-plank.png: 0.7
+      /art/world/indoor/interior-floors/wood-plank.png: 0.3
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-weathered-plank.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: teller-cage, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): teller-cage
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: bank-counter, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): bank-counter
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: brass-spittoon, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): brass-spittoon
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.85, kinds: { doormat: 0.5, doormat_worn: 0.3, doormat_red: 0.2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/storefront-floor-decals.png, chance: 0.08, kinds: { scuff_marks: 3, receipts: 2, flyers: 1.5, grime: 2, water_stain: 1.5, boot_prints: 1.5, wrappers: 1, grit: 0.5, cardboard: 0.1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.3
+    kinds: { window_storefront: 0.5, window_storefront_boarded: 0.2, poster: 0.06, stain: 0.08, crack: 0.05, outlet: 0.04, light_switch: 0.03, movie_posters: 0.25, new_releases: 0.05, health_poster: 0.2, pharmacy_cross: 0.04, beer_neon: 0.12, lotto_sign: 0.12, arcade_marquee: 0.04, arcade_posters: 0.25, high_score_board: 0.06, prize_wall: 0.08, change_machine: 0.08, change_machine_smashed: 0.05, pawn_sign: 0.04, guitar_wall: 0.15, guitar_wall_empty: 0.1, tool_wall: 0.12, tv_shelf: 0.12, window_barred: 0.4, window_barred_broken: 0.12, handgun_board: 0.05, laundromat_sign: 0.04, laundry_rules: 0.12, dryer_vent: 0.15, office_directory: 0.04, whiteboard: 0.1, whiteboard_smeared: 0.08, motivational_poster: 0.15, wall_clock: 0.08, window_blinds: 0.3, corkboard: 0.06, wanted_posters: 1.5, wanted_posters_torn: 0.5, deer_head: 0.4, antlers: 0.4, lantern_hook: 1 }
+    lore: [new_releases, pharmacy_cross, beer_neon, arcade_marquee, high_score_board, pawn_sign, guitar_wall, laundromat_sign, laundry_rules, office_directory, whiteboard]
+  containers: { cardboard_box_pile: 1.2, metal_box: 0.5, metal_crate: 0.4, wooden_crate: 0.2 }
+
+# Western bank vault (new)
+# art from v1 armoryInteriors.cage
+- id: western-town-bank-vault
+  nameKey: room.western-town-bank-vault.name
+  area: western-town
+  depth: 1
+  parent: western-town-bank-hall
+  entry: doorway
+  chance: 1
+  joins: []
+  size: { width: [7, 11], height: [4, 6] }
+  skins: { sealed: 0.3, abandoned: 0.4, ransacked: 0.3 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-stone.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rounded-top.json: 0.15
+      /art/world/indoor/interior-walls/indoor-rooms-stone--bevel-chamfer.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-stone--rough-damaged.json: 0.4
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-stone-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--bevel-chamfer.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-stone--rough-damaged.json
+    partitions:
+      /art/world/indoor/interior-walls/indoor-rooms-cage.json: 0.12
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/concrete-military.png: 0.6
+      /art/world/indoor/interior-floors/concrete-floor.png: 0.4
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-stone.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: vault-door-round, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): vault-door-round
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: safe-deposit-boxes, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): safe-deposit-boxes
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: gold-bar-stack, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): gold-bar-stack
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: money-sacks, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): money-sacks
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/armory-floor-decals.png, chance: 0.9, kinds: { authorized_stripe_ew: 0.45, authorized_stripe_ew_worn: 0.55 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/armory-floor-decals.png, chance: 0.9, kinds: { cage_threshold_ew: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/military-floor-decals.png, chance: 0.05, kinds: { boot_prints: 3, scuff_marks: 3, dust: 6, grime: 1.5, paperwork: 0.18, shell_casings: 1.5 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/armory-floor-decals.png, chance: 0.03, kinds: { no_smoking: 0.3, oil_rag: 1.2, stripper_clip: 0.6, loose_rounds: 0.9, ammo_carton: 0.5, anchor_bolts: 0.6 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.35
+    kinds: { gun_rack: 0.24, gun_rack_empty: 0.1, vent: 0.1, stain: 0.16, crack: 0.05 }
+    lore: [ammo_sign, ammo_sign_torn, sign_out_board]
+  containers: { ammo_crate_stack: 1.2, metal_crate: 1.2, metal_box: 1 }
+
+# Ice cavern chamber (new)
+# art from v1 networks.mine-deep
+- id: glacier-caves-ice-cavern
+  nameKey: room.glacier-caves-ice-cavern.name
+  area: glacier-caves
+  depth: 1
+  parent: ''
+  entry: cave-mouth
+  chance: 1
+  joins: []
+  size: null
+  skins: { frozen: 1 }
+  walls:
+    sheets:  # TODO(art): ice cave interior wall material (mine-crystal is the closest stand-in); indoor-rooms-ice interior wall sheet
+      /art/world/indoor/interior-walls/sprite-placeholder.json: 1
+    shapes: {}
+    extras: []
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): ice cave floor; ice-floor floor
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/sprite-placeholder.json  # TODO(art): indoor-ledges-ice
+    chance: 0.7
+    count: [1, 2]
+    shapes: { step: 2, pit: 1, elevation: 1 }
+    liquid: { water: 1 }
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: ice-stalagmite, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): ice-stalagmite
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: frozen-explorer-corpse, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): frozen-explorer-corpse
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: ice-boulder, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): ice-boulder
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/basement-floor-decals.png, chance: 0.4, kinds: { standing_water: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.4, kinds: { plank_bridge_ew: 1, plank_bridge_ns: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.1, kinds: { drip_puddle: 4, water_puddle: 4.5, mineral_seep: 2, gravel_scatter: 2, rock_chips: 2, ore_chips: 3, rockfall: 3, broken_sleeper: 1, coal_spill: 0.6, boot_prints: 0.6, candle_stub: 1.25, lamp_wick: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.02, kinds: { mud_puddle: 3, grit: 2, splinters: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.2
+    kinds: { timber_support: 1.2, timber_support_broken: 2.5, ore_vein: 1.6, ore_vein_glint: 1, water_seep: 2.2, stain: 1, root_tendrils_hanging: 0.3, lantern_hook: 0.3, frost_creep: 3, crack: 1 }
+    lore: [timber_frame]
+  containers: { wooden_crate: 1.2, toolbox: 0.8, wooden_barrel: 0.4, metal_box: 0.3 }
+
+# Frozen underground lake (new)
+# art from v1 networks.mine-deep
+- id: glacier-caves-frozen-lake
+  nameKey: room.glacier-caves-frozen-lake.name
+  area: glacier-caves
+  depth: 2
+  parent: glacier-caves-ice-cavern
+  entry: doorway
+  chance: 1
+  joins: []
+  size: null
+  skins: { frozen: 1 }
+  walls:
+    sheets:  # TODO(art): ice cave interior wall material (mine-crystal is the closest stand-in); indoor-rooms-ice interior wall sheet
+      /art/world/indoor/interior-walls/sprite-placeholder.json: 1
+    shapes: {}
+    extras: []
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): ice cave floor; ice-floor floor
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/sprite-placeholder.json  # TODO(art): indoor-ledges-ice
+    chance: 1
+    count: [1, 2]
+    shapes: { pool: 4, step: 1 }
+    liquid: { water: 1 }
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: ice-floe, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): ice-floe
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: frozen-rowboat, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): frozen-rowboat
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: ice-stalagmite, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): ice-stalagmite
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/basement-floor-decals.png, chance: 0.4, kinds: { standing_water: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.4, kinds: { plank_bridge_ew: 1, plank_bridge_ns: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.1, kinds: { drip_puddle: 4, water_puddle: 4.5, mineral_seep: 2, gravel_scatter: 2, rock_chips: 2, ore_chips: 3, rockfall: 3, broken_sleeper: 1, coal_spill: 0.6, boot_prints: 0.6, candle_stub: 1.25, lamp_wick: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.02, kinds: { mud_puddle: 3, grit: 2, splinters: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.2
+    kinds: { timber_support: 1.2, timber_support_broken: 2.5, ore_vein: 1.6, ore_vein_glint: 1, water_seep: 2.2, stain: 1, root_tendrils_hanging: 0.3, lantern_hook: 0.3, frost_creep: 3, crack: 1 }
+    lore: [timber_frame]
+  containers: { wooden_crate: 1.2, toolbox: 0.8, wooden_barrel: 0.4, metal_box: 0.3 }
+
+# Weather station interior (new)
+# art from v1 radioShackInteriors.comms
+- id: glacier-caves-weather-station
+  nameKey: room.glacier-caves-weather-station.name
+  area: glacier-caves
+  depth: 1
+  parent: ''
+  entry: door
+  chance: 1
+  joins: []
+  size: { width: [6, 7], height: [5, 5] }
+  skins: { abandoned: 0.55, ransacked: 0.45 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-wood-panel.json: 0.5
+      /art/world/indoor/interior-walls/indoor-rooms-steel.json: 0.5
+    shapes: {}
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-wood-panel-ext.json
+      - /art/world/indoor/interior-walls/indoor-rooms-steel-ext.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:
+      /art/world/indoor/interior-floors/linoleum-olive.png: 1
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-wood-panel.json
+    chance: 0
+    count: [0, 0]
+    shapes: {}
+    liquid: {}
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/comms-props.json, object: comms-desk-horizontal, chance: 1, at: [wall], zone: '', skins: { abandoned: { comms-desk-horizontal: 0.85, comms-desk-smashed-horizontal: 0.15 }, ransacked: { comms-desk-smashed-horizontal: 0.75, comms-desk-horizontal: 0.25 } } }
+    - { sheet: /art/world/indoor/props/station-furniture.json, object: folding-chair-steel, chance: 0.9, at: ['foot:desk'], zone: '', skins: { abandoned: { folding-chair-steel-toppled: 0.65, folding-chair-steel: 0.35 }, ransacked: { folding-chair-steel-toppled: 0.85, folding-chair-steel: 0.15 } } }
+    - { sheet: /art/world/indoor/props/police-props.json, object: bullpen-desk-terminal-horizontal, chance: 0.6, at: ['beside:desk', wall], zone: '', skins: { ransacked: { bullpen-desk-terminal-ransacked-horizontal: 0.75, bullpen-desk-terminal-horizontal: 0.25 } } }
+    - { sheet: /art/world/indoor/props/comms-props.json, object: equipment-rack, chance: 1, at: [side], zone: '', skins: { abandoned: { equipment-rack: 0.45, equipment-rack-lit: 0.4, equipment-rack-gutted: 0.15 }, ransacked: { equipment-rack-gutted: 0.7, equipment-rack: 0.3 } } }
+    - { sheet: /art/world/indoor/props/comms-props.json, object: crt-terminal-stand, chance: 0.6, at: [side, wall], zone: '', skins: { ransacked: { crt-terminal-stand-smashed: 0.75, crt-terminal-stand: 0.25 } } }
+    - { sheet: /art/world/indoor/props/station-furniture.json, object: filing-cabinet-metal, chance: 0.8, at: [side, wall], zone: '', skins: { ransacked: { filing-cabinet-metal-ransacked: 0.7, filing-cabinet-metal: 0.3 } } }
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: barograph-desk, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): barograph-desk
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: anemometer-readout, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): anemometer-readout
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: weather-balloon-rack, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): weather-balloon-rack
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/military-floor-decals.png, chance: 0.8, kinds: { cable_run_ew: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/military-floor-decals.png, chance: 0.09, kinds: { cable_coil: 3, cable_bend: 3, cable_taped: 3, cable_junction: 1.5, boot_prints: 1.5, scuff_marks: 2, dust: 1.5, paperwork: 2, cigarette_butts: 1.5, grime: 0.6, mre_wrapper: 0.4 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.45
+    kinds: { cable_tray: 0.4, cable_tray_sagging: 0.02, transmission_log: 0.06, window_high: 0.2, window_high_boarded: 0.05, window_high_broken: 0.03, propaganda_poster: 0.04, propaganda_poster_torn: 0.01, vent: 0.08, calendar: 0.03, stain: 0.08, crack: 0.05, frost_creep: 1.5 }
+    lore: [wall_map, frequency_chart, frequency_chart_torn]
+  containers: { metal_box: 1.5, ammo_crate_stack: 0.4, supply_crate_stack: 0.4 }
+
+# Cave chamber (v1 Desert Cave) — v1 template desert-cave — v1 network mine
+# art from v1 networks.mine
+- id: rock-caves-cave
+  nameKey: room.rock-caves-cave.name
+  area: rock-caves
+  depth: 1
+  parent: ''
+  entry: cave-mouth
+  chance: 1
+  joins: []
+  size: null
+  skins: { abandoned: 0.6, ransacked: 0.4 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 0.4
+      /art/world/indoor/interior-walls/indoor-rooms-tunnel-rock.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock.json: 0.2
+      /art/world/indoor/interior-walls/indoor-rooms-mine-crystal.json: 0.2
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rocky-low-poly.json: 0.3
+      /art/world/indoor/interior-walls/indoor-rooms-tunnel-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-tunnel-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-tunnel-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-tunnel-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-tunnel-rock--rocky-low-poly.json: 0.3
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock--rocky-low-poly.json: 0.3
+      /art/world/indoor/interior-walls/indoor-rooms-mine-crystal.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-crystal--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-crystal--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-crystal--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-crystal--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rocky-low-poly.json
+      - /art/world/indoor/interior-walls/indoor-rooms-tunnel-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-tunnel-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-tunnel-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-tunnel-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-tunnel-rock--rocky-low-poly.json
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-wet-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-wet-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-wet-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-wet-rock--rocky-low-poly.json
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-crystal-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-crystal--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-crystal--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-crystal--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-crystal--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/mine-stone.png: 0.634
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.3
+      /art/world/indoor/interior-floors/gravel-floor.png: 0.067
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-rock.json
+    chance: 0.6
+    count: [1, 2]
+    shapes: { step: 3, indent: 1.5, bay: 1.2, pit: 1, pool: 0.6 }
+    liquid: { water: 1 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-horizontal, chance: 0.2, at: [wall], zone: tunnel, skins: { ransacked: { mine-cart-tipped-horizontal: 0.5, mine-cart-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.2, at: [wall], zone: tunnel, skins: { ransacked: { mine-cart-tipped-horizontal: 0.5, mine-cart-horizontal: 0.5 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-vertical, chance: 0.125, at: [side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-vertical, chance: 0.125, at: [side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.5, at: [wall, side], zone: tunnel, skins: { abandoned: { miner-lantern-post: 0.6, miner-lantern-post-out: 0.4 }, ransacked: { miner-lantern-post-out: 0.8, miner-lantern-post: 0.2 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: pickaxe-leaning, chance: 0.3, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: timber-pile-horizontal, chance: 0.25, at: [wall], zone: tunnel, skins: { ransacked: { timber-pile-scattered-horizontal: 0.6, timber-pile-horizontal: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.48, at: [wall, open, south], zone: junction, skins: { ransacked: { mine-cart-tipped-horizontal: 0.55, mine-cart-horizontal: 0.25, mine-cart-ore-horizontal: 0.2 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-horizontal, chance: 0.32, at: [wall, open, south], zone: junction, skins: { ransacked: { mine-cart-tipped-horizontal: 0.55, mine-cart-horizontal: 0.25, mine-cart-ore-horizontal: 0.2 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: rail-buffer-stop, chance: 0.4, at: [wall, south, side], zone: junction, skins: { ransacked: { rail-buffer-stop-broken: 0.6, rail-buffer-stop: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: pickaxe-rack-horizontal, chance: 0.6, at: [wall, south], zone: junction, skins: { ransacked: { pickaxe-rack-picked-over-horizontal: 0.8, pickaxe-rack-horizontal: 0.2 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-pile, chance: 0.3, at: [side, south, wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-sacks, chance: 0.3, at: [side, south, wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: timber-pile-horizontal, chance: 0.5, at: [wall, south], zone: junction, skins: { ransacked: { timber-pile-scattered-horizontal: 0.6, timber-pile-horizontal: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 0.6, at: [side, wall], zone: junction, skins: { abandoned: { miner-lantern-post: 0.7, miner-lantern-post-out: 0.3 }, ransacked: { miner-lantern-post-out: 0.7, miner-lantern-post: 0.3 } } }
+    - { sheet: /art/world/indoor/props/cellar-props.json, object: battery-lantern, chance: 0.15, at: [side, south, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: dynamite-crate, chance: 0.3, at: [side, south, wall], zone: junction, skins: { ransacked: { dynamite-crate-opened: 0.75, dynamite-crate: 0.25 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in, chance: 0.227, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in-large-horizontal, chance: 0.122, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: dynamite-crate, chance: 0.55, at: [wall, side, south], zone: alcove, skins: { ransacked: { dynamite-crate-opened: 0.75, dynamite-crate: 0.25 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: timber-pile-horizontal, chance: 0.45, at: [wall, south], zone: alcove, skins: { ransacked: { timber-pile-scattered-horizontal: 0.6, timber-pile-horizontal: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-sacks, chance: 0.27, at: [side, south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-pile, chance: 0.18, at: [side, south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: pickaxe-leaning, chance: 0.3, at: [side, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-skeleton-horizontal, chance: 0.08, at: [south, wall], zone: alcove, skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.35, kinds: { plank_bridge_ew: 1, plank_bridge_ns: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.07, kinds: { gravel_scatter: 3, rock_chips: 2.5, drip_puddle: 2, coal_spill: 2.4, ore_chips: 2, water_puddle: 1, rockfall: 1, mineral_seep: 1, boot_prints: 1, broken_sleeper: 1.2, candle_stub: 1.8, lamp_wick: 1.2 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.02, kinds: { grit: 2, splinters: 2, mud_puddle: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.18
+    kinds: { timber_support: 3, timber_support_broken: 1, ore_vein: 1.2, ore_vein_glint: 0.4, water_seep: 1, stain: 1, root_tendrils: 0.5, root_tendrils_hanging: 0.6, lantern_hook: 0.6 }
+    lore: [timber_frame]
+  containers: { wooden_crate: 1.4, wooden_barrel: 0.6, toolbox: 0.6, metal_box: 0.2 }
+
+# Powder Magazine — v1 template mine-powder-magazine
+# art from v1 bunkerTemplates.mine-powder-magazine
+- id: rock-caves-powder-magazine
+  nameKey: room.rock-caves-powder-magazine.name
+  area: rock-caves
+  depth: 2
+  parent: rock-caves-cave
+  entry: door
+  chance: 0.8
+  joins: []
+  size: { width: [8, 8], height: [8, 8] }
+  skins: {}
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): packed-dirt floor
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.8
+      /art/world/indoor/interior-floors/concrete-floor.png: 0.2
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-rock.json
+    chance: 0.35
+    count: [1, 1]
+    shapes: { elevation: 2, indent: 2, pool: 0.6 }
+    liquid: { water: 1, sewer-sludge: 0.6 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-props.json, object: dynamite-crate, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: dynamite-crate-opened, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: pickaxe-rack-picked-over-horizontal, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: timber-pile-horizontal, chance: 1, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-sacks, chance: 1, at: [], zone: '', skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.1, kinds: { straw: 3, grit: 2, mud_puddle: 1.5, splinters: 1.5, wrappers: 1, batteries: 0.5 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.22
+    kinds: { stain: 0.2, crack: 0.2, calendar: 0.02, wall_map: 0.02, blood_symbol: 0.03 }
+    lore: [mine_warning_sign]
+  containers: { wooden_crate: 1.5, toolbox: 0.8 }
+
+# Lower Gallery — v1 network mine-deep
+# art from v1 networks.mine-deep
+- id: rock-caves-mine-deep
+  nameKey: room.rock-caves-mine-deep.name
+  area: rock-caves
+  depth: 2
+  parent: rock-caves-cave
+  entry: dirt-hole
+  chance: 1
+  joins: []
+  size: null
+  skins: { abandoned: 0.5, ransacked: 0.5 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-rock--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-rock--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): rock, packed-dirt floor
+      /art/world/indoor/interior-floors/mine-stone.png: 0.567
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.433
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-rock.json
+    chance: 0.6
+    count: [1, 2]
+    shapes: { step: 3, pit: 1.5, bay: 1, pool: 0.8 }
+    liquid: { water: 1 }
+    railChance: 0.5
+  props:
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.175, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-tipped-horizontal, chance: 0.175, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-vertical, chance: 0.12, at: [side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-vertical, chance: 0.08, at: [side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.35, at: [wall, side], zone: tunnel, skins: { abandoned: { miner-lantern-post-out: 0.7, miner-lantern-post: 0.3 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: timber-pile-scattered-horizontal, chance: 0.3, at: [wall], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-pile, chance: 0.18, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-sacks, chance: 0.12, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/biome/props/boulders.json, object: rock-medium-variation-1, chance: 0.1, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/biome/props/boulders.json, object: rock-medium-variation-2, chance: 0.1, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/outdoor/biome/props/boulders.json, object: rock-medium-variation-3, chance: 0.1, at: [wall, side], zone: tunnel, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in, chance: 0.245, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in-large-horizontal, chance: 0.105, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-ore-horizontal, chance: 0.413, at: [wall, open, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: mine-cart-tipped-horizontal, chance: 0.338, at: [wall, open, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-pile, chance: 0.42, at: [side, south, wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-sacks, chance: 0.28, at: [side, south, wall, open], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: rail-buffer-stop, chance: 0.35, at: [wall, south, side], zone: junction, skins: { ransacked: { rail-buffer-stop-broken: 1 }, abandoned: { rail-buffer-stop-broken: 0.5, rail-buffer-stop: 0.5 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: pickaxe-rack-picked-over-horizontal, chance: 0.4, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: timber-pile-scattered-horizontal, chance: 0.45, at: [wall, south], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-lantern-post-out, chance: 0.45, at: [side, wall], zone: junction, skins: { abandoned: { miner-lantern-post-out: 0.6, miner-lantern-post: 0.4 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-skeleton-horizontal, chance: 0.3, at: [south, open, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: dynamite-crate-opened, chance: 0.3, at: [side, south, wall], zone: junction, skins: { abandoned: { dynamite-crate: 0.5, dynamite-crate-opened: 0.5 } } }
+    - { sheet: /art/world/outdoor/biome/props/boulders.json, object: rock-cluster-2-variation-1, chance: 0.15, at: [side, south, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/outdoor/biome/props/boulders.json, object: rock-cluster-2-variation-2, chance: 0.15, at: [side, south, wall], zone: junction, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in, chance: 0.385, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: cave-in-large-horizontal, chance: 0.315, at: [wall, south, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: miner-skeleton-horizontal, chance: 0.35, at: [south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/bunker-props.json, object: skeleton-slumped, chance: 0.25, at: [wall, side], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-sacks, chance: 0.25, at: [side, south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: ore-pile, chance: 0.25, at: [side, south, wall], zone: alcove, skins: {} }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: dynamite-crate, chance: 0.35, at: [wall, side, south], zone: alcove, skins: { ransacked: { dynamite-crate-opened: 0.75, dynamite-crate: 0.25 } } }
+    - { sheet: /art/world/indoor/props/mine-props.json, object: timber-pile-scattered-horizontal, chance: 0.3, at: [wall, south], zone: alcove, skins: {} }
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/basement-floor-decals.png, chance: 0.4, kinds: { standing_water: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.4, kinds: { plank_bridge_ew: 1, plank_bridge_ns: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.1, kinds: { drip_puddle: 4, water_puddle: 4.5, mineral_seep: 2, gravel_scatter: 2, rock_chips: 2, ore_chips: 3, rockfall: 3, broken_sleeper: 1, coal_spill: 0.6, boot_prints: 0.6, candle_stub: 1.25, lamp_wick: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.02, kinds: { mud_puddle: 3, grit: 2, splinters: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.2
+    kinds: { timber_support: 1.2, timber_support_broken: 2.5, ore_vein: 1.6, ore_vein_glint: 1, water_seep: 2.2, stain: 1, root_tendrils_hanging: 0.3, lantern_hook: 0.3 }
+    lore: [timber_frame]
+  containers: { wooden_crate: 1.2, toolbox: 0.8, wooden_barrel: 0.4, metal_box: 0.3 }
+
+# Underground river cavern (new)
+# art from v1 networks.mine-deep
+- id: rock-caves-underground-river
+  nameKey: room.rock-caves-underground-river.name
+  area: rock-caves
+  depth: 2
+  parent: rock-caves-cave
+  entry: doorway
+  chance: 1
+  joins: []
+  size: null
+  skins: { abandoned: 0.5, ransacked: 0.5 }
+  walls:
+    sheets:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock.json: 1
+    shapes:
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock--rounded-top.json: 0.1
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock--rough-damaged.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock--bumpy-varying.json: 0.25
+      /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock--rocky-low-poly.json: 0.3
+    extras:
+      - /art/world/indoor/interior-walls/indoor-rooms-mine-wet-rock-ext.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-wet-rock--rounded-top.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-wet-rock--rough-damaged.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-wet-rock--bumpy-varying.json
+      - /art/world/indoor/interior-walls/indoor-wall-extras-mine-wet-rock--rocky-low-poly.json
+    partitions: {}
+    northDepth: 0
+  floor:
+    sheets:  # TODO(art): rock, packed-dirt floor
+      /art/world/indoor/interior-floors/mine-stone.png: 0.567
+      /art/world/indoor/interior-floors/sprite-placeholder.png: 0.433
+    rugs: {}
+    rugChance: 0
+  ledges:
+    sheet: /art/world/shared/cliffs-ledges/indoor-ledges-mine-wet-rock.json
+    chance: 1
+    count: [1, 2]
+    shapes: { pool: 3, step: 2 }
+    liquid: { water: 1 }
+    railChance: 0
+  props:
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: stalagmite, chance: 0.7, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: stalagmite-cluster-horizontal, chance: 0.5, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/haunted-depths-props.json, object: cave-mushroom-glow, chance: 0.4, at: [], zone: '', skins: {} }
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: river-rocks, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): river-rocks
+    - { sheet: /art/world/indoor/props/sprite-placeholder.json, object: driftwood-snag, chance: 0.8, at: [], zone: '', skins: {} }  # TODO(art): driftwood-snag
+  decor: []
+  floorDecals:
+    - { sheet: /art/world/indoor/interior-floor-decor/basement-floor-decals.png, chance: 0.4, kinds: { standing_water: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.4, kinds: { plank_bridge_ew: 1, plank_bridge_ns: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/mine-floor-decals.png, chance: 0.1, kinds: { drip_puddle: 4, water_puddle: 4.5, mineral_seep: 2, gravel_scatter: 2, rock_chips: 2, ore_chips: 3, rockfall: 3, broken_sleeper: 1, coal_spill: 0.6, boot_prints: 0.6, candle_stub: 1.25, lamp_wick: 1 } }
+    - { sheet: /art/world/indoor/interior-floor-decor/floor-litter.png, chance: 0.02, kinds: { mud_puddle: 3, grit: 2, splinters: 1 } }
+  wallDecals:
+    sheet: /art/world/indoor/interior-wall-decals/wall-decals.json
+    chance: 0.2
+    kinds: { timber_support: 1.2, timber_support_broken: 2.5, ore_vein: 1.6, ore_vein_glint: 1, water_seep: 2.2, stain: 1, root_tendrils_hanging: 0.3, lantern_hook: 0.3 }
+    lore: [timber_frame]
+  containers: { wooden_crate: 1.2, toolbox: 0.8, wooden_barrel: 0.4, metal_box: 0.3 }

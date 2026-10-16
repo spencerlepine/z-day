@@ -7,6 +7,9 @@ const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: import
 // Served from the game root so the preview can fetch the game's assets under /src/assets and /content/art.
 export default defineConfig({
   root: ROOT,
+  appType: 'mpa', // a missing file is a 404, not the game's index.html (Vite's SPA fallback)
   optimizeDeps: { noDiscovery: true }, // no npm deps; skip scanning the game's sources
-  server: { open: '/.claude/tools/data/maps/preview/' },
+  // Own port, never the game's 5173: a game dev server on the same port, or the game's PWA service
+  // worker cached for that origin, would answer instead of the preview.
+  server: { port: 5180, strictPort: true, open: '/.claude/tools/data/maps/preview/' },
 });

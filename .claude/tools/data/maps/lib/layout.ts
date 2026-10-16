@@ -17,9 +17,9 @@ type Size = Pick<Rect, 'width' | 'height'>;
 type Spot = Point & { from?: string | null };
 type Unplaced = Omit<Node, 'x' | 'y'> & Partial<Point>;
 
-// `001-001-001_room` → 2. Overworld ids have one segment, depth 0.
-const depthOf = (id: string): number => id.split('_')[0].split('-').length - 1;
-const planeOf = (depth: number): string => (depth === 0 ? 'overworld' : `indoor:${depth}`);
+// `001-001-001_room` → 2. Overworld ids have one segment, nesting 0.
+const nestingOf = (id: string): number => id.split('_')[0].split('-').length - 1;
+const planeOf = (storey: number): string => `indoor:${storey}`;
 
 // A spot off one side of `anchor`, `gap` tiles out, slid along that side so the two still face each other.
 function sideSpot(rng: Random, anchor: Rect, area: Size, gap: number): Point {
@@ -63,22 +63,25 @@ function place(graph: Graph, area: Unplaced, attempts: number, attempt: (i: numb
   return spot;
 }
 
-// Indoor: each depth is its own plane. A `door` room starts a cluster near the center of what it is
-// entered from (widening the search if crowded) and links to it across planes; a `link` room goes off
-// a side of its same-level neighbour and links to it on the plane. `exits` add doors out (lib/exits.ts).
-// Indoor positions are best-effort, for the preview only: rooms may overlap when crowded, as their
-// x/y means nothing in the game.
+// Indoor: each storey is its own plane. A `door` or `stairs` room starts a cluster near the center of
+// what it is entered from (widening the search if crowded) and links to it across planes; a `link` room
+// goes off a side of its same-storey neighbour and links to it on the plane. `exits` add doors out
+// (lib/exits.ts). Indoor positions are best-effort, for the preview only: rooms may overlap when
+// crowded, as their x/y means nothing in the game.
 function layoutRooms(graph: Graph, rng: Random, rooms: RoomConfig[], config: LayoutConfig): Node[] {
   for (const room of rooms) {
-    const depth = depthOf(room.id);
-    const parentId = room.door ?? room.link;
+    const nesting = nestingOf(room.id);
+    const parentId = room.door ?? room.stairs ?? room.link;
     const parent = graph.nodes.get(parentId!);
     if (!parent) throw new Error(`layout: ${room.id} is listed before ${parentId}`);
-    const expected = room.door ? depthOf(parentId!) + 1 : depthOf(parentId!);
-    if (depth !== expected) throw new Error(`layout: ${room.id} should be depth ${expected} under ${parentId}`);
+    const entered = !!(room.door || room.stairs);
+    const expected = entered ? nestingOf(parentId!) + 1 : nestingOf(parentId!);
+    if (nesting !== expected) throw new Error(`layout: ${room.id} should be nested ${expected} deep under ${parentId}`);
+    // The storey: a ground room off its area, a cellar one down from the room above, an attic one up.
+    const storey = parent.storey === undefined ? 0 : room.door ? parent.storey - 1 : room.stairs ? parent.storey + 1 : parent.storey;
 
-    const area = { ...room, indoor: true, depth, plane: planeOf(depth) };
-    if (room.door) {
+    const area = { ...room, indoor: true, storey, plane: planeOf(storey) };
+    if (entered) {
       place(graph, area, config.attempts, (i) => nearSpot(rng, parent, area, config.indoor.entryJitter + i), false);
       addLink(graph, parentId!, room.id);
     } else {

@@ -37,7 +37,7 @@ console.log(`overworld: ${overworld.chunks.length} chunks of ${overworld.manifes
 // The world graph: every map and how they connect (paths, doors, hatches, exits). Read by
 // verify-maps.ts, the minimap and the preview; door interactables on the maps will be built from it.
 const graphOut = {
-  nodes: [...graph.nodes.values()].map((n) => ({ id: n.id, plane: n.plane })),
+  nodes: [...graph.nodes.values()].map((n) => ({ id: n.id, plane: n.plane, ...(n.storey !== undefined ? { storey: n.storey } : {}) })),
   links: graph.links,
 };
 fs.writeFileSync(path.join(MAPS_DIR, GRAPH_FILE), JSON.stringify(graphOut, null, 2) + '\n');

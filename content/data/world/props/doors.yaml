@@ -33,6 +33,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: south
 - id: metal_door
   sheet: ''
   object: ''
@@ -61,6 +62,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: south
 - id: industrial_door
   sheet: ''
   object: ''
@@ -89,6 +91,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: south
 
 # persist, not remove: a smashed door has to stay as the open-doorway sprite, and keep its entry alive. A removed door would render
 # nothing and, worse, silently stop being a map transition.
@@ -120,6 +123,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: south
 
 # A door in a building's east or west wall (models/side-doors/, the side-doors atlas): a 1x2 bump jutting out of the wall, on the cell
 # just outside the footprint, the link on the bottom cell. Opened like door, but approached from the side, so no wallDoor grace; the
@@ -152,11 +156,15 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # A doorway threshold: the floor tile at the end of a passage that leads to another map. Deliberately not a door: no open/closed state,
 # no key, no highlight and no action, so it never claims a key press and never appears in a hint (intactInReach filters on the action).
 # Walking onto it is the whole interaction, from any side: every other door faces south, a threshold lets an east-west corridor lead
 # somewhere. durability, minState and sound are shape the def requires, never read.
+# v1 set it on the floor of every passage: a south-wall hallway opening (its doorway-clear frame over the wall sheet's opening_south_fade),
+# side-wall passages and north-wall slots (bunker bulkhead, mine drift). One type for every side, so `facing` stays '' here and each map
+# instance names its own. The hallway openings themselves are wall art (indoor-rooms-<material>-ext opening_*), not this threshold.
 - id: doorway
   sheet: ''
   object: ''
@@ -185,3 +193,4 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: ''

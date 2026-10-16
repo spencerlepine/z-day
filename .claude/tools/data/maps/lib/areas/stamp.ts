@@ -44,11 +44,13 @@ import { sheetFiles, sheetObject } from './buildings.ts';
 import type { DoorFrames } from './buildings.ts';
 import type { AreaContent, AreaEntry } from '../config/area-content.ts';
 import type { BuildingSlot } from '../config/buildings.ts';
-import type { Layer, Rect } from '../types.ts';
+import { DOOR_FACING } from '../types.ts';
+import type { DoorFacing, Layer, Rect } from '../types.ts';
 
 export interface StampedDoor {
   x: number; // map-local door cell
   y: number;
+  facing: DoorFacing; // the wall it is set in faces this way (the variant's facing)
   frames: DoorFrames;
   landmark: boolean;
 }
@@ -162,7 +164,7 @@ function stampArea(area: Rect & { id: string }, plan: AreaPlan, foundations: Rec
   paintPlanned(c);
   for (const r of records) stampBuilding(c, r);
   paintZones(c, zones);
-  const doors = records.filter((r) => r.door).map((r) => ({ x: r.door!.x, y: r.door!.y, frames: r.object.door!.frames, landmark: r.landmark }));
+  const doors = records.filter((r) => r.door).map((r) => ({ x: r.door!.x, y: r.door!.y, facing: DOOR_FACING[r.door!.facing], frames: r.object.door!.frames, landmark: r.landmark }));
   return { doors, interactables: c.interactables, records, zones: tags, stats: { buildings: records.length, ...stats } };
 }
 

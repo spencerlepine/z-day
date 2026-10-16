@@ -29,6 +29,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: south
 - id: warehouse_door
   sheet: ''
   object: ''
@@ -57,6 +58,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: south
 - id: lab_door
   sheet: ''
   object: ''
@@ -85,3 +87,4 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: south

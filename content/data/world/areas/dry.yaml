@@ -6,6 +6,7 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: TODO art (rock crusher, stamp mill, haul truck), indoor rooms
   buildings:
     - pick: [{ building: mines-headframe-timber, facing: s, height: 1, condition: intact }]
     - pick: [{ building: mines-headframe-steel, facing: s, height: 1, condition: intact }]
@@ -15,6 +16,7 @@
     - pick: [{ building: mines-assay-shed, facing: s, height: 1, condition: intact }]
     - pick: [{ building: mines-powder-magazine, facing: s, height: 1, condition: intact }]
     - pick: [{ building: mines-change-house, facing: s, height: 1, condition: intact }]
+    # TODO(art): building: a stamp mill (~6x5)
   # V1 Vesper Mine: the headframes, ore bin, offices and magazine on worked ground, a railway, cliffed tailings, carts and trestles, the boiler, blasting stores, six ways down (portals, the shaft collar, a ground hatch).
   sheets:
     - /art/world/outdoor/structures/props/mine-yard-props.json
@@ -56,6 +58,7 @@
   nearWater: false
   zones: []
   paths: { material: dirt-road, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: chapel, water tank, outhouses, false-front office, sandstone / farm fences
   buildings:
     - pick: [{ building: churches-chapel-white, facing: s, height: 2, condition: [abandoned-1, abandoned-2, damaged] }]
     - pick: [{ building: silos-water-tank, facing: s, height: 3, condition: [abandoned-1, abandoned-2] }]
@@ -64,6 +67,15 @@
     - pick: [{ building: mines-office, facing: s, height: 1, condition: [abandoned-1, abandoned-2, damaged] }]
     - pick: [{ building: [outhouses-outhouse-rust, outhouses-outhouse-tar, outhouses-outhouse-tin], facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
     - pick: [{ building: [outhouses-outhouse-rust, outhouses-outhouse-tar, outhouses-outhouse-tin], facing: s, height: 1, condition: damaged }]
+    # TODO(art): building: a false-front 2-storey saloon (~6x4)
+    # TODO(art): building: a sheriff office + jail (~4x3)
+    # TODO(art): building: a general store (~5x3)
+    # TODO(art): building: a bank (~4x3)
+    # TODO(art): building: a 2-storey hotel (~6x4)
+    # TODO(art): building: a livery stable (~6x4)
+    # TODO(art): building: a blacksmith open shed (~4x3)
+    # TODO(art): building: an undertaker (~3x3)
+    # TODO(art): building: the chapel, mine office, outhouses and water tank above stand in for the town
   # A ghost town on the badlands: false-front saloon, sheriff's jail, general store, bank, hotel, livery, under sandstone walls; hitching posts, wagons, the gallows, a boardwalk, tumbleweed and bones.
   sheets:
     - /art/world/outdoor/structures/props/yard-props.json
@@ -78,6 +90,7 @@
     - { block: 6, chance: 0.4, objects: { hitching-post-*: 3, porch-goods-*: 3, water-well-*: 1, wanted-board-*: 1, blacksmith-*: 1 } }  # TODO(art): hitching-post-*, porch-goods-*, water-well-*, wanted-board-*, blacksmith-*
     - { block: 10, chance: 0.4, objects: { covered-wagon-*: 2, gallows-*: 1, field-water-trough-*: 1, field-hay-bale*: 1 } }  # TODO(art): covered-wagon-*, gallows-*
     - { block: 4, chance: 0.3, objects: { tumbleweed: 3, cactus-*: 1, yucca-variation-*: 1, bush-dead-*: 1, rock-medium-*: 1, dead_trunk: 1 } }
+    # TODO(art): boardwalk-* (plank boardwalk pieces)
   decals:
     - { block: 4, chance: 0.25, objects: { cattle-skull-*: 2, blood-*: 1, scorch-mark-*: 1 } }  # TODO(art): cattle-skull-*
   roads: { dirt-road: 4, dirt-path: 1 }
@@ -102,6 +115,7 @@
   nearWater: false
   zones: []
   paths: null
+  # Map v2 (2026-10-11) not placed yet: indoor rooms and interactable-only art (out of scope)
   buildings:
     - pick: [{ building: [radio-radio-block, radio-radio-grey, radio-radio-steel], facing: s, height: 1, condition: intact }]  # TODO(art): a weather / research station hut (3x3); the comms hut stands in
   # Ice caves in the snowfields: a research hut, a frozen explorer camp, ice formations at the cave mouths, snow-buried boulders and trees.
@@ -113,6 +127,7 @@
     - { block: 5, chance: 0.4, objects: { ice-formation-*: 4, snow-boulder-*: 3 } }  # TODO(art): ice-formation-*, snow-boulder-*
     - { block: 12, chance: 0.4, objects: { frozen-camp-*: 2 } }  # TODO(art): frozen-camp-*
     - { block: 4, chance: 0.2, objects: { rock-large-*: 2, rock-cluster-*: 1, dead_trunk: 1 } }
+    # TODO(art): an ice / snow cave entrance (cave entrances are rock, sand, dirt only)
   decals: []
   roads: {  }
   layout: null
@@ -132,6 +147,7 @@
   nearWater: false
   zones: []
   paths: null
+  # Map v2 (2026-10-11) not placed yet: indoor rooms and interactable-only art (out of scope)
   buildings: []
   # A rock cave system under the mountain: cave mouths in the cliffs, webs over them, guano under the roosts, boulders and scree. No buildings: the caves are the rooms.
   sheets:
@@ -146,6 +162,7 @@
   props:
     - { block: 4, chance: 0.35, objects: { rock-large-*: 3, rock-cluster-*: 2, rock-medium-*: 2, dead_trunk: 1, log-small-*: 1 } }
     - { block: 8, chance: 0.3, objects: { spider-web-*: 2, guano-pile-*: 2, campfire-ring-*: 1, tarp-lean-to-ripped: 1 } }  # TODO(art): spider-web-*, guano-pile-*
+    # TODO(art): rockfall-* (Mt. Rocky boss arena rockfall dressing)
   decals:
     - { block: 4, chance: 0.2, objects: { blood-*: 1, mushroom-cluster-*: 2, puddle-*: 1 } }
   roads: { dirt-path: 1 }

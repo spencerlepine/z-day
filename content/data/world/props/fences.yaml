@@ -33,6 +33,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 - id: metal_fence_tl
   sheet: ''
   object: ''
@@ -61,6 +62,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 - id: metal_fence_t
   sheet: ''
   object: ''
@@ -89,6 +91,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 - id: metal_fence_tr
   sheet: ''
   object: ''
@@ -117,6 +120,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 - id: metal_fence_l
   sheet: ''
   object: ''
@@ -145,6 +149,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 - id: metal_fence_c
   sheet: ''
   object: ''
@@ -173,6 +178,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 - id: metal_fence_r
   sheet: ''
   object: ''
@@ -201,6 +207,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 - id: metal_fence_bl
   sheet: ''
   object: ''
@@ -229,6 +236,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 - id: metal_fence_b
   sheet: ''
   object: ''
@@ -257,6 +265,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 - id: metal_fence_br
   sheet: ''
   object: ''
@@ -285,3 +294,4 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''

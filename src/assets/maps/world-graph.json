@@ -182,87 +182,98 @@
     },
     {
       "id": "001-001_room",
-      "plane": "indoor:1"
-    },
-    {
-      "id": "001-002_room",
-      "plane": "indoor:1"
+      "plane": "indoor:0",
+      "storey": 0
     },
     {
       "id": "001-001-001_room",
-      "plane": "indoor:2"
+      "plane": "indoor:-1",
+      "storey": -1
     },
     {
       "id": "001-001-002_room",
-      "plane": "indoor:2"
-    },
-    {
-      "id": "001-001-001-001_room",
-      "plane": "indoor:3"
+      "plane": "indoor:1",
+      "storey": 1
     },
     {
       "id": "003-001_room",
-      "plane": "indoor:1"
+      "plane": "indoor:0",
+      "storey": 0
     },
     {
       "id": "003-002_room",
-      "plane": "indoor:1"
+      "plane": "indoor:0",
+      "storey": 0
     },
     {
       "id": "003-003_room",
-      "plane": "indoor:1"
+      "plane": "indoor:0",
+      "storey": 0
     },
     {
       "id": "003-004_room",
-      "plane": "indoor:1"
+      "plane": "indoor:0",
+      "storey": 0
     },
     {
       "id": "003-001-001_room",
-      "plane": "indoor:2"
+      "plane": "indoor:1",
+      "storey": 1
     },
     {
       "id": "006-001_room",
-      "plane": "indoor:1"
+      "plane": "indoor:0",
+      "storey": 0
     },
     {
       "id": "006-001-001_room",
-      "plane": "indoor:2"
+      "plane": "indoor:-1",
+      "storey": -1
     },
     {
       "id": "006-001-002_room",
-      "plane": "indoor:2"
+      "plane": "indoor:-1",
+      "storey": -1
     },
     {
       "id": "006-001-003_room",
-      "plane": "indoor:2"
+      "plane": "indoor:-1",
+      "storey": -1
     },
     {
       "id": "006-001-001-001_room",
-      "plane": "indoor:3"
+      "plane": "indoor:-2",
+      "storey": -2
     },
     {
       "id": "006-001-001-002_room",
-      "plane": "indoor:3"
+      "plane": "indoor:-2",
+      "storey": -2
     },
     {
       "id": "004-001_room",
-      "plane": "indoor:1"
+      "plane": "indoor:0",
+      "storey": 0
     },
     {
       "id": "004-002_room",
-      "plane": "indoor:1"
+      "plane": "indoor:0",
+      "storey": 0
     },
     {
       "id": "004-003_room",
-      "plane": "indoor:1"
+      "plane": "indoor:0",
+      "storey": 0
     },
     {
       "id": "004-004_room",
-      "plane": "indoor:1"
+      "plane": "indoor:0",
+      "storey": 0
     },
     {
       "id": "009-001_room",
-      "plane": "indoor:1"
+      "plane": "indoor:0",
+      "storey": 0
     }
   ],
   "links": [
@@ -448,19 +459,11 @@
     },
     {
       "from": "001-001_room",
-      "to": "001-002_room"
-    },
-    {
-      "from": "001-001_room",
       "to": "001-001-001_room"
     },
     {
-      "from": "001-001-001_room",
+      "from": "001-001_room",
       "to": "001-001-002_room"
-    },
-    {
-      "from": "001-001-001_room",
-      "to": "001-001-001-001_room"
     },
     {
       "from": "003_overworld",
@@ -527,16 +530,12 @@
       "to": "009-001_room"
     },
     {
-      "from": "001-001-001-001_room",
-      "to": "044_overworld"
-    },
-    {
       "from": "004-003_room",
       "to": "004_overworld"
     },
     {
       "from": "004-004_room",
-      "to": "016_overworld"
+      "to": "022_overworld"
     }
   ]
 }

@@ -6,6 +6,7 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: bunker / vestibule / armory props, concrete walls, indoor rooms
   buildings:
     - pick: [{ building: blast-bunkers-blast-bunker, facing: s, height: 1, condition: intact }]
     - pick: [{ building: bunkers-bunker-medium, facing: s, height: 1, condition: intact }]
@@ -39,6 +40,7 @@
     - { block: 10, chance: 0.3, objects: { gate-arch-*: 1, helipad-decal-*: 1, flagpole-*: 1, cargo-truck-*: 1 } }  # TODO(art): gate-arch-*, helipad-decal-*, cargo-truck-*
     - { block: 8, chance: 0.2, objects: { field-hay-bale*: 1, rubble-pile-*: 1, oil-drum-rusty: 1, burn-barrel-*: 1 } }
     - { block: 4, chance: 0.15, objects: { rock-medium-*: 2, bush-dead-*: 1, tall-grass-dry: 1 } }
+    # TODO(art): humvee-wreck-*, medical-humvee-* (ART-TODO)
   decals:
     - { block: 4, chance: 0.25, objects: { scorch-mark-*: 3, shell-casings: 2, blood-*: 1, bomb-crater-*: 1 } }  # TODO(art): bomb-crater-*
     - { block: 4, chance: 0.2, objects: { oil-stain-*: 1, tyre-skid-*: 1 } }
@@ -67,6 +69,7 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: sandbag walls, indoor rooms
   buildings:
     - pick: [{ building: barracks-barracks-olive, facing: s, height: 1, condition: intact }]
     - pick: [{ building: barracks-barracks-white, facing: s, height: 1, condition: intact }]
@@ -82,6 +85,8 @@
     - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: intact }]
     - pick: [{ building: bunkers-bunker-medium, facing: s, height: 1, condition: intact }]
+    # TODO(art): building: a 2-storey HQ / command building (~7x4)
+    # TODO(art): building: a mess hall building (~8x4); the barracks blocks stand in
   # V1 Fort Ridgeway's army post: barracks rows, the mess, the HQ, quonsets and comms huts on paved lanes behind concrete walls with three gates; a parade ground with its flagpole, an obstacle course, the water tower, restricted signs, searchlights.
   sheets:
     - /art/world/outdoor/structures/props/barriers.json
@@ -124,6 +129,7 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: motor pool bays room
   buildings:
     - pick: [{ building: motorpools-olive-gable, facing: s, height: 2, condition: intact }]
     - pick: [{ building: motorpools-galv-barrel, facing: s, height: 2, condition: intact }]
@@ -145,6 +151,7 @@
     - { block: 8, chance: 0.45, objects: { humvee-*-static-*: 3, tank-*-static-*: 2, cargo-truck-*: 2, jeep-*: 2, tank-wreck-*: 1 } }  # TODO(art): cargo-truck-*, jeep-*, tank-wreck-*
     - { block: 6, chance: 0.35, objects: { oil-drum-rusty: 3, oil-drum-rusty-cluster-*: 1, tire-pile-3-*: 2, tire-single-*: 2, pallet-stack-*: 1, transformer-box-*: 1, scrap-pile-*: 1 } }
     - { block: 12, chance: 0.3, objects: { wash-rack-*: 1, boom-gate-*: 1, searchlight-*: 1, jersey-barrier-*: 2, sandbag-wall-*: 1 } }  # TODO(art): wash-rack-*
+    # TODO(art): apc-*
   decals:
     - { block: 3, chance: 0.35, objects: { oil-stain-*: 4, oil-puddle-*: 2, tyre-skid-*: 2, scorch-mark-*: 1 } }
   roads: { paved-road: 3, gravel-path: 2 }
@@ -170,6 +177,7 @@
     - { id: apron, kind: apron, foundation: 1 }
     - { id: taxiway, kind: taxiway, joins: [apron, runway] }
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: taxiway linking runway to apron, cargo plane (13x12)
   buildings:
     - pick: [{ building: airport-hangar-barrel, facing: s, height: 2, condition: intact }]
     - pick: [{ building: airport-hangar-arch, facing: s, height: 3, condition: intact }]
@@ -220,6 +228,7 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: indoor rooms and interactable-only art (out of scope)
   buildings:
     - pick: [{ building: [radio-radio-block, radio-radio-grey], facing: s, height: 1, condition: intact }]
     - pick: [{ building: radio-radio-steel, facing: s, height: 1, condition: intact }]

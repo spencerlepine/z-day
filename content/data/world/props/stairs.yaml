@@ -33,6 +33,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 
 # The foot of a staircase up, in a slot through the north wall.
 - id: stairs_up
@@ -63,6 +64,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: south
 - id: stairs_down_n1
   sheet: ''
   object: ''
@@ -91,6 +93,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_down_n2
   sheet: ''
   object: ''
@@ -119,6 +122,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_down_s1
   sheet: ''
   object: ''
@@ -147,6 +151,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_down_s2
   sheet: ''
   object: ''
@@ -175,6 +180,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_down_e1
   sheet: ''
   object: ''
@@ -203,6 +209,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_down_e2
   sheet: ''
   object: ''
@@ -231,6 +238,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_down_w1
   sheet: ''
   object: ''
@@ -259,6 +267,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_down_w2
   sheet: ''
   object: ''
@@ -287,6 +296,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_up_n1
   sheet: ''
   object: ''
@@ -315,6 +325,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_up_n2
   sheet: ''
   object: ''
@@ -343,6 +354,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_up_s1
   sheet: ''
   object: ''
@@ -371,6 +383,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_up_s2
   sheet: ''
   object: ''
@@ -399,6 +412,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_up_e1
   sheet: ''
   object: ''
@@ -427,6 +441,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_up_e2
   sheet: ''
   object: ''
@@ -455,6 +470,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_up_w1
   sheet: ''
   object: ''
@@ -483,6 +499,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''
 - id: stairs_up_w2
   sheet: ''
   object: ''
@@ -511,3 +528,4 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0.25
+    facing: ''

@@ -32,6 +32,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: south
 
 # The wooden ladder up out of a cellar: bunker_ladder in wood.
 - id: cellar_ladder
@@ -62,6 +63,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: south
 
 # A timber ladder bolted up a one-row ledge face (1x2). Not placed by the generator yet.
 - id: mine_cliff_ladder
@@ -92,6 +94,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # The timber mine ladder up, two cells tall in a north-wall slot (its link the slot's lower cell): ladder_up for the mine.
 - id: mine_ladder_up
@@ -122,6 +125,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: south
 
 # A wooden ladder up, in a slot through the north wall.
 - id: ladder_up
@@ -152,6 +156,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: south
 
 # A hole in the floor with a ladder going down: a loft's way back down.
 - id: ladder_hole
@@ -182,6 +187,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # A dug hole in woods/grass with a rough wooden ladder going down (models/ladder-holes/): ladder_hole in dirt.
 - id: ladder_hole_dirt
@@ -212,6 +218,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # An open utility shaft in a concrete pad with a steel ladder going down (models/ladder-holes/): ladder_hole in steel.
 - id: ladder_hole_grate
@@ -242,6 +249,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # A ragged hole in the floor: stepping in drops the player to the level below.
 - id: floor_hole
@@ -272,6 +280,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # A sheer ore chute in the floor: stepping in drops the player to the level below, like floor_hole.
 - id: mine_ore_pass
@@ -302,6 +311,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # A rope tied off at a hole's lip, down into the Motherlode: walked onto, like floor_hole.
 - id: mine_rope_descent
@@ -332,3 +342,4 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: ''

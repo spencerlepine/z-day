@@ -6,6 +6,7 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: churches / chapels / mausoleums buildings, fences, indoor rooms
   buildings:
     - pick: [{ building: churches-haunted-gothic, facing: s, height: 2, condition: intact }]
     - pick: [{ building: churches-chapel-brick, facing: s, height: 2, condition: abandoned-1 }]
@@ -16,6 +17,8 @@
     - pick: [{ building: churches-chapel-ruined, facing: s, height: 2, condition: abandoned-1 }]
     - pick: [{ building: mausoleums-flat, facing: s, height: 1, condition: abandoned-1 }]
     - pick: [{ building: mausoleums-open, facing: s, height: 1, condition: damaged }]
+    # TODO(art): building: a Victorian haunted mansion (~7x5, h2); its rooms are the haunted house rooms in world/rooms/spooky.yaml
+    # TODO(art): building: a grand family crypt entrance (~5x4)
   # V1 Haunted Graveyard and Residential South's cemetery: the gothic church and chapels, mausoleums, headstone rows, open graves, a lychgate, iron railings and stone walls, gravel paths, dead trees.
   sheets:
     - /art/world/outdoor/structures/props/cemetery.json

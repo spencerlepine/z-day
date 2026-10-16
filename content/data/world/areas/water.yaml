@@ -6,6 +6,7 @@
   nearWater: true
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: piers / dock props at the water edge, port interiors
   buildings:
     - pick: [{ building: port-truck-shed, facing: s, height: 3, condition: intact }]
     - pick: [{ building: port-transit-shed, facing: s, height: 2, condition: intact }]
@@ -58,6 +59,7 @@
   nearWater: true
   zones: []
   paths: { material: paved-road, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: straddle carrier (TODO)
   buildings:
     - pick: [{ building: port-straddle-shed, facing: s, height: 2, condition: intact }]
     - pick: [{ building: port-customs-shed, facing: s, height: 1, condition: intact }]
@@ -96,6 +98,7 @@
   nearWater: true
   zones: []
   paths: null
+  # Map v2 (2026-10-11) not placed yet: palm tree, beach flotsam (TODO)
   buildings:
     - pick: [{ building: shanties-shanty-tarp, facing: s, height: 1, condition: intact }]  # the castaway's tarp hut
   # A castaway's island: one palm over the sand, driftwood and flotsam on the beach, SOS in rocks, a tarp hut.
@@ -129,6 +132,7 @@
   nearWater: true
   zones: []
   paths: { material: paved-road, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: bridge deck / piers / tower (TODO)
   buildings:
     - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]  # the toll booth at the near end
   # A bridge blown in half: the deck pieces, piers in the water, a suspension tower trailing cables, guardrails, wrecks stopped at the gap, a toll booth at the near end.
@@ -167,10 +171,13 @@
   nearWater: true
   zones: []
   paths: { material: dirt-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: boathouse slip / stilt shack rooms, TODO art
   buildings:
     - pick: [{ building: boathouses-boathouse-tin, facing: s, height: 1, condition: intact }]
     - pick: [{ building: boathouses-boathouse-shake, facing: s, height: 1, condition: intact }]
     - pick: [{ building: boathouses-boathouse-leanto, facing: s, height: 1, condition: intact }]
+    # TODO(art): building: a stilt shack (~3x3); its room is lake-docks-stilt-shack in world/rooms/water.yaml
+    # TODO(art): building: a bait shop / fishing shack (~3x2)
   # Boathouses and docks on the lake: plank docks and a pier out over the water, moored and beached rowboats, canoe racks, tackle and crab traps, the fish table, a stilt shack, a bait shop.
   sheets:
     - /art/world/outdoor/structures/props/broadcast-yard-props.json
@@ -214,6 +221,7 @@
   nearWater: true
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: pump room interior
   buildings:
     - pick: [{ building: pumphouses-pumphouse-block, facing: s, height: 1, condition: intact }]
     - pick: [{ building: pumphouses-pumphouse-brick, facing: s, height: 1, condition: intact }]

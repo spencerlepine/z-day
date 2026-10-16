@@ -6,9 +6,11 @@
   nearWater: false
   zones: []
   paths: { material: paved-road, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: TODO art (guardrails, gantry, billboard)
   buildings:
     - pick: [{ building: [gas-canopy-blue, gas-canopy-red], facing: s, height: 2, condition: intact }]
     - pick: [{ building: [gas-kiosk-block, gas-kiosk-stucco, gas-kiosk-tan], facing: s, height: 1, condition: intact }]
+    # TODO(art): building: a rest-stop restroom block (~4x3)
   # A highway through anything: a gas canopy and kiosk at the on-ramp, guardrails, a sign gantry, billboards, mile markers, roadside signs, a few wrecks on the shoulder.
   sheets:
     - /art/world/outdoor/structures/props/barriers.json
@@ -46,6 +48,7 @@
   nearWater: false
   zones: []
   paths: { material: paved-road, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: indoor rooms and interactable-only art (out of scope)
   buildings:
     - pick: [{ building: [guardshacks-guardshack-block, guardshacks-guardshack-steel], facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]  # the toll booth at the on-ramp (the guard shack stands in)
     - pick: [{ building: [gas-kiosk-block, gas-kiosk-stucco, gas-kiosk-tan], facing: s, height: 1, condition: intact }]
@@ -86,6 +89,7 @@
   nearWater: false
   zones: []
   paths: { material: sidewalk, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: picket fence / hedge walls, indoor rooms
   buildings:
     - pick: [{ building: [homes-box-cream, homes-box-green, homes-box-grey], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [homes-box-cream, homes-box-green, homes-box-grey], facing: s, height: 1, condition: intact }]
@@ -102,6 +106,7 @@
     - pick: [{ building: [sheds-wood-cream, sheds-wood-green, sheds-wood-grey, sheds-wood-plank], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [sheds-wood-cream, sheds-wood-green, sheds-wood-grey, sheds-wood-plank], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [sheds-urban-cinder, sheds-urban-metal], facing: s, height: 1, condition: intact }]
+    # TODO(art): building: an elementary school (~10x6)
   # V1 Residential South: box, L and T homes and their garages on sidewalks, fortified houses, sheds, a church; picket fences, mailboxes, yard props, a hoop in the drive, a playground, cars in the drives, a manhole to the sewers.
   sheets:
     - /art/world/outdoor/structures/props/junk.json
@@ -144,6 +149,7 @@
   nearWater: false
   zones: []
   paths: { material: sidewalk, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: shops, supermarket, bank, diners, police / fire stations (no outdoor building art placed), retail props, indoor rooms
   buildings:
     - pick: [{ building: city-supermarket, facing: s, height: 2, condition: intact }]
     - pick: [{ building: city-bank, facing: s, height: 2, condition: intact }]
@@ -189,6 +195,11 @@
     - pick: [{ building: [gas-canopy-blue, gas-canopy-red], facing: s, height: 2, condition: intact }]
     - pick: [{ building: [motels-motel-block, motels-motel-mint, motels-motel-stucco], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [motels-office-flat, motels-office-mansard], facing: s, height: 1, condition: intact }]
+    # TODO(art): building: a bar / tavern (~5x3)
+    # TODO(art): building: a town hall / courthouse (~8x5)
+    # TODO(art): building: a movie theater with marquee (~7x4)
+    # TODO(art): building: a hardware store (~6x3)
+    # TODO(art): building: a post office (~5x3)
   # V1 Town Center: Main Street's storefronts, gun shops, diners, police and fire stations, clinics, kiosks, the gas canopy and motels on sidewalks behind sandstone yard walls; pump islands, price signs, an ice machine, a wrecked fire truck, a manhole to the sewers.
   sheets:
     - /art/world/outdoor/structures/props/barriers.json
@@ -233,6 +244,7 @@
   nearWater: false
   zones: []
   paths: { material: sidewalk, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: morgue props, indoor rooms
   buildings:
     - pick: [{ building: [clinics-brick-2, clinics-panel-2], facing: s, height: 2, condition: intact }]
     - pick: [{ building: [clinics-brick-1, clinics-panel-1], facing: s, height: 1, condition: intact }]
@@ -240,6 +252,7 @@
     - pick: [{ building: [clinics-brick-1, clinics-panel-1], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [clinics-brick-2, clinics-panel-2], facing: s, height: 2, condition: intact }]
     - pick: [{ building: [clinics-brick-1, clinics-panel-1], facing: s, height: 1, condition: intact }]
+    # TODO(art): building: a large multi-storey hospital (~12x6, h4) with an ER ambulance canopy; the clinics stand in
   # A hospital campus: clinics round the main block, an ER canopy with ambulances, a helipad, benches and planters on the forecourt, dumpsters and oxygen drums at the back.
   sheets:
     - /art/world/outdoor/structures/props/city-street-props.json
@@ -283,6 +296,7 @@
   nearWater: false
   zones: []
   paths: { material: paved-road, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: TODO art (toppled skyscraper, crater)
   buildings:
     - pick: [{ building: city-office-stub, facing: s, height: 5, condition: [burnt, collapsed, damaged] }]
     - pick: [{ building: city-apartments-shelled, facing: s, height: 4, condition: [burnt, collapsed, damaged] }]
@@ -302,6 +316,7 @@
         - { building: concrete-small-block, facing: s, height: 3, condition: collapsed }
     - pick: [{ building: city-corner-shop, facing: s, height: 2, condition: [burnt, collapsed, damaged] }]
     - pick: [{ building: concrete-foundation, facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
+    # TODO(art): building: a collapsed skyscraper base (~8x8)
   # V1 Hollis Old City's shelled blocks: the office stub, shelled walk-ups, blown and gutted concrete, a toppled skyscraper across the street; rubble, craters, sandbag nests, burnt buses, smoulders everywhere.
   sheets:
     - /art/world/outdoor/structures/props/barriers.json
@@ -350,6 +365,7 @@
   nearWater: false
   zones: []
   paths: { material: sidewalk, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: manholes, `enter` to the sewer rooms
   buildings:
     - pick: [{ building: city-office-stub, facing: s, height: 5, condition: intact }]
     - pick: [{ building: city-supermarket, facing: s, height: 2, condition: intact }]
@@ -362,6 +378,9 @@
     - pick: [{ building: city-corner-shop, facing: s, height: 2, condition: intact }]
     - pick: [{ building: city-corner-shop, facing: s, height: 2, condition: intact }]
     - pick: [{ building: city-corner-shop, facing: s, height: 2, condition: intact }]
+    # TODO(art): building: brownstone row houses (~4x4)
+    # TODO(art): building: a gothic tenement tower (~6x5, h5)
+    # TODO(art): building: a clock tower
   # V1 Hollis Old City: the avenue of walk-ups, the corner shop, the bank, the office stub and the supermarket behind its fenced lot on a paved grid; traffic lights, streetlights, parking meters, cart corrals, buses, the subway stair and the manhole down to the sewers; gothic lamps, gargoyles, a street clock.
   sheets:
     - /art/world/outdoor/structures/props/barriers.json
@@ -410,6 +429,7 @@
   nearWater: false
   zones: []
   paths: { material: dirt-road, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: trailers, shanties, fence, indoor rooms
   buildings:
     - pick: [{ building: [trailers-trailer-cream, trailers-trailer-rusted, trailers-trailer-white], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [trailers-trailer-cream, trailers-trailer-rusted, trailers-trailer-white], facing: s, height: 1, condition: intact }]
@@ -421,6 +441,7 @@
     - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [shanties-shanty-ply, shanties-shanty-tarp], facing: s, height: 1, condition: intact }]
+    # TODO(art): building: a park office / laundry block (~4x3)
   # V1 Residential South's trailer park: mobile homes and shanties in rows on gravel lanes behind hedges and a bit of concrete; clotheslines, propane, dishes, lawn chairs, flamingos, grills, an RV, burn barrels, tires.
   sheets:
     - /art/world/outdoor/structures/props/junk.json
@@ -462,6 +483,7 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: pool (TODO), indoor rooms
   buildings:
     - pick: [{ building: motels-motel-block, facing: s, height: 1, condition: intact }]
     - pick: [{ building: motels-motel-mint, facing: s, height: 1, condition: intact }]

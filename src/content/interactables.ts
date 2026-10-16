@@ -1,6 +1,7 @@
 import type { VfxEffect } from '../entities/VfxEffect';
 import type {
 	DestroyedBehavior,
+	Facing,
 	InteractAction,
 	InteractableDef,
 } from '../entities/world/InteractableRegistry';
@@ -27,6 +28,7 @@ export interface InteractableBlock {
 	alwaysOpen?: boolean;
 	invisible?: boolean;
 	triggerInset?: number;
+	facing?: Facing | '';
 	openedHintKey?: string;
 }
 
@@ -82,6 +84,7 @@ function toDef(entry: InteractableEntry): InteractableDef {
 		removesColliderOnDamage: entry.removesColliderOnDamage,
 		wallDoor: i.wallDoor,
 		triggerInset: i.triggerInset || undefined,
+		facing: i.facing,
 		alwaysOpen: i.alwaysOpen,
 		invisible: i.invisible,
 		requiresInventory: i.requiresItemId,

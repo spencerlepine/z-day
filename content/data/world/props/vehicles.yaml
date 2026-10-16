@@ -103,6 +103,7 @@
   smashEffect: ''
   lootTableId: null
   interactable: null
+# TODO(art): civilian car wrecks also need minivan and station-wagon models, and every civilian wreck a lootable trunk (ART-TODO "Add car wrecks with lootable trunks"; the sedan base model exists)
 - id: car-wreck-sedan
   sheet: /art/world/outdoor/structures/props/sprite-placeholder.json
   object: car-wreck-sedan-*  # TODO(art): car-wreck-sedan-* in props/vehicles.json: civilian sedan wrecks (burnt, rusted, doors open), horizontal 3x2 and vertical 2x3; the highway jam, suburb driveways, the junkyard

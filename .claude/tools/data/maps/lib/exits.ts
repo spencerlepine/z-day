@@ -21,7 +21,7 @@ function resolveExit(graph: Graph, rng: Random, room: RoomConfig, kind: string, 
   if (!near.length) return home;
   if (kind === 'neighbor') return rng.pick(near);
   if (kind === 'neighbor-building') {
-    const buildings = [...graph.nodes.values()].filter((n) => n.depth === 1 && near.includes(homeOf(n.id)));
+    const buildings = [...graph.nodes.values()].filter((n) => n.storey === 0 && near.includes(homeOf(n.id)));
     // No building next door: come straight up into a neighbouring area instead.
     return buildings.length ? rng.pick(buildings).id : rng.pick(near);
   }

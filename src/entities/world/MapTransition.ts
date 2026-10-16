@@ -6,19 +6,20 @@
  * turns any of them into one tile rectangle, so the game loop asks a single question of all three.
  *
  * Arrival is the other half. A map has one `spawnX`/`spawnY`, but a player walking out of chunk A's
- * east trail should come in on chunk B's trail back to A, not in B's middle. So a door may carry an
- * `arrival` tile — where a player entering its map through it lands — and `arrivalTile` finds the
- * destination's door back to the map just left and reads it — with `arrivalFacing`, the way they
- * face, into the map and away from the door. Nothing is baked across maps: each door describes only
- * its own side, and the lookup is by `destination`.
+ * east trail should come in on chunk B's trail back to A, not in B's middle. So `arrivalTile` finds the
+ * destination's door back to the map just left and lands the player beside it: on its pinned `arrival`
+ * tile, else one step out from its front (`facing`, from its type in content/data/world/props or the
+ * instance), else on the nearest open tile beside a link with no front (a hatch, a hole). Nothing is
+ * baked across maps: each door describes only its own side, and the lookup is by `destination`.
  *
  * And the playable area. A forest opening joins the walking region to the woods past its trigger, so
  * "walkable from the spawn" no longer means "inside" (nor does it past a wall chunk's door, which is
  * not a tile): `playableMask` floods from the spawn with every transition as a wall, which is what
  * spawns, wander and flee targets are held to.
  */
-import type { Direction } from '../Direction';
+import { Direction } from '../Direction';
 import {
+	type Facing,
 	INTERACTABLE_DEFS,
 	type MapInteractable,
 } from './InteractableRegistry';
@@ -83,30 +84,128 @@ export function overlapsZone(
 	);
 }
 
+/** The way a player faces after landing beside a door that faces `facing`: away from it, into the map. */
+const FACING_DIRECTION: Record<Facing, Direction> = {
+	north: Direction.UP,
+	south: Direction.DOWN,
+	east: Direction.RIGHT,
+	west: Direction.LEFT,
+};
+const FACING_STEP: Record<Facing, { dx: number; dy: number }> = {
+	north: { dx: 0, dy: -1 },
+	south: { dx: 0, dy: 1 },
+	east: { dx: 1, dy: 0 },
+	west: { dx: -1, dy: 0 },
+};
+/** Neighbours in search order: below first (the side doors and floor links are walked off), then the sides, then above. */
+const SEARCH_STEPS = [
+	FACING_STEP.south,
+	FACING_STEP.east,
+	FACING_STEP.west,
+	FACING_STEP.north,
+];
+/** How far from a front-less link (a hatch, a hole) the open-tile search looks before giving up on the spawn. */
+const ARRIVAL_SEARCH_RADIUS = 6;
+
 /**
- * The tile a player arriving on `map` from `fromMapId` lands on: the `arrival` of `map`'s door back
- * to `fromMapId`, or the map's spawn when there is no such door or it declares none (a building
- * door, a fresh game).
+ * The tile a player arriving on `map` from `fromMapId` lands on, through `map`'s door back to `fromMapId`:
+ * - its `arrival` when the instance pins one (an area exit's trail, a hand-placed door);
+ * - else one step out from its front (`facing`, the instance's or its type's), just clear of its trigger
+ *   (and of a wall door's `DOOR_GRACE`), so walking north into a building lands you north of the door
+ *   inside, and walking south out of it lands you south of the front door;
+ * - else, for a link with no front (a floor hatch, trapdoor, hole, floor stairs, a threshold), the nearest
+ *   tile beside it that `isOpen` and clear of its trigger, below it first;
+ * - else the map's spawn (no door back, a fresh game).
+ * `isOpen(x, y)` (walkable, in tiles) moves a blocked front tile to the nearest open one; without it (the
+ * overworld before its tiles stream in) the front tile is returned as is.
  */
 export function arrivalTile(
 	map: {
 		spawnX: number;
 		spawnY: number;
+		width?: number;
+		height?: number;
 		interactables?: readonly MapInteractable[];
 	},
 	fromMapId: string | null,
+	isOpen?: (x: number, y: number) => boolean,
 ): { x: number; y: number; facing?: Direction } {
 	const back = fromMapId
-		? map.interactables?.find(
-				(it) => it.destination === fromMapId && it.arrival,
-			)
+		? map.interactables?.find((it) => it.destination === fromMapId)
 		: undefined;
-	if (!back?.arrival) return { x: map.spawnX, y: map.spawnY };
-	return {
-		x: back.arrival.x,
-		y: back.arrival.y,
-		...(back.arrivalFacing ? { facing: back.arrivalFacing } : {}),
+	const spawn = { x: map.spawnX, y: map.spawnY };
+	if (!back) return spawn;
+	if (back.arrival)
+		return {
+			x: back.arrival.x,
+			y: back.arrival.y,
+			...(back.arrivalFacing ? { facing: back.arrivalFacing } : {}),
+		};
+	const def = INTERACTABLE_DEFS[back.type];
+	const facing = back.facing ?? def?.facing;
+	const zone = {
+		...transitionZoneOf(back, fromMapId!),
+		...(def?.wallDoor ? { grace: true } : {}),
+		...(def?.triggerInset ? { inset: def.triggerInset } : {}),
 	};
+	const inBounds = (x: number, y: number) =>
+		x >= 0 &&
+		y >= 0 &&
+		(map.width === undefined || x < map.width) &&
+		(map.height === undefined || y < map.height);
+	// A tile the player can stand on without touching the trigger they came through.
+	const clear = (x: number, y: number) =>
+		inBounds(x, y) && !overlapsZone({ x, y, width: 1, height: 1 }, zone, 1);
+	const usable = (x: number, y: number) =>
+		clear(x, y) && (!isOpen || isOpen(x, y));
+	// Breadth-first from `from` for the nearest usable tile.
+	const nearest = (from: { x: number; y: number }, radius: number) => {
+		const seen = new Set([`${from.x},${from.y}`]);
+		let ring = [from];
+		for (let r = 0; r <= radius && ring.length; r++) {
+			const hit = ring.find((t) => usable(t.x, t.y));
+			if (hit) return hit;
+			const next: { x: number; y: number }[] = [];
+			for (const t of ring)
+				for (const { dx, dy } of SEARCH_STEPS) {
+					const n = { x: t.x + dx, y: t.y + dy };
+					const key = `${n.x},${n.y}`;
+					if (!seen.has(key) && inBounds(n.x, n.y)) {
+						seen.add(key);
+						next.push(n);
+					}
+				}
+			ring = next;
+		}
+		return undefined;
+	};
+	if (facing) {
+		const { dx, dy } = FACING_STEP[facing];
+		// Out from the middle of the side that faces that way, until clear of the (padded) trigger.
+		let x =
+			dx > 0
+				? zone.x + zone.width - 1
+				: dx < 0
+					? zone.x
+					: zone.x + Math.floor((zone.width - 1) / 2);
+		let y =
+			dy > 0
+				? zone.y + zone.height - 1
+				: dy < 0
+					? zone.y
+					: zone.y + Math.floor((zone.height - 1) / 2);
+		do {
+			x += dx;
+			y += dy;
+		} while (inBounds(x, y) && !clear(x, y));
+		const at =
+			!isOpen || usable(x, y)
+				? { x, y }
+				: nearest({ x, y }, ARRIVAL_SEARCH_RADIUS);
+		return at ? { ...at, facing: FACING_DIRECTION[facing] } : spawn;
+	}
+	const at = nearest({ x: back.x, y: back.y }, ARRIVAL_SEARCH_RADIUS);
+	return at ? { ...at, facing: Direction.DOWN } : spawn;
 }
 
 /** Every transition on a map — doors, thresholds and exits — as tile rectangles. */

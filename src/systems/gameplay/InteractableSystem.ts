@@ -388,7 +388,7 @@ export class InteractableSystem {
 		const store = globalStore.getState();
 
 		const doorBack = cameFrom
-			? interactables.find((it) => it.destination === cameFrom && it.arrival)
+			? interactables.find((it) => it.destination === cameFrom)
 			: undefined;
 		const doorBackDef = doorBack && INTERACTABLE_DEFS[doorBack.type];
 		if (

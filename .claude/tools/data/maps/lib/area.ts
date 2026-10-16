@@ -8,9 +8,11 @@ import type { Transition } from './transitions.ts';
 import { spawnFor } from './spawn.ts';
 import { mainRegion } from './reach.ts';
 
-// One door per area enters its first ground-level room (lib/config/indoors.ts; an area with no room gets a
-// door back onto itself): the landmark's door, else the first placed building's door, else (no building
-// with a door) a log door in the middle of the area.
+// One door per area with a room enters its first ground-level room (lib/config/indoors.ts): the landmark's
+// door, else the first placed building's door, else (no building with a door) a log door in the middle of
+// the area. An area with no room gets no door transition: its buildings' painted doors stay as they are.
+// (A door whose destination the game cannot load fades to black and never comes back; scripts/verify-maps.ts
+// fails on one.)
 const CENTER_DOOR = 'doors-indoor-log';
 
 // Step 7 — an area: its slice of the world grid (`layers`, with the grid's `tilesets`), then its content
@@ -24,15 +26,16 @@ function buildArea(area: Node, layers: Layer[], tilesets: string[], flat: number
   const plan = { content: CONTENT[area.id], entry: ENTRY_OF[area.id], slots: BUILDING_SLOTS[area.id] ?? [], difficulty: DIFFICULTY_OF[area.id] ?? 'moderate' };
   const { doors, interactables, zones, stats } = stampArea(area, plan, foundations, layers, maps, reserved, terrain);
   const id = (n: number) => `${area.id}_${String(n + 1).padStart(3, '0')}`;
-  // A door's arrival is the tile in front of it, where a player stepping back out lands.
-  const room = doors.find((d) => d.landmark) ?? doors[0];
+  // A door's `facing` is the wall it is set in: a player stepping back out lands one step out from it (the game's arrivalTile).
+  const destination = ROOMS.find((r) => r.door === area.id)?.id;
+  const room = destination ? (doors.find((d) => d.landmark) ?? doors[0]) : undefined;
   const door = room
-    ? { x: room.x, y: room.y, sprites: { intact: room.frames.closed, damaged: room.frames.open, highlight: room.frames.highlight } }
-    : { x: area.width >> 1, y: area.height >> 1, sprites: { intact: `${CENTER_DOOR}-closed`, damaged: `${CENTER_DOOR}-open`, highlight: `${CENTER_DOOR}-highlight` } };
+    ? { x: room.x, y: room.y, facing: room.facing, sprites: { intact: room.frames.closed, damaged: room.frames.open, highlight: room.frames.highlight } }
+    : { x: area.width >> 1, y: area.height >> 1, facing: 'south' as const, sprites: { intact: `${CENTER_DOOR}-closed`, damaged: `${CENTER_DOOR}-open`, highlight: `${CENTER_DOOR}-highlight` } };
   if (room) layers.find((l) => l.name === 'structures')!.data[room.y * area.width + room.x] = 0; // the door interactable draws it
-  const doorInteractables: Door[] = [
-    { id: id(0), type: 'door', x: door.x, y: door.y, destination: ROOMS.find((r) => r.door === area.id)?.id ?? area.id, arrival: { x: door.x, y: door.y + 2 }, arrivalFacing: 'down', sprites: door.sprites },
-  ];
+  const doorInteractables: Door[] = destination
+    ? [{ id: id(0), type: 'door', x: door.x, y: door.y, destination, facing: door.facing, sprites: door.sprites }]
+    : [];
   const placed = interactables.map((it, i) => ({ id: id(doorInteractables.length + i), type: it.type, x: it.x, y: it.y }));
   const exitInteractables = transitions.map((t, i): AreaExit => ({ id: id(doorInteractables.length + placed.length + i), type: 'area_exit', ...t }));
   // Where the player belongs: the largest piece of ground left once the exits are walls (walking into one

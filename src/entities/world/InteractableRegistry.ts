@@ -238,6 +238,9 @@ export enum InteractAction {
  * `tileHeight` lets an object render
  * taller than one tile while still occupying a single tile of collision.
  */
+/** A map link's front: the side the player stands on to use it, and lands on coming in through it. See `arrivalTile`. */
+export type Facing = 'north' | 'south' | 'east' | 'west';
+
 export interface InteractableDef {
 	type: InteractableType;
 	durability: number;
@@ -248,6 +251,8 @@ export interface InteractableDef {
 	wallDoor?: boolean;
 	/** Shrinks the transition trigger by this many tiles on every side. See `TransitionZone.inset`. */
 	triggerInset?: number;
+	/** The side a map link faces (content/data/world/props `facing`); absent = no front (a hatch, a hole). See `arrivalTile`. */
+	facing?: Facing;
 	/**
 	 * Never blocks and is a map transition from the moment it spawns — no opening, no damage state,
 	 * no key. A threshold rather than a door.
@@ -371,13 +376,15 @@ export interface MapInteractable {
 	width?: number;
 	height?: number;
 	/**
-	 * Where a player coming IN through this door lands — the tile just inside it, on this map — when
+	 * Pins where a player coming IN through this door lands — the tile just inside it, on this map — when
 	 * they arrive from `destination`. The game looks up the destination map's door back (the one whose
-	 * `destination` is the map just left) and reads this off it; a door without one lands the player
-	 * on the map's `spawnX`/`spawnY`. Must not overlap the door itself, or the player bounces straight
-	 * back. See `arrivalTile`.
+	 * `destination` is the map just left); without a pin it lands them one step out from the door's
+	 * `facing`, or beside a front-less link. Must not overlap the door itself, or the player bounces
+	 * straight back. See `arrivalTile`.
 	 */
 	arrival?: { x: number; y: number };
+	/** This instance's front, overriding its type's `facing` (a side door's east or west). See `arrivalTile`. */
+	facing?: Facing;
 	/** The way a player landing on `arrival` faces: into the map, away from this door. */
 	arrivalFacing?: Direction;
 	/**

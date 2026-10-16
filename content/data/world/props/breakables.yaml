@@ -29,6 +29,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 - id: metal_barrel
   sheet: ''
   object: ''
@@ -57,6 +58,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 - id: wooden_crate
   sheet: ''
   object: ''
@@ -85,6 +87,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 - id: metal_crate
   sheet: ''
   object: ''
@@ -113,6 +116,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 - id: supply_crate_stack
   sheet: ''
   object: ''
@@ -141,6 +145,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 - id: cardboard_box_pile
   sheet: ''
   object: ''
@@ -169,6 +174,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # A chest by name only: no chest grid (no slots), so it is smashed open like a crate and scatters its loot.
 - id: wooden_chest
@@ -199,3 +205,4 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''

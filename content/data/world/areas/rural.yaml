@@ -6,6 +6,7 @@
   nearWater: false
   zones: []
   paths: { material: dirt-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: post-and-rail / fieldstone walls, barn stall / manger / saddle props, indoor rooms
   buildings:
     - pick: [{ building: barns-barn-medium, facing: s, height: 3, condition: intact }]
     - pick: [{ building: barns-barn-arched, facing: s, height: 3, condition: intact }]
@@ -18,6 +19,11 @@
     - pick: [{ building: [sheds-wood-green, sheds-wood-grey, sheds-wood-plank], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [garages-1car-green, garages-1car-grey, garages-1car-tin], facing: s, height: 1, condition: intact }]
     - pick: [{ building: [outhouses-outhouse-rust, outhouses-outhouse-tar, outhouses-outhouse-tin], facing: s, height: 1, condition: intact }]
+    # TODO(art): building: a dedicated 2-storey farmhouse (~5x4); v1 stood homes in for it, none are listed here yet
+    # TODO(art): building: a chicken coop (2x2)
+    # TODO(art): building: a windmill water pump (2x2 base, tall)
+    # TODO(art): building: an open-front equipment pole barn (6x3)
+    # TODO(art): building: a corn crib (2x3)
   # V1 Southern Fields: barns, a greenhouse, a farmhouse, a pump house, the farmstead's stone-and-hedge yard on a dirt lane; ploughed fields, hay, a trough, the scarecrow, a tractor wreck.
   sheets:
     - /art/world/outdoor/structures/props/junk.json
@@ -58,6 +64,7 @@
   nearWater: false
   zones: []
   paths: { material: dirt-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: fieldstone fence, squatter-camp props, interiors
   buildings:
     - pick: [{ building: barns-barn-medium, facing: s, height: 3, condition: [abandoned-1, abandoned-2] }]
     - pick: [{ building: barns-barn-arched, facing: s, height: 3, condition: [abandoned-1, abandoned-2] }]
@@ -68,6 +75,7 @@
     - pick: [{ building: [sheds-wood-grey, sheds-wood-plank], facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
     - pick: [{ building: sheds-abandoned-rust, facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
     - pick: [{ building: [sheds-wood-cream, sheds-wood-green], facing: s, height: 1, condition: [abandoned-1, abandoned-2] }]
+    # TODO(art): building: the farmhouse (the Farm's model, damaged conditions)
   # The farm gone to seed: rotted bales, a mouldy scarecrow, a combine wreck, dead corn rows, junk and tire piles, a squatter camp in the barn.
   sheets:
     - /art/world/outdoor/structures/props/junk.json
@@ -108,8 +116,10 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: hedge-wall maze (redraw art missing), iron fence perimeter (walls unsupported)
   buildings:
     - pick: [{ building: botanical-bandstand, facing: s, height: 2, condition: intact }]
+    # TODO(art): building: a stone garden folly / gazebo (3x3)
   # A formal hedge maze round a bandstand: hedge walls, iron fence perimeter, benches, topiary and a pedestal at the centre for the prize.
   sheets:
     - /art/world/outdoor/structures/props/street-props.json
@@ -141,6 +151,7 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: iron fence / hedge / brick walls, ground decals, indoor rooms
   buildings:
     - pick: [{ building: botanical-palm-house, facing: s, height: 1, condition: intact }]
     - pick: [{ building: botanical-curved-range, facing: s, height: 1, condition: intact }]
@@ -148,6 +159,7 @@
     - pick: [{ building: botanical-long-greenhouse, facing: s, height: 1, condition: intact }]
     - pick: [{ building: botanical-potting-shed, facing: s, height: 1, condition: intact }]
     - pick: [{ building: botanical-ticket-kiosk, facing: s, height: 1, condition: intact }]
+    # TODO(art): building: a visitor café / gift shop
   # V1 Hollis Conservatory Gardens: the glasshouse garden behind its iron fence and gate arch, the palm house, the range, the bandstand and ticket kiosk; fountain, beds, hedges, topiary, arbors, benches and lamps on gravel walks.
   sheets:
     - /art/world/outdoor/structures/props/street-props.json
@@ -180,12 +192,17 @@
   nearWater: false
   zones: []
   paths: { material: dirt-road, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: indoor rooms and interactable-only art (out of scope)
   buildings:
     - pick: [{ building: barracks-barracks-block, facing: s, height: 1, condition: intact }]
     - pick: [{ building: police-block, facing: s, height: 2, condition: intact }]
     - pick: [{ building: [warehouses-blue, warehouses-galv], facing: s, height: 2, condition: intact }]
     - pick: [{ building: guardshacks-guardshack-block, facing: s, height: 1, condition: intact }]
     - pick: [{ building: guardshacks-guardshack-steel, facing: s, height: 1, condition: intact }]
+    # TODO(art): building: a cell block (~10x6, h2); police-block stands in
+    # TODO(art): building: an admin / intake building (~6x4)
+    # TODO(art): building: a concrete guard tower (2x2, tall); the guard shacks stand in
+    # TODO(art): building: a sally-port gatehouse (~6x3)
   # A county prison on a dirt road: a full chain-link and concertina ring the player cuts through, concrete walls, guard towers, searchlights, a yard with a hoop and bolted tables, a crashed prison bus.
   sheets:
     - /art/world/outdoor/structures/props/barriers.json
@@ -202,6 +219,8 @@
     - { block: 8, chance: 0.35, objects: { guard-tower-*: 2, searchlight-*: 2, basketball-hoop-*: 1, weight-bench-*: 1, steel-picnic-table-*: 2, boom-gate-*: 1 } }  # TODO(art): weight-bench-*, steel-picnic-table-*
     - { block: 12, chance: 0.3, objects: { prison-bus-*: 1, dumpster-*: 1, trash-bin-box-*: 1, flagpole-*: 1 } }  # TODO(art): prison-bus-*
     - { block: 4, chance: 0.15, objects: { bush-dead-*: 1, tall-grass-dry: 2, rock-medium-*: 1 } }
+    # TODO(art): riot-gear-locker-* (shields, batons, helmets)
+    # TODO(art): contraband-stash-* (shiv, cigarettes, hollowed mattress)
   decals:
     - { block: 3, chance: 0.2, objects: { blood-*: 2, shell-casings: 2, scorch-mark-*: 1 } }
     - { block: 8, chance: 0.2, objects: { storm-drain-grate*: 1 } }
@@ -226,12 +245,16 @@
   nearWater: false
   zones: []
   paths: { material: gravel-path, width: 2 }
+  # Map v2 (2026-10-11) not placed yet: buildings, brick / iron fence, indoor rooms
   buildings:
     - pick: [{ building: clinics-brick-2, facing: s, height: 2, condition: abandoned-1 }]
     - pick: [{ building: clinics-brick-2, facing: s, height: 2, condition: abandoned-1 }]
     - pick: [{ building: clinics-brick-1, facing: s, height: 1, condition: abandoned-1 }]
     - pick: [{ building: clinics-brick-1, facing: s, height: 1, condition: abandoned-2 }]
     - pick: [{ building: churches-chapel-brick, facing: s, height: 2, condition: abandoned-1 }]
+    # TODO(art): building: a Victorian asylum main block (~14x6, h3); the brick clinics stand in
+    # TODO(art): building: an asylum ward wing (~8x4)
+    # TODO(art): building: a gate lodge (3x3)
   # A Victorian asylum behind brick walls and iron railings: the main block and ward wing, a gate lodge, dead lawns with benches and a dry fountain, a chapel.
   sheets:
     - /art/world/outdoor/structures/props/street-props.json

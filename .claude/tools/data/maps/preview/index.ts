@@ -1,12 +1,13 @@
 // Map preview. Served from the repo root (`npm run preview`), so game assets live under /src/assets (art under /content/art).
 //   overworld  the world grid (terrain + biome) with every overworld area drawn over it, outlined and titled
-//   indoor     the indoor rooms of one nesting depth (`001-001_room` = 1, `001-001-001_room` = 2, …)
+//   indoor     the indoor rooms of one storey (0 ground level, +1 a floor up, -1 a floor down; world-graph.json)
 // Rendering is paged: only on-screen pages are built, a few rows per frame, at a resolution matching the zoom.
 
 import { loadSheets } from './sheets.ts';
 import { mountDepth, type DepthData } from './depth.ts';
 import { mountRoads, mountTransitions, type RoadsData } from './roads.ts';
 import { saveUrl, readUrl } from './url.ts';
+import { storeysOf, storeyOptions, stepStorey } from './storeys.ts';
 
 interface Layer {
   name: string;
@@ -16,7 +17,7 @@ interface PreviewMap {
   id: string;
   name: string;
   indoor: boolean;
-  depth: number;
+  storey: number;
   x: number;
   y: number;
   width: number;
@@ -62,13 +63,16 @@ interface WorldMap {
   layers: Layer[];
 }
 interface WorldGraph {
-  nodes: { id: string }[];
+  nodes: { id: string; storey?: number }[];
   links: { from: string; to: string }[];
 }
 type Mode = 'overworld' | 'indoor';
 
 const ASSETS = '/src/assets';
 const MAPS_DIR = `${ASSETS}/maps`;
+// The game streams the overworld as chunks; the generator also writes each area whole here (lib/paths.ts AREAS_DIR), for the tools.
+const AREAS_DIR = '../output/areas';
+const mapUrl = (id: string) => `${id.endsWith('_overworld') ? AREAS_DIR : MAPS_DIR}/${id}.json`;
 const T = 16;
 const PAGE_PX = 256; // every page is this many pixels square
 const LEVELS = [1, 1 / 2, 1 / 4, 1 / 8, 1 / 16, 1 / 32]; // page resolutions, as a fraction of 16 px a tile
@@ -107,12 +111,11 @@ async function getJson<T>(url: string): Promise<T> {
 
 const world = await getJson<{ terrain: PreviewMap; depth?: DepthData; roads?: RoadsData; objectSheets?: Parameters<typeof loadSheets>[1] }>('./world.json');
 const graph = await getJson<WorldGraph>(`${MAPS_DIR}/world-graph.json`);
-const depthOf = (id: string) => (/^(\d+(?:-\d+)*)_/.exec(id)?.[1] ?? '').split('-').length - 1;
-const maps: PreviewMap[] = (await Promise.all(graph.nodes.map(({ id }) => getJson<WorldMap>(`${MAPS_DIR}/${id}.json`)))).map((m) => ({
+const maps: PreviewMap[] = (await Promise.all(graph.nodes.map(({ id }) => getJson<WorldMap>(mapUrl(id))))).map((m, i) => ({
   id: m.id,
   name: m.name,
   indoor: m.indoor,
-  depth: m.indoor ? Math.max(1, depthOf(m.id)) : 0,
+  storey: graph.nodes[i]!.storey ?? 0,
   x: m.globalPosistion?.x ?? 0,
   y: m.globalPosistion?.y ?? 0,
   width: m.width,
@@ -122,15 +125,15 @@ const maps: PreviewMap[] = (await Promise.all(graph.nodes.map(({ id }) => getJso
 }));
 const terrain = { ...world.terrain, id: 'terrain', terrain: true };
 const depth = world.depth ? mountDepth(world.depth, () => requestDraw()) : null;
-const [roads, transitions] = [world.roads ? mountRoads(world.roads, () => requestDraw()) : null, await mountTransitions(() => requestDraw(), MAPS_DIR, maps, graph.links)];
+const [roads, transitions] = [world.roads ? mountRoads(world.roads, () => requestDraw()) : null, await mountTransitions(() => requestDraw(), AREAS_DIR, maps, graph.links)];
 
 const { ensureSheets, sourceOf, colorOf } = await loadSheets(report, world.objectSheets);
 
 // ---------------------------------------------------------------------------
-// Views: the overworld, and one per indoor depth
+// Views: the overworld, and one per indoor storey
 // ---------------------------------------------------------------------------
 
-const maxDepth = Math.max(0, ...maps.filter((m) => m.indoor).map((m) => m.depth));
+const storeys = storeysOf(maps.filter((m) => m.indoor));
 const views = new Map<string, View>();
 function makeView(key: string, list: PreviewMap[]): View {
   const bounds = list.length
@@ -154,18 +157,17 @@ function makeView(key: string, list: PreviewMap[]): View {
 function viewOf(mode: Mode, layer?: number): View {
   const key = mode === 'indoor' ? `indoor:${layer}` : 'overworld';
   if (!views.has(key)) {
-    const list = mode === 'indoor' ? maps.filter((m) => m.indoor && m.depth === layer) : [terrain, ...maps.filter((m) => !m.indoor)];
+    const list = mode === 'indoor' ? maps.filter((m) => m.indoor && m.storey === layer) : [terrain, ...maps.filter((m) => !m.indoor)];
     views.set(key, makeView(key, list));
   }
   return views.get(key)!;
 }
 
-const state: { mode: Mode; layer: number; markers: boolean } = { mode: 'overworld', layer: 1, markers: true };
+// `layer` is the storey shown in indoor mode.
+const state: { mode: Mode; layer: number; markers: boolean } = { mode: 'overworld', layer: 0, markers: true };
 const activeView = () => viewOf(state.mode, state.layer);
 
-for (let d = 1; d <= maxDepth; d++) {
-  ui.layer.append(new Option(`layer ${d} (${maps.filter((m) => m.indoor && m.depth === d).length})`, String(d)));
-}
+ui.layer.append(...storeyOptions(storeys, maps.filter((m) => m.indoor)));
 
 // ---------------------------------------------------------------------------
 // Camera
@@ -489,8 +491,8 @@ function updateHud() {
 // ---------------------------------------------------------------------------
 
 function setView(mode: Mode, layer = state.layer) {
-  state.mode = mode === 'indoor' && maxDepth ? 'indoor' : 'overworld';
-  state.layer = Math.min(maxDepth, Math.max(1, layer));
+  state.mode = mode === 'indoor' && storeys.length ? 'indoor' : 'overworld';
+  state.layer = stepStorey(storeys, layer, 0);
   ui.mode.value = state.mode;
   ui.layer.value = String(state.layer);
   ui.layer.style.display = state.mode === 'indoor' ? '' : 'none';
@@ -536,9 +538,10 @@ addEventListener('keydown', (e) => {
   } else if (e.key === '+' || e.key === '=') zoomAt(1.25, innerWidth / 2, innerHeight / 2);
   else if (e.key === '-') zoomAt(0.8, innerWidth / 2, innerHeight / 2);
   else if (e.key === '0') fitView();
-  else if (e.key === 'm') setView(state.mode === 'indoor' ? 'overworld' : 'indoor');
-  else if (e.key === ']') setView('indoor', state.mode === 'indoor' ? state.layer + 1 : 1);
-  else if (e.key === '[') setView(state.layer > 1 ? 'indoor' : 'overworld', state.layer - 1);
+  // `m` toggles indoor at ground level; `]` goes a storey up, `[` a storey down (from the overworld, into the ground storey).
+  else if (e.key === 'm') setView(state.mode === 'indoor' ? 'overworld' : 'indoor', 0);
+  else if (e.key === ']') setView('indoor', state.mode === 'indoor' ? stepStorey(storeys, state.layer, 1) : 0);
+  else if (e.key === '[') setView('indoor', state.mode === 'indoor' ? stepStorey(storeys, state.layer, -1) : 0);
 });
 addEventListener('keyup', (e) => held.delete(e.key));
 addEventListener('blur', () => held.clear());

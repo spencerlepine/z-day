@@ -33,6 +33,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # Slanted wooden double doors in the ground, the way down into a cellar (models/cellar-hatch/): bunker_hatch in wood.
 - id: cellar_hatch
@@ -63,6 +64,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # A cast-iron street manhole, the way down into a storm drain (models/manholes/): bunker_hatch in cast iron, its cover levered aside.
 - id: manhole
@@ -93,6 +95,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # The woods' old boarded-up mine adit (models/mine-adit/): cellar_hatch as a timber collar, its boards pried off.
 - id: mine_adit
@@ -123,6 +126,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: south
 
 # Vesper Mine's ways in on the overworld (models/mine-entrances/, CONFIG.bunkers 12): the portals are 2x2, the bottom row the door
 # (instance width 2). The timber adit: its boards pried off, then walked into.
@@ -154,6 +158,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: south
 
 # The later concrete adit: 2x2, its rusted steel grate door forced and swung wide.
 - id: mine_portal_concrete
@@ -184,6 +189,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: south
 
 # The caved portal's low crawl gap through the rubble: 2x2, walked into.
 - id: mine_portal_caved
@@ -214,6 +220,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: south
 
 # The open shaft collar: 2x2 and flat, its planks heaved off, then the shaft stepped into (down to the ore workings).
 - id: mine_shaft_collar
@@ -244,6 +251,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # A padlocked plank hatch in a fieldstone kerb: cellar_hatch for the mine.
 - id: mine_ground_hatch
@@ -274,6 +282,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # A cave mouth in a rock face (models/cave-entrances/, the cave-entrances atlas): 2x2 like the mine portals, walked into. One type per
 # cliff colour (the ledge-tile-generator's rock and sand); the generator places them as bunker hatches. This one in a rock cliff's colours.
@@ -305,6 +314,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: south
 
 # cave_mouth_rock in a sandstone cliff's colours.
 - id: cave_mouth_sand
@@ -335,6 +345,7 @@
     alwaysOpen: true
     invisible: false
     triggerInset: 0
+    facing: south
 
 # The interior floor trapdoor (models/vertical-links/): cellar_hatch set flush in the floorboards.
 - id: trapdoor
@@ -365,6 +376,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # The surface vent-shaft housing, the way down into the vent crawl network (models/vent-links/, hatchType): manhole as a standing vent
 # stack. Not flat, and its shut frame collides on its foot until the stack is pried off, leaving the open shaft to step into.
@@ -396,6 +408,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # A louvred wall-vent cover (models/vent-links/) in a north-wall slot, as a level link (wall-vent) both ways: the cover blocks the slot
 # like a shut door until pried off, then the duct mouth is walked into.
@@ -427,6 +440,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: south
 
 # The mine levels' links (models/mine-links/, CONFIG.interiors.levels links mine-*). The cage's shaft gate at the bottom of the
 # headframe's shaft, two cells tall in a north-wall slot (the link on the slot's lower cell): slid up by hand, then the cage walked into.
@@ -458,6 +472,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: south
 
 # A grated ladder hole in the rock floor: the grate lifted off, then the ladder stepped onto.
 - id: mine_ladder_hole
@@ -488,6 +503,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # An iron-strapped winze hatch: heaved over, then the ladder down stepped onto (L1's goes straight down to the flooded deep).
 - id: mine_winze_hatch
@@ -518,3 +534,4 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''

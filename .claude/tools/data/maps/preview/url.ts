@@ -1,5 +1,5 @@
 // The preview's view state in the query string, so a refresh lands in the same place: x, y are the
-// screen-center tile.
+// screen-center tile, `layer` the indoor storey (0 ground, negative below).
 export interface UrlView {
   mode: string;
   layer: number;
@@ -26,7 +26,8 @@ export function saveUrl(v: UrlView) {
 // The saved view; `zoom` / `x` / `y` are left out unless all three are valid.
 export function readUrl(): UrlView {
   const q = new URLSearchParams(location.search);
-  const v: UrlView = { mode: q.get('mode') === 'indoor' ? 'indoor' : 'overworld', layer: Number(q.get('layer')) || 1, markers: q.get('markers') !== 'off' };
+  const layer = Number(q.get('layer'));
+  const v: UrlView = { mode: q.get('mode') === 'indoor' ? 'indoor' : 'overworld', layer: Number.isInteger(layer) ? layer : 0, markers: q.get('markers') !== 'off' };
   const [zoom, x, y] = ['zoom', 'x', 'y'].map((k) => Number(q.get(k)));
   if (q.has('zoom') && zoom > 0 && Number.isFinite(x) && Number.isFinite(y)) Object.assign(v, { zoom, x, y });
   return v;

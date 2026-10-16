@@ -1447,10 +1447,15 @@ async function bootGame() {
 				itemSystem.spawnForChunk(newChunk.id);
 				// The player moves first: every actor spawn measures its safety radius from the
 				// player and refreshes the body lists from their box, so spawning before this
-				// placed the first wave against the OLD map's player position. They land just inside
-				// the new map's door back to the old one when it declares an `arrival` (a trail's
-				// opening, a wall door), else on its spawn — see `arrivalTile`.
-				const arrival = arrivalTile(newChunk, fromMap);
+				// placed the first wave against the OLD map's player position. They land beside the new
+				// map's door back to the old one, on the side it faces (or the nearest open tile beside a
+				// hatch or hole), else on its spawn — see `arrivalTile`.
+				const solid = mapSystem.getSolidGrid(newChunk);
+				const arrival = arrivalTile(
+					newChunk,
+					fromMap,
+					(x, y) => solid[y * newChunk.width + x] !== 1,
+				);
 				gameStore.getState().updatePosition({
 					x: arrival.x * TILE_SIZE,
 					y: arrival.y * TILE_SIZE,

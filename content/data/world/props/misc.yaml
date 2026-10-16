@@ -28,6 +28,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # A 2x2 diesel generator: broken while intact, running once damaged, the state a repair would set. Non-functional for now: no repair
 # mechanic exists, so nothing changes its state and it is a solid static object. durability 9999 so an explosion never knocks it into
@@ -60,6 +61,7 @@
     alwaysOpen: false
     invisible: false
     triggerInset: 0
+    facing: ''
 
 # A trail's exit: an invisible rectangle across a forest border's opening, a few tiles out from the playable edge, with the path and the
 # trees carrying on past it. Its size is instance data (width / height), so a 4-tile opening is one trigger. Overlapping any of it is
@@ -92,3 +94,4 @@
     alwaysOpen: true
     invisible: true
     triggerInset: 0
+    facing: ''

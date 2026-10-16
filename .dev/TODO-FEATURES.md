@@ -1,6 +1,8 @@
 ## Launch Blockers
 
-N. TODO-AREAS.md
+Render title screen ABOVE player head! not centered..
+
+N. Areas (content/data/world/areas/*.yaml + rooms/*.yaml, every TODO(art) note)
   -> Make sure ALL art is drawn for a given area (buildings, outdoor walls, objects, indoors)
   -> Launch agent for one area: POPULATE-AN-AREA.md
 

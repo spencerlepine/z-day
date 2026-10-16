@@ -219,4 +219,4 @@ function assignYamlZones(plan: Plan, rootId: string, others: string[], roomZones
   for (const s of plan.slots) s.zone = remap[s.zone] ?? 0;
 }
 
-export { buildBsp, bspKnobsOf };
+export { assignYamlZones, buildBsp, bspKnobsOf };

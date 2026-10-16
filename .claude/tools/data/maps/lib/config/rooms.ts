@@ -11,8 +11,8 @@ const PLAN = {
   attempts: 8,
   fallback: { cave: 'bsp', mine: 'network', division: 'box', bsp: 'network' } as Partial<Record<PlanName, PlanName>>,
   // The kinds that have a builder. Every other kind builds as the stand-in `standIn` (with that kind's
-  // NETWORK_STAND_IN knobs) until its phase adds it: cave 6, mine 7.
-  built: ['box', 'division', 'network', 'bsp'] as PlanName[],
+  // NETWORK_STAND_IN knobs) until its phase adds it: mine 7.
+  built: ['box', 'division', 'network', 'bsp', 'cave'] as PlanName[],
   standIn: 'network' as PlanName,
 };
 
@@ -233,18 +233,10 @@ const NETWORK: NetworkKnobs = {
 };
 
 // The knobs a kind without its own builder yet takes as a stand-in `network` (PLAN.standIn), from the v1 table
-// nearest it: the-hollow without its shrine for caves, mine-deep for mines (a small lattice for adits and raises).
+// nearest it: mine-deep for mines (a small lattice for adits and raises).
 // The first row whose `kind` matches and whose `id` pattern (if any) matches the root id wins; a root's
-// `planParams` still override it. (bsp has its own builder since phase 5: BSP below.)
+// `planParams` still override it. (bsp has its own builder since phase 5: BSP below; cave since phase 6: CAVE.)
 const NETWORK_STAND_IN: { kind: PlanName; id?: RegExp; knobs: Partial<NetworkKnobs> }[] = [
-  {
-    kind: 'cave',
-    knobs: {
-      grid: { cols: 5, rows: 4 }, spacing: 12, nodes: { min: 12, max: 16 }, pieces: { straight: 2, corner: 2, tee: 2, cross: 1, end: 1.4 }, loops: 0.2,
-      corridorWidth: { min: 2, max: 3 }, chambers: { chance: 0.8, size: { min: 6, max: 8 }, chamfer: 3 }, alcoves: { chance: 0.4, depth: { min: 2, max: 3 }, width: 2 },
-      channel: null, jitter: 3, diagonals: 0.45, bevel: 3,
-    },
-  },
   {
     kind: 'mine',
     id: /-(adit|raise)$/,
@@ -380,11 +372,85 @@ const BSP_ROWS: { id?: RegExp; knobs: Partial<BspKnobs> }[] = [
   },
 ];
 
+// The `cave` builder (lib/rooms/cave.ts): cellular automata, the most organic maps.
+//   width, height    the canvas (cells); floorShare (the accept band) is floor + liquid cells over its area
+//   border           rock forced round the canvas: `side` cells on the west, east and south, `top` on the north
+//                    (3: a cap row over the two face rows, so the top chambers can hold north-wall slots)
+//   fill             the seed: a cell starts as rock when hashAt(...) < fill
+//   early, late      iterations: `early` with ROCK if N1 >= 5 or N2 <= 2 (the N2 term plants pillars in open
+//                    areas), then `late` with ROCK if N1 >= 5 (smooths the walls); N1/N2 = rock in the 3x3 / 5x5
+//   minRegion        floor regions under this are filled; the rest are joined to the largest by a biased drunk
+//                    walk (`joinBias` of the steps toward it, a `joinWidth` brush): the joins are `tunnel` cells
+//   speck            rock components under this many cells turn to floor
+//   minPillar        a free-standing rock pillar grows to at least this bounding box (mass art)
+//   minChoke         a floor passage narrower than this widens by a cell, into rock `chokeRock`+ thick if it can
+//   chamberClearance a floor cell this far (8-way) from rock is a chamber core; a core grown by clearance - 1
+//                    cells is a `chamber` when it holds chamberRegion+ floor; the largest needs chamberCells+
+//   alcoveCells      a floor pocket outside the chambers, off at most one chamber and no join, of min..max cells
+//                    is an `alcove` (a smaller one off a chamber is part of it); the rest is `tunnel`
+//   water            by root role: a river channel (width, fords left as floor, wander = sway as a share of the
+//                    width) or a lake (`share` of the largest chamber's height from the bottom, `shore` cells of
+//                    floor kept between it and the rock)
+type Span2 = { w: number; h: number };
+type CaveWater = { kind: 'river'; width: Span; fords: number; wander: number } | { kind: 'lake'; share: number; shore: number };
+interface CaveKnobs {
+  width: Span;
+  height: Span;
+  border: { side: number; top: number };
+  fill: number;
+  early: number;
+  late: number;
+  minRegion: number;
+  joinWidth: number;
+  joinBias: number;
+  speck: number;
+  minPillar: Span2;
+  minChoke: number;
+  chokeRock: number;
+  chamberClearance: number;
+  chamberRegion: number;
+  chamberCells: number;
+  alcoveCells: Span;
+  water: CaveWater | null;
+  floorShare: Span;
+  rockDepth: number;
+}
+
+const CAVE: CaveKnobs = {
+  width: { min: 44, max: 56 },
+  height: { min: 34, max: 44 },
+  border: { side: 2, top: 3 },
+  fill: 0.47,
+  early: 4,
+  late: 3,
+  minRegion: 40,
+  joinWidth: 2,
+  joinBias: 0.7,
+  speck: 4,
+  minPillar: { w: 2, h: 3 },
+  minChoke: 2,
+  chokeRock: 4,
+  chamberClearance: 3,
+  chamberRegion: 60,
+  chamberCells: 120,
+  alcoveCells: { min: 6, max: 30 },
+  water: null,
+  floorShare: { min: 0.36, max: 0.55 },
+  rockDepth: 1,
+};
+
+// The first row whose `id` pattern matches the root id overrides CAVE (a row without `id` matches every root); a
+// root's `planParams` override both (e.g. `{ fill: 0.5 }`).
+const CAVE_ROWS: { id?: RegExp; knobs: Partial<CaveKnobs> }[] = [
+  { id: /river$/, knobs: { width: { min: 52, max: 60 }, height: { min: 36, max: 44 }, water: { kind: 'river', width: { min: 2, max: 3 }, fords: 2, wander: 3 } } },
+  { id: /(lake|cenote)$/, knobs: { width: { min: 52, max: 60 }, height: { min: 36, max: 44 }, water: { kind: 'lake', share: 0.4, shore: 2 } } },
+];
+
 // Wall shapes (lib/rooms/skin.ts): a mass plan's walls drawn in a shaped re-draw of the material sheet, rolled
 // per zone from the room's `walls.shapes` weights. `variantChance`: the chance a plain run cell takes one of its
 // interchangeable variants (v1 CONFIG.interiorMaterials.shapes.variantChance). `ring`: whether ring plans (box
 // rooms; never a building's) roll a shape too, as v1 box rooms did; off until a ring phase wants it.
 const WALL_SHAPES = { variantChance: 0.67, ring: false };
 
-export { ADJACENT, BOX, BOX_LIMITS, BSP, BSP_ROWS, DIVISION, DIVISION_STAND_IN, FALLBACK_FLOOR, NETWORK, NETWORK_BUILD, NETWORK_STAND_IN, PLAN, PLAN_HINTS, RING, STAND_IN, STOREYS, WALL_SHAPES, buildingClass, zoneRole };
-export type { BspArena, BspKnobs, BuildingClass, Count, DivisionKnobs, NetworkKnobs, Span };
+export { ADJACENT, BOX, BOX_LIMITS, BSP, BSP_ROWS, CAVE, CAVE_ROWS, DIVISION, DIVISION_STAND_IN, FALLBACK_FLOOR, NETWORK, NETWORK_BUILD, NETWORK_STAND_IN, PLAN, PLAN_HINTS, RING, STAND_IN, STOREYS, WALL_SHAPES, buildingClass, zoneRole };
+export type { BspArena, BspKnobs, BuildingClass, CaveKnobs, CaveWater, Count, DivisionKnobs, NetworkKnobs, Span };

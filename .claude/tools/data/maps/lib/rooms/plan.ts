@@ -18,6 +18,7 @@ import { buildBox, boxInput } from './box.ts';
 import { buildDivision } from './division.ts';
 import { buildNetwork } from './network.ts';
 import { buildBsp } from './bsp.ts';
+import { buildCave } from './cave.ts';
 import { verifyPlan } from './verify.ts';
 
 // One cell of the mask. WALL is a 1-cell building wall (the `ring` painter); ROCK is solid mass (caves, mines,
@@ -121,6 +122,7 @@ const BUILDERS: Partial<Record<PlanName, Builder>> = {
   division: buildDivision,
   network: buildNetwork,
   bsp: buildBsp,
+  cave: buildCave,
 };
 
 // The YAML `walls` block (_common.yaml).

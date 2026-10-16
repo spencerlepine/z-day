@@ -5,7 +5,7 @@
 // grids look like a grid: that is v1 working as designed.
 //
 // Each map's v1 CONFIG.networks table is its root's YAML `planParams` (lib/config/rooms.ts NetworkKnobs, values
-// unchanged from v1). A kind without its own builder yet (bsp, cave, mine) builds as a stand-in network on its
+// unchanged from v1). A kind without its own builder yet (cave, mine) builds as a stand-in network on its
 // NETWORK_STAND_IN knobs; `network` is the end of every fallback chain, so this builder always returns a plan.
 //
 // Zones: the root first (it owns no cells; its material skins the rock), then the map's other YAML rooms (each

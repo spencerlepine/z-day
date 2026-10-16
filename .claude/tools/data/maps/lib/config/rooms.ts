@@ -11,8 +11,8 @@ const PLAN = {
   attempts: 8,
   fallback: { cave: 'bsp', mine: 'network', division: 'box', bsp: 'network' } as Partial<Record<PlanName, PlanName>>,
   // The kinds that have a builder. Every other kind builds as the stand-in `standIn` (with that kind's
-  // NETWORK_STAND_IN knobs) until its phase adds it: bsp 5, cave 6, mine 7.
-  built: ['box', 'division', 'network'] as PlanName[],
+  // NETWORK_STAND_IN knobs) until its phase adds it: cave 6, mine 7.
+  built: ['box', 'division', 'network', 'bsp'] as PlanName[],
   standIn: 'network' as PlanName,
 };
 
@@ -233,26 +233,10 @@ const NETWORK: NetworkKnobs = {
 };
 
 // The knobs a kind without its own builder yet takes as a stand-in `network` (PLAN.standIn), from the v1 table
-// nearest it: bunker-l1 for bsp (haunted-crypt for crypts and catacombs), the-hollow without its shrine for caves,
-// mine-deep for mines (a small lattice for adits and raises). The first row whose `kind` matches and whose `id`
-// pattern (if any) matches the root id wins; a root's `planParams` still override it.
+// nearest it: the-hollow without its shrine for caves, mine-deep for mines (a small lattice for adits and raises).
+// The first row whose `kind` matches and whose `id` pattern (if any) matches the root id wins; a root's
+// `planParams` still override it. (bsp has its own builder since phase 5: BSP below.)
 const NETWORK_STAND_IN: { kind: PlanName; id?: RegExp; knobs: Partial<NetworkKnobs> }[] = [
-  {
-    kind: 'bsp',
-    id: /crypt|catacomb|church/,
-    knobs: {
-      grid: { cols: 4, rows: 3 }, spacing: 13, nodes: { min: 8, max: 11 }, pieces: { straight: 2, corner: 3, tee: 2, cross: 1, end: 1.2 }, loops: 0.2,
-      corridorWidth: { min: 2, max: 3 }, chambers: { chance: 0.9, size: { min: 6, max: 8 }, chamfer: 2 }, alcoves: { chance: 0.5, depth: { min: 2, max: 3 }, width: 2 },
-      channel: null, jitter: 2, diagonals: 0.3, bevel: 2,
-    },
-  },
-  {
-    kind: 'bsp',
-    knobs: {
-      grid: { cols: 4, rows: 3 }, spacing: 10, nodes: { min: 7, max: 10 }, pieces: { straight: 3, corner: 2, tee: 2, cross: 0.6, end: 1 }, loops: 0.15,
-      corridorWidth: 3, chambers: { chance: 0.55, size: { min: 5, max: 7 } }, alcoves: { chance: 0.3, depth: { min: 2, max: 3 }, width: 2 }, channel: null,
-    },
-  },
   {
     kind: 'cave',
     knobs: {
@@ -283,11 +267,124 @@ const NETWORK_STAND_IN: { kind: PlanName; id?: RegExp; knobs: Partial<NetworkKno
 // same stream, up to `carves` times (v1 tried 20).
 const NETWORK_BUILD = { carves: 20 };
 
+// The `bsp` builder (lib/rooms/bsp.ts): binary space partitioning, chambers joined by corridors in a rock mass.
+//   width, height  the canvas (cells) the tree splits; floorShare (the accept band) is floor cells over its area
+//   minLeaf        a leaf splits while it is at least twice this along an axis, up to maxDepth
+//   ratio          where a split cuts the longer axis; stopChance: a leaf stops early at depth 1..stopBelow-1
+//   fill, inset    a chamber spans `fill` (rolled per axis) of its leaf inside the inset from the leaf edge (the bottom inset is
+//                  never under 3 - inset.min, so two chambers stacked across a split keep the 3-row rock rule)
+//   minChamber     the smallest chamber (cells)
+//   corridorWidth  corridor floor width; chamfer: corner cut at 45 degrees on chambers and corridor turns (0 none)
+//   extraLoops     corridors added between non-sibling chambers, times the leaf count
+//   gallery        a leaf whose aspect exceeds `aspect` is a `width`-wide burial corridor with 1-cell niches
+//                  (`alcove`) every `niche` cells along both long walls
+//   arena          the smallest subtree that holds `min` (plus insets) merges into one room, role `arena`, of
+//                  at least `cells` floor; `mask` (rows of `legend` characters, spaces rock) replaces the rectangle
+//   vaultCells     a dead-end chamber (one corridor) of at least this many cells is a `vault`, else an `alcove`
+//   margin         rock kept round the floor's bounds after the crop (3 rows above at least: cap, face start, end)
+type BspArena = { min: { w: number; h: number }; cells: number; mask?: string[]; legend?: Record<string, string> };
+interface BspKnobs {
+  width: Span;
+  height: Span;
+  minLeaf: { w: number; h: number };
+  ratio: Span;
+  maxDepth: number;
+  stopChance: number;
+  stopBelow: number;
+  fill: Span;
+  inset: Span;
+  minChamber: { w: number; h: number };
+  corridorWidth: number;
+  chamfer: Span;
+  extraLoops: number;
+  gallery: { aspect: number; width: number; niche: Span } | null;
+  arena: BspArena | null;
+  floorShare: Span;
+  vaultCells: number;
+  margin: number;
+  rockDepth: number;
+}
+
+// v1's haunted church nave (.dev/seed-map-generator/lib/config/haunted.mjs NAVE): the nave up from the south, the
+// crossing between the transept arms, the apse at the north end, corners cut at 45 degrees.
+const NAVE = [
+  '         aaaaa         ',
+  '        aaaaaaa        ',
+  '       aaaaaaaaa       ',
+  '       aaaaaaaaa       ',
+  '      aaaaaaaaaaa      ',
+  '  wwwwwccccccccceeeee  ',
+  ' wwwwwwccccccccceeeeee ',
+  ' wwwwwwccccccccceeeeee ',
+  ' wwwwwwccccccccceeeeee ',
+  ' wwwwwwccccccccceeeeee ',
+  '  wwwwwccccccccceeeee  ',
+  '   wwwwccccccccceeee   ',
+  '      nnnnnnnnnnn      ',
+  '       nnnnnnnnn       ',
+  '       nnnnnnnnn       ',
+  '       nnnnnnnnn       ',
+  '       nnnnnnnnn       ',
+  '       nnnnnnnnn       ',
+];
+
+// The crypt / church-underground row: the defaults every BSP_ROWS row and a root's `planParams` override.
+const BSP: BspKnobs = {
+  width: { min: 38, max: 46 },
+  height: { min: 30, max: 36 },
+  minLeaf: { w: 10, h: 8 },
+  ratio: { min: 0.38, max: 0.62 },
+  maxDepth: 5,
+  stopChance: 0.15,
+  stopBelow: 3,
+  fill: { min: 0.55, max: 0.9 },
+  inset: { min: 1, max: 2 },
+  minChamber: { w: 4, h: 3 },
+  corridorWidth: 2,
+  chamfer: { min: 1, max: 2 },
+  extraLoops: 0.15,
+  gallery: { aspect: 2.2, width: 3, niche: { min: 2, max: 3 } },
+  arena: null,
+  floorShare: { min: 0.28, max: 0.45 },
+  vaultCells: 30,
+  margin: 2,
+  rockDepth: 1,
+};
+
+// The first row whose `id` pattern matches the root id overrides BSP (a row without `id` matches every root).
+const BSP_ROWS: { id?: RegExp; knobs: Partial<BspKnobs> }[] = [
+  // The haunted church: v1's nave mask as the arena, on a canvas wide enough to hold it (v1's church was 61x42).
+  {
+    id: /haunted-church$/,
+    knobs: {
+      width: { min: 48, max: 56 }, height: { min: 38, max: 44 }, minLeaf: { w: 12, h: 10 },
+      arena: { min: { w: 23, h: 18 }, cells: 200, mask: NAVE, legend: { n: 'nave', c: 'crossing', w: 'west-arm', e: 'east-arm', a: 'apse' } },
+      floorShare: { min: 0.25, max: 0.45 },
+    },
+  },
+  { id: /catacomb/, knobs: { width: { min: 44, max: 52 }, height: { min: 36, max: 44 }, floorShare: { min: 0.25, max: 0.42 } } },
+  {
+    id: /arena|boss-lair/,
+    knobs: {
+      width: { min: 40, max: 50 }, height: { min: 32, max: 40 }, minLeaf: { w: 11, h: 9 }, corridorWidth: 3, chamfer: { min: 0, max: 0 }, extraLoops: 0.2, gallery: null,
+      arena: { min: { w: 18, h: 12 }, cells: 200 }, floorShare: { min: 0.28, max: 0.5 },
+    },
+  },
+  { id: /crypt|ossuary|church/, knobs: {} },
+  // Bunkers, labs, the power-plant galleries, the facility hall.
+  {
+    knobs: {
+      width: { min: 36, max: 44 }, height: { min: 28, max: 36 }, minLeaf: { w: 11, h: 9 }, corridorWidth: 3, chamfer: { min: 0, max: 0 }, extraLoops: 0.2, gallery: null,
+      floorShare: { min: 0.3, max: 0.48 },
+    },
+  },
+];
+
 // Wall shapes (lib/rooms/skin.ts): a mass plan's walls drawn in a shaped re-draw of the material sheet, rolled
 // per zone from the room's `walls.shapes` weights. `variantChance`: the chance a plain run cell takes one of its
 // interchangeable variants (v1 CONFIG.interiorMaterials.shapes.variantChance). `ring`: whether ring plans (box
 // rooms; never a building's) roll a shape too, as v1 box rooms did; off until a ring phase wants it.
 const WALL_SHAPES = { variantChance: 0.67, ring: false };
 
-export { ADJACENT, BOX, BOX_LIMITS, DIVISION, DIVISION_STAND_IN, FALLBACK_FLOOR, NETWORK, NETWORK_BUILD, NETWORK_STAND_IN, PLAN, PLAN_HINTS, RING, STAND_IN, STOREYS, WALL_SHAPES, buildingClass, zoneRole };
-export type { BuildingClass, Count, DivisionKnobs, NetworkKnobs, Span };
+export { ADJACENT, BOX, BOX_LIMITS, BSP, BSP_ROWS, DIVISION, DIVISION_STAND_IN, FALLBACK_FLOOR, NETWORK, NETWORK_BUILD, NETWORK_STAND_IN, PLAN, PLAN_HINTS, RING, STAND_IN, STOREYS, WALL_SHAPES, buildingClass, zoneRole };
+export type { BspArena, BspKnobs, BuildingClass, Count, DivisionKnobs, NetworkKnobs, Span };

@@ -8,7 +8,8 @@
 //   5. floorCells (recounted) within the plan's band;
 //   6. division zones: each zone's floor within one cell of its target (a rect one cell narrower and shorter
 //      holds no more than the target, one wider and taller no less), and on a corridor-spine plan every zone
-//      opens onto the corridor through a doorway of its own.
+//      opens onto the corridor through a doorway of its own; a zone with `minCells` (a bsp arena) holds that
+//      many floor cells at least.
 // Storey alignment (stair / hatch cells of storeys s and s±1 at the same building-relative spot) needs the other
 // storeys' plans: lib/rooms/storeys.ts alignmentProblems, run by scripts/check-rooms.ts.
 import type { LinkNeeds, Plan, Slot } from './plan.ts';
@@ -140,6 +141,11 @@ function verifyPlan(plan: Plan, needs: LinkNeeds): Verdict {
 // corridor (a doorway cell beside the zone and beside the corridor).
 function zoneProblems(plan: Plan): string[] {
   const out: string[] = [];
+  plan.zones.forEach((z, k) => {
+    if (z.minCells === undefined) return;
+    const cells = plan.zone.reduce((n, v, i) => n + (v === k && plan.cell[i] === FLOOR ? 1 : 0), 0);
+    if (cells < z.minCells) out.push(`zone ${z.id}: ${cells} floor cells, needs ${z.minCells}`);
+  });
   for (const z of plan.zones) {
     if (z.target === undefined) continue;
     const { width: w, height: h } = z.rect;

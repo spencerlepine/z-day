@@ -17,6 +17,7 @@ import { placementOf } from './links.ts';
 import { buildBox, boxInput } from './box.ts';
 import { buildDivision } from './division.ts';
 import { buildNetwork } from './network.ts';
+import { buildBsp } from './bsp.ts';
 import { verifyPlan } from './verify.ts';
 
 // One cell of the mask. WALL is a 1-cell building wall (the `ring` painter); ROCK is solid mass (caves, mines,
@@ -38,6 +39,8 @@ interface PlanZone {
   // zone opening onto it) or a house hall (a short spine from the front door); neither has a target.
   target?: number;
   spine?: 'corridor' | 'hall';
+  // A bsp arena: the floor cells it must hold at least (verify).
+  minCells?: number;
 }
 
 // A link spot: a gap in the north wall (`wall`, the link stands in the gap at y), a floor cell (`floor`), or a
@@ -117,6 +120,7 @@ const BUILDERS: Partial<Record<PlanName, Builder>> = {
   box: (ctx, rng) => buildBox(boxInput(ctx), rng),
   division: buildDivision,
   network: buildNetwork,
+  bsp: buildBsp,
 };
 
 // The YAML `walls` block (_common.yaml).

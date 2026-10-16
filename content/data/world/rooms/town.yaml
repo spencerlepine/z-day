@@ -4285,7 +4285,8 @@
   joins: []
   size: null
   plan: ''
-  planParams: null
+  # v1 CONFIG.networks['sewers'] (lib/rooms/network.ts), unchanged
+  planParams: { grid: { cols: 5, rows: 4 }, spacing: 10, nodes: { min: 11, max: 15 }, pieces: { straight: 3, corner: 2, tee: 2, cross: 1, end: 1 }, loops: 0.2, corridorWidth: 3, chambers: { chance: 0.7, size: { min: 5, max: 7 } }, alcoves: { chance: 0.4, depth: { min: 2, max: 3 }, width: 2 }, channel: { chance: 1 } }
   near: []
   storey: null
   skins: { abandoned: 0.6, ransacked: 0.4 }
@@ -4495,7 +4496,8 @@
   joins: []
   size: null
   plan: ''
-  planParams: null
+  # v1 CONFIG.networks['sewers-main'] (lib/rooms/network.ts), unchanged
+  planParams: { grid: { cols: 5, rows: 4 }, spacing: 11, nodes: { min: 10, max: 14 }, pieces: { straight: 3, corner: 2, tee: 2, cross: 1.2, end: 1.4 }, loops: 0.15, corridorWidth: 3, chambers: { chance: 0.8, size: { min: 6, max: 8 } }, alcoves: { chance: 0.5, depth: { min: 2, max: 3 }, width: 2 }, channel: { chance: 1 } }
   near: []
   storey: null
   skins: { abandoned: 0.6, ransacked: 0.4 }
@@ -5260,7 +5262,8 @@
   joins: []
   size: null
   plan: ''
-  planParams: null
+  # v1 CONFIG.networks['sewers-main'] (lib/rooms/network.ts), unchanged: the hub is new, drawn as the main line
+  planParams: { grid: { cols: 5, rows: 4 }, spacing: 11, nodes: { min: 10, max: 14 }, pieces: { straight: 3, corner: 2, tee: 2, cross: 1.2, end: 1.4 }, loops: 0.15, corridorWidth: 3, chambers: { chance: 0.8, size: { min: 6, max: 8 } }, alcoves: { chance: 0.5, depth: { min: 2, max: 3 }, width: 2 }, channel: { chance: 1 } }
   near: []
   storey: null
   skins: { abandoned: 0.6, ransacked: 0.4 }

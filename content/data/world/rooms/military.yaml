@@ -812,7 +812,8 @@
   joins: [{ from: military-base-lab-l2, entry: wall-vent, chance: 1 }, { from: military-base-lab-l3, entry: wall-vent, chance: 1 }, { from: '', entry: vent-shaft, chance: 1 }]
   size: null
   plan: ''
-  planParams: null
+  # v1 CONFIG.networks['vent-crawl'] (lib/rooms/network.ts), unchanged
+  planParams: { grid: { cols: 6, rows: 4 }, spacing: 8, nodes: { min: 14, max: 19 }, pieces: { straight: 3, corner: 3, tee: 2, cross: 0.5, end: 1.5 }, loops: 0.2, corridorWidth: 1, chambers: { chance: 0.6, size: { min: 3, max: 3 } }, alcoves: { chance: 0.35, depth: { min: 2, max: 3 }, width: 1 }, channel: null }
   near: []
   storey: null
   skins: { dusty: 0.5, fouled: 0.3, breached: 0.2 }
@@ -5526,7 +5527,8 @@
   joins: [{ from: radar-domes-lab-l2, entry: wall-vent, chance: 1 }, { from: radar-domes-lab-l3, entry: wall-vent, chance: 1 }]
   size: null
   plan: ''
-  planParams: null
+  # v1 CONFIG.networks['vent-crawl'] (lib/rooms/network.ts), unchanged
+  planParams: { grid: { cols: 6, rows: 4 }, spacing: 8, nodes: { min: 14, max: 19 }, pieces: { straight: 3, corner: 3, tee: 2, cross: 0.5, end: 1.5 }, loops: 0.2, corridorWidth: 1, chambers: { chance: 0.6, size: { min: 3, max: 3 } }, alcoves: { chance: 0.35, depth: { min: 2, max: 3 }, width: 1 }, channel: null }
   near: []
   storey: null
   skins: { dusty: 0.5, fouled: 0.3, breached: 0.2 }

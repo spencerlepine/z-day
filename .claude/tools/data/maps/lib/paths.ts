@@ -58,3 +58,5 @@ export function readMaps<T = Record<string, any>>(): T[] {
       .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')) as T);
   return [...read(AREAS_DIR), ...read(MAPS_DIR)];
 }
+/** The wall-shape tables (context tiles, variants, spills) the art tool writes; read at build time (lib/rooms/skin.ts). */
+export const SHAPE_TABLES = path.join(GAME_ROOT, '.claude/tools/art/world/structures/interior-walls/shape-tables');

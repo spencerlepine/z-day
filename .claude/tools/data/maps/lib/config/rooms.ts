@@ -6,21 +6,22 @@ type Span = { min: number; max: number };
 
 // The build loop: a builder that fails verify reruns on its next attempt's stream, up to `attempts`, then the
 // map falls back one step along `fallback`. `box` (end of the division chain) and `network` (end of the others)
-// must always succeed; until phase 4 ports `network`, every chain ends at `box`.
+// must always succeed.
 const PLAN = {
   attempts: 8,
   fallback: { cave: 'bsp', mine: 'network', division: 'box', bsp: 'network' } as Partial<Record<PlanName, PlanName>>,
-  // The kinds that have a builder. Every other kind builds as a stand-in `box` (sized by STAND_IN) until its
-  // phase adds it: network 4, bsp 5, cave 6, mine 7.
-  built: ['box', 'division'] as PlanName[],
+  // The kinds that have a builder. Every other kind builds as the stand-in `standIn` (with that kind's
+  // NETWORK_STAND_IN knobs) until its phase adds it: bsp 5, cave 6, mine 7.
+  built: ['box', 'division', 'network'] as PlanName[],
+  standIn: 'network' as PlanName,
 };
 
 // Map dimensions (cells, walls included) every ring plan stays inside.
 const BOX_LIMITS = { width: { min: 7, max: 31 }, height: { min: 5, max: 20 } };
 
-// The stand-in box for a `size: null` root whose kind has no builder yet: the lower bound of the kind's size
+// The box for a `size: null` root built as a `box` (an explicit `plan: box`): the lower bound of the kind's size
 // target (cells, walls included), clamped to BOX_LIMITS. The first row whose `kind` matches and whose `id`
-// pattern (if any) matches the root id wins.
+// pattern (if any) matches the root id wins. (Unbuilt kinds now stand in as a `network`, NETWORK_STAND_IN.)
 const STAND_IN: { kind: PlanName; id?: RegExp; width: number; height: number }[] = [
   { kind: 'bsp', id: /catacombs/, width: 44, height: 36 },
   { kind: 'bsp', id: /arena|boss-lair/, width: 40, height: 32 },
@@ -172,5 +173,121 @@ const ADJACENT: [string, string][] = [
 // ladder, or hatch) keeps `approach` cells clear in front of it, the way its run faces.
 const STOREYS = { atticHeight: 0.6, attic: /-(house|farmhouse|cabin)-|barn|church|chapel/, coreStoreys: 3, core: 3, approach: 2 };
 
-export { ADJACENT, BOX, BOX_LIMITS, DIVISION, DIVISION_STAND_IN, FALLBACK_FLOOR, PLAN, PLAN_HINTS, RING, STAND_IN, STOREYS, buildingClass, zoneRole };
-export type { BuildingClass, DivisionKnobs };
+// The `network` builder (lib/rooms/network.ts): v1's lattice network (.dev/seed-map-generator/lib/networks.mjs),
+// one v1 CONFIG.networks table per map. A network root carries its table in its YAML `planParams` (values
+// unchanged from v1); any knob it leaves out takes NETWORK_STAND_IN's row for its kind. A count or size is a
+// number or a `{ min, max }` range. See lib/rooms/network.ts for what each knob does.
+type Count = number | Span;
+interface NetworkKnobs {
+  grid: { cols: number; rows: number };
+  spacing: number;
+  nodes: Count;
+  pieces: { straight: number; corner: number; tee: number; cross: number; end: number };
+  // v1 passed its roll function (not a roll) to weightedKey, so every node took the last piece kind its free
+  // neighbours allowed (cross, else tee, corner, straight, end) and `pieces` only switched kinds off (weight 0).
+  // That is the lattice look v1 shipped; `weighted: true` rolls `pieces` by weight instead.
+  weighted: boolean;
+  loops: number;
+  corridorWidth: Count;
+  chambers: { chance: number; size: Count; chamfer?: number } | null;
+  alcoves: { chance: number; depth: Count; width: number } | null;
+  channel: { chance: number } | null; // a LIQUID strip down the middle of a 3-wide tunnel (zone `channel`)
+  jitter: number;
+  diagonals: number;
+  bevel: number;
+  margin: number;
+  rockDepth: number; // cap cells this far from floor or face; the rest is void (lib/rooms/paint-mass.ts)
+  startLinks?: ('n' | 's' | 'w' | 'e')[];
+  entrance?: { chamber?: { size: Count; zone?: string } };
+  arena?: {
+    node?: 'far' | 'start';
+    size?: { w: Count; h: Count };
+    bands?: { zone: string; depth: number }[];
+    core?: string;
+    round?: boolean;
+    chamfer?: number;
+    mask?: string[];
+    legend?: Record<string, string>;
+    anchor?: [number, number];
+    seal?: number;
+  };
+}
+
+// v1 CONFIG.networks.sewers: the defaults every knob falls back to.
+const NETWORK: NetworkKnobs = {
+  grid: { cols: 5, rows: 4 },
+  spacing: 10,
+  nodes: { min: 11, max: 15 },
+  pieces: { straight: 3, corner: 2, tee: 2, cross: 1, end: 1 },
+  weighted: false,
+  loops: 0.2,
+  corridorWidth: 3,
+  chambers: { chance: 0.7, size: { min: 5, max: 7 } },
+  alcoves: { chance: 0.4, depth: { min: 2, max: 3 }, width: 2 },
+  channel: { chance: 1 },
+  jitter: 0,
+  diagonals: 0,
+  bevel: 0,
+  margin: 2,
+  rockDepth: 1,
+};
+
+// The knobs a kind without its own builder yet takes as a stand-in `network` (PLAN.standIn), from the v1 table
+// nearest it: bunker-l1 for bsp (haunted-crypt for crypts and catacombs), the-hollow without its shrine for caves,
+// mine-deep for mines (a small lattice for adits and raises). The first row whose `kind` matches and whose `id`
+// pattern (if any) matches the root id wins; a root's `planParams` still override it.
+const NETWORK_STAND_IN: { kind: PlanName; id?: RegExp; knobs: Partial<NetworkKnobs> }[] = [
+  {
+    kind: 'bsp',
+    id: /crypt|catacomb|church/,
+    knobs: {
+      grid: { cols: 4, rows: 3 }, spacing: 13, nodes: { min: 8, max: 11 }, pieces: { straight: 2, corner: 3, tee: 2, cross: 1, end: 1.2 }, loops: 0.2,
+      corridorWidth: { min: 2, max: 3 }, chambers: { chance: 0.9, size: { min: 6, max: 8 }, chamfer: 2 }, alcoves: { chance: 0.5, depth: { min: 2, max: 3 }, width: 2 },
+      channel: null, jitter: 2, diagonals: 0.3, bevel: 2,
+    },
+  },
+  {
+    kind: 'bsp',
+    knobs: {
+      grid: { cols: 4, rows: 3 }, spacing: 10, nodes: { min: 7, max: 10 }, pieces: { straight: 3, corner: 2, tee: 2, cross: 0.6, end: 1 }, loops: 0.15,
+      corridorWidth: 3, chambers: { chance: 0.55, size: { min: 5, max: 7 } }, alcoves: { chance: 0.3, depth: { min: 2, max: 3 }, width: 2 }, channel: null,
+    },
+  },
+  {
+    kind: 'cave',
+    knobs: {
+      grid: { cols: 5, rows: 4 }, spacing: 12, nodes: { min: 12, max: 16 }, pieces: { straight: 2, corner: 2, tee: 2, cross: 1, end: 1.4 }, loops: 0.2,
+      corridorWidth: { min: 2, max: 3 }, chambers: { chance: 0.8, size: { min: 6, max: 8 }, chamfer: 3 }, alcoves: { chance: 0.4, depth: { min: 2, max: 3 }, width: 2 },
+      channel: null, jitter: 3, diagonals: 0.45, bevel: 3,
+    },
+  },
+  {
+    kind: 'mine',
+    id: /-(adit|raise)$/,
+    knobs: {
+      grid: { cols: 3, rows: 2 }, spacing: 10, nodes: { min: 3, max: 4 }, pieces: { straight: 2, corner: 2, tee: 2, cross: 0.5, end: 1.5 }, loops: 0.1,
+      corridorWidth: 2, chambers: { chance: 0.6, size: { min: 5, max: 6 } }, alcoves: { chance: 0.5, depth: { min: 2, max: 3 }, width: 2 }, channel: null,
+    },
+  },
+  {
+    kind: 'mine',
+    knobs: {
+      grid: { cols: 3, rows: 3 }, spacing: 10, nodes: { min: 5, max: 8 }, pieces: { straight: 2, corner: 2, tee: 2, cross: 0.5, end: 1.5 }, loops: 0.1,
+      corridorWidth: { min: 2, max: 3 }, chambers: { chance: 0.6, size: { min: 5, max: 6 } }, alcoves: { chance: 0.5, depth: { min: 2, max: 3 }, width: 2 },
+      channel: { chance: 0.35 },
+    },
+  },
+];
+
+// The network builder's own loop: a lattice whose north walls hold too few link slots is carved again from the
+// same stream, up to `carves` times (v1 tried 20).
+const NETWORK_BUILD = { carves: 20 };
+
+// Wall shapes (lib/rooms/skin.ts): a mass plan's walls drawn in a shaped re-draw of the material sheet, rolled
+// per zone from the room's `walls.shapes` weights. `variantChance`: the chance a plain run cell takes one of its
+// interchangeable variants (v1 CONFIG.interiorMaterials.shapes.variantChance). `ring`: whether ring plans (box
+// rooms; never a building's) roll a shape too, as v1 box rooms did; off until a ring phase wants it.
+const WALL_SHAPES = { variantChance: 0.67, ring: false };
+
+export { ADJACENT, BOX, BOX_LIMITS, DIVISION, DIVISION_STAND_IN, FALLBACK_FLOOR, NETWORK, NETWORK_BUILD, NETWORK_STAND_IN, PLAN, PLAN_HINTS, RING, STAND_IN, STOREYS, WALL_SHAPES, buildingClass, zoneRole };
+export type { BuildingClass, Count, DivisionKnobs, NetworkKnobs, Span };

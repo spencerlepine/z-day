@@ -16,6 +16,7 @@ import { ROOM_MAPS } from './load.ts';
 import { placementOf } from './links.ts';
 import { buildBox, boxInput } from './box.ts';
 import { buildDivision } from './division.ts';
+import { buildNetwork } from './network.ts';
 import { verifyPlan } from './verify.ts';
 
 // One cell of the mask. WALL is a 1-cell building wall (the `ring` painter); ROCK is solid mass (caves, mines,
@@ -61,6 +62,7 @@ interface PlanFootprint {
   x: number;
   y: number;
   core?: Rect; // the stair core (a building of STOREYS.coreStoreys+ storeys), in building coordinates
+  attic?: boolean; // the attic: its long sides are drawn by the `mass` painter (lib/rooms/paint-mass.ts)
 }
 
 interface PlanStats {
@@ -82,7 +84,10 @@ interface Plan {
   zone: Int16Array; // index into zones, -1 = none
   zones: PlanZone[];
   walls: 'ring' | 'mass'; // which painter draws it
-  northDepth: 0 | 1; // face rows under the north wall (the root's walls.northDepth)
+  // Face rows under the north wall: the root's walls.northDepth on a ring plan; always 1 on a mass plan, whose
+  // face is two rows (START over END), so a wall slot at y (the START row) has its approach at y + 2.
+  northDepth: 0 | 1;
+  rockDepth?: number; // mass plans: cap cells this far from floor or face, the rest void (lib/rooms/paint-mass.ts)
   slots: Slot[]; // slots[0] is the way back (the map's entry); then the other wall slots, then the floor slots
   doorways: { x: number; y: number }[][]; // cut gaps; later passes keep them and their approach cells clear
   footprint?: PlanFootprint; // building maps only
@@ -107,10 +112,11 @@ interface BuildContext {
 }
 type Builder = (ctx: BuildContext, rng: Random) => Plan;
 
-// The builders that exist. Every other kind builds as a stand-in `box` (PLAN.built) until its phase adds it.
+// The builders that exist. Every other kind builds as a stand-in `network` (PLAN.standIn) until its phase adds it.
 const BUILDERS: Partial<Record<PlanName, Builder>> = {
   box: (ctx, rng) => buildBox(boxInput(ctx), rng),
   division: buildDivision,
+  network: buildNetwork,
 };
 
 // The YAML `walls` block (_common.yaml).
@@ -118,6 +124,8 @@ interface WallsArt {
   sheets: Record<string, number>;
   partitions: Record<string, number>;
   northDepth: number;
+  shapes?: Record<string, number>; // shaped re-draw weights by sheet path (a flat sheet's path = flat)
+  extras?: string[]; // overflow and shape-context sheets
 }
 const wallsOf = (room: RoomEntry): WallsArt => (room.walls ?? { sheets: {}, partitions: {}, northDepth: 0 }) as WallsArt;
 
@@ -161,7 +169,7 @@ function linkNeeds(map: RoomMap, maps: RoomMap[] = ROOM_MAPS): LinkNeeds {
   return needs;
 }
 
-// Builds `map`'s plan: its kind's builder (a stand-in box until the kind has one), rerolled up to PLAN.attempts,
+// Builds `map`'s plan: its kind's builder (a stand-in network until the kind has one), rerolled up to PLAN.attempts,
 // then one step down PLAN.fallback per failed kind. Never throws: the last plan built is returned with the
 // problems as warnings when nothing verifies.
 function buildPlan(map: RoomMap, needs: LinkNeeds = linkNeeds(map)): Plan {
@@ -171,7 +179,7 @@ function buildPlan(map: RoomMap, needs: LinkNeeds = linkNeeds(map)): Plan {
   let attempts = 0;
   let fallback = false;
   for (;;) {
-    const name: PlanName = BUILDERS[kind] ? kind : 'box';
+    const name: PlanName = BUILDERS[kind] ? kind : PLAN.standIn;
     const build = BUILDERS[name]!;
     let plan: Plan | null = null;
     let errors: string[] = [];

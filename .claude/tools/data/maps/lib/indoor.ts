@@ -3,8 +3,8 @@ import type { LinkId } from './rooms/links.ts';
 import type { RoomMap } from './rooms/load.ts';
 import type { Plan, Slot } from './rooms/plan.ts';
 import { placementOf } from './rooms/links.ts';
-import { FLOOR, WALL, planOf } from './rooms/plan.ts';
-import { paintRing } from './rooms/paint-ring.ts';
+import { FLOOR, planOf } from './rooms/plan.ts';
+import { groundMask, paintWalls } from './rooms/paint-mass.ts';
 import { skinWalls } from './rooms/skin.ts';
 import { approachOf, floodFloor, solidsOf } from './rooms/verify.ts';
 import { ROOM_LAYER_NAMES, groundCenterGid, isGroundSheet } from './tiles.ts';
@@ -12,8 +12,8 @@ import { FALLBACK_FLOOR } from './config/rooms.ts';
 import { AMBIENT_MUSIC } from './config/music.ts';
 
 // Step 8 builds each indoor map from its plan (lib/rooms/plan.ts): the plan's mask, its walls painted by the
-// `ring` painter (the `mass` painter, phase 4 of the indoor v2 plan, for mass plans) and skinned to the rolled
-// material, a flat floor, and the links in the plan's slots.
+// `ring` or `mass` painter (lib/rooms/paint-mass.ts paintWalls) and skinned to the rolled material and shape (with
+// its wall spill), a flat floor, and the links in the plan's slots.
 const DOOR = 'doors-indoor-log';
 
 // One link on a map: its interactable id (lib/rooms/links.ts) and the map it leads to.
@@ -92,15 +92,24 @@ function buildRoom(room: Node, map: RoomMap, back: RoomLink | null, links: RoomL
   if (back) doors.push(linkDoor(room, back, 1, take(back, true) ?? spawn));
   for (const link of links) doors.push(linkDoor(room, link, doors.length + 1, take(link, false) ?? spawn));
 
-  const { gids, role } = paintRing(plan, map.id);
-  const skin = skinWalls(plan, map, gids, role);
+  const { gids, role } = paintWalls(plan, map.id);
+  const under = groundMask(plan);
+  const skin = skinWalls(plan, map, gids, role, under);
   const floor = floorSheetOf(map);
   const floorGid = groundCenterGid(floor);
-  // The floor goes under every walkable cell and every wall inside the ring (piers, columns, the north face);
-  // the ring pieces are part-transparent, so floor under one would leak past the room's edge.
-  const ground = Array.from(plan.cell, (c, i) => (c === FLOOR || (c === WALL && !onEdge(plan, i)) ? floorGid : 0));
+  // The floor goes under every walkable (and liquid) cell, a mass plan's wall-slot cuts, and every wall inside a
+  // ring (piers, columns, the north face); the ring pieces are part-transparent, so floor under one would leak
+  // past the room's edge. Real flooring (and liquid) is phase 9.
+  const ground = Array.from(under, (g) => (g ? floorGid : 0));
 
-  const data: Record<string, number[]> = { 'ground-base': ground, structures: skin.structures, 'wall-decor': skin.decor };
+  const data: Record<string, number[]> = {
+    'ground-base': ground,
+    structures: skin.structures,
+    'wall-decor': skin.decor,
+    'wall-spill': skin.spill.s,
+    'wall-spill-w': skin.spill.w,
+    'wall-spill-e': skin.spill.e,
+  };
   return {
     id: room.id,
     globalPosistion: { x: room.x, y: room.y },
@@ -132,13 +141,6 @@ function zoneTags(plan: Plan): { legend: string[]; rle: number[] } {
     else rle.push(v, 1);
   }
   return { legend: ['', ...plan.zones.map((z) => z.id)], rle };
-}
-
-// A cell on the plan's outer edge: where a box's ring stands.
-function onEdge(plan: Plan, i: number): boolean {
-  const x = i % plan.w;
-  const y = (i - x) / plan.w;
-  return x === 0 || y === 0 || x === plan.w - 1 || y === plan.h - 1;
 }
 
 export { buildRoom };

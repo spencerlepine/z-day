@@ -223,6 +223,7 @@ const planFootprint = (fp: Footprint, core: Rect | null) => ({
   x: fp.x,
   y: fp.y,
   ...(core ? { core: { x: core.x + fp.x, y: core.y + fp.y, width: core.width, height: core.height } } : {}),
+  ...(fp.attic ? { attic: true } : {}),
 });
 
 // The way back of a building child: a floor slot at its lined-up spot, first among the slots.

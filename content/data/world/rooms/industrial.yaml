@@ -1077,7 +1077,8 @@
   joins: []
   size: null
   plan: ''
-  planParams: null
+  # v1 CONFIG.networks['sludge-galleries'] (lib/rooms/network.ts), unchanged
+  planParams: { grid: { cols: 6, rows: 3 }, spacing: 10, nodes: { min: 9, max: 13 }, pieces: { straight: 4, corner: 2, tee: 1.5, cross: 0.5, end: 1 }, loops: 0.12, corridorWidth: { min: 2, max: 3 }, chambers: { chance: 0.55, size: { min: 5, max: 7 } }, alcoves: { chance: 0.4, depth: { min: 2, max: 3 }, width: 2 }, channel: { chance: 0.3 } }
   near: []
   storey: null
   skins: { abandoned: 0.55, ransacked: 0.3, flooded: 0.15 }

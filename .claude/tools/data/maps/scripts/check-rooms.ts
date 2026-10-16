@@ -5,12 +5,14 @@
 //
 //   npm run check:rooms                  the summary
 //   npm run check:rooms -- --kinds       plus every map's inferred and built kind
-//   npm run check:rooms -- --ascii <id>  plus the plan mask of map <id> (repeatable; add --zones for the zones)
+//   npm run check:rooms -- --ascii <id>  plus the plan mask of map <id> (repeatable; add --zones for the zones,
+//                                        --classify for a mass plan's wall classification)
 import type { Plan } from '../lib/rooms/plan.ts';
 import { ROOM_MAPS, ROOM_MAP_BY_ID } from '../lib/rooms/load.ts';
 import { FLOOR, LIQUID, ROCK, VOID, WALL, linkNeeds, planOf } from '../lib/rooms/plan.ts';
-import { verifyPlan } from '../lib/rooms/verify.ts';
-import { classifyRing, paintRing } from '../lib/rooms/paint-ring.ts';
+import { rockProblems, verifyPlan } from '../lib/rooms/verify.ts';
+import { classifyRing } from '../lib/rooms/paint-ring.ts';
+import { classifyAscii, groundMask, paintWalls } from '../lib/rooms/paint-mass.ts';
 import { skinWalls } from '../lib/rooms/skin.ts';
 import { alignmentProblems } from '../lib/rooms/storeys.ts';
 
@@ -40,6 +42,9 @@ let attempts = 0;
 let rerolled = 0;
 let maxAttempts = 0;
 let walled = 0;
+let massPlans = 0;
+let massProblems = 0;
+const shapes = new Map<string, number>();
 for (const map of ROOM_MAPS) {
   const plan = planOf(map);
   const { errors } = verifyPlan(plan, linkNeeds(map));
@@ -51,23 +56,33 @@ for (const map of ROOM_MAPS) {
   attempts += plan.stats.attempts;
   if (plan.stats.attempts > 1) rerolled++;
   maxAttempts = Math.max(maxAttempts, plan.stats.attempts);
+  // The mass rule (rock between two floors at least 3 rows) on every mass plan.
+  if (plan.walls === 'mass') {
+    massPlans++;
+    const rock = rockProblems(plan);
+    massProblems += rock.length;
+    violations.push(...rock.map((p) => `${map.id}: ${p}`));
+  }
   // The walls paint and skin (a missing piece throws).
-  const { gids, role, problems } = paintRing(plan, map.id);
+  const { gids, role, problems } = paintWalls(plan, map.id);
   if (problems.length) violations.push(...problems.map((p) => `${map.id}: ${p}`));
-  const skin = skinWalls(plan, map, gids, role);
+  const skin = skinWalls(plan, map, gids, role, groundMask(plan));
   if (skin.structures.some((g) => g)) walled++;
   warnings.push(...skin.warnings);
-  if (showKinds) console.log(`${map.id.padEnd(48)} ${plan.stats.inferred.padEnd(9)} built ${plan.stats.built.padEnd(8)} ${plan.w}x${plan.h} floor ${plan.stats.floorCells} attempts ${plan.stats.attempts} walls ${skin.materials.join(',')}${skin.partitions ? ` partitions ${skin.partitions}` : ''}`);
+  for (const shape of new Set(skin.shapes)) if (shape) shapes.set(shape, (shapes.get(shape) ?? 0) + 1);
+  if (showKinds) console.log(`${map.id.padEnd(48)} ${plan.stats.inferred.padEnd(9)} built ${plan.stats.built.padEnd(8)} ${plan.w}x${plan.h} floor ${plan.stats.floorCells} attempts ${plan.stats.attempts} walls ${[...new Set(skin.materials)].join(',')}${skin.shapes.some((x) => x) ? ` shape ${[...new Set(skin.shapes.filter((x) => x))].join(',')}` : ''}${skin.partitions ? ` partitions ${skin.partitions}` : ''}`);
   if (asciiIds.includes(map.id)) {
     const fp = plan.footprint ? `, building ${plan.footprint.building} storey ${plan.footprint.storey} at (${plan.footprint.x},${plan.footprint.y})` : '';
     console.log(`\n${map.id} (${plan.stats.kind}, ${plan.w}x${plan.h}, northDepth ${plan.northDepth}${fp}, ${classifyRing(plan, map.id).problems.length} junction problems)`);
     console.log(ascii(plan, map.storey, args.includes('--zones')));
+    if (plan.walls === 'mass' && args.includes('--classify')) console.log(`\nclassify (. floor, c cap, s face start, e face end, ' ' void, D slot):\n${classifyAscii(plan)}`);
     console.log();
   }
 }
 
 console.log(`${ROOM_MAPS.length} maps, ${walled} with walls`);
 console.log(`by kind: ${[...byKind].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')}`);
+console.log(`mass plans: ${massPlans}, ${massProblems} rock-thickness problems; shapes: ${[...shapes].map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`);
 console.log(`attempts: ${attempts} in all, ${rerolled} maps rerolled, at most ${maxAttempts}; fallbacks: ${fallbacks}`);
 if (warnings.length) console.log(`${warnings.length} warnings:\n  ${[...new Set(warnings)].join('\n  ')}`);
 if (violations.length) {

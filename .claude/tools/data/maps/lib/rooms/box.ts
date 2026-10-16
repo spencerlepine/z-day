@@ -297,7 +297,7 @@ function placeFloorSlots(plan: Plan, needs: LinkNeeds, reserved: Set<number>) {
   const taken: { x: number; y: number }[] = plan.slots.map((s) => (s.kind === 'wall' ? { x: s.x, y: s.y + nd + 1 } : { x: s.x, y: s.y }));
   const cx = Math.floor(w / 2);
   const wallSlot = plan.slots.find((s) => s.kind === 'wall');
-  const start = wallSlot ? { x: wallSlot.x, y: nd + 1 } : null;
+  const start = wallSlot ? { x: wallSlot.x, y: wallSlot.y + nd + 1 } : null;
   const floorAt = (x: number, y: number) => x > 0 && y > 0 && x < w - 1 && y < h - 1 && cell[y * w + x] === FLOOR;
   for (let n = placed.length; n < needs.floor; n++) {
     const target = n === 0 && needs.entry === 'floor' ? { x: cx, y: nd + 2 } : { x: cx, y: h - 3 };

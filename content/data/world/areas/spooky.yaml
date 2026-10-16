@@ -36,6 +36,7 @@
   decals:
     - { block: 3, chance: 0.25, objects: { leaf-litter-*: 3, moss-patch-*: 2, blood-*: 1, mud-footprints-*: 1 } }
   roads: { gravel-path: 4, dirt-path: 1 }
+  layout: null
   walls: { materials: { stone: 3, brick: 1 }, damage: partial, overgrown: 0.4 }
   fences: { iron-fence: 3, stone-wall-tight: 1 }
   interactables:

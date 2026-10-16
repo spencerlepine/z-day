@@ -83,6 +83,8 @@ const EXPECTED: Record<
 		left: Action.LEFT,
 		right: Action.RIGHT,
 		B: Action.BACK,
+		L: Action.ZOOM_OUT,
+		R: Action.ZOOM_IN,
 		PLUS: Action.ZOOM_IN,
 		MINUS: Action.ZOOM_OUT,
 	},

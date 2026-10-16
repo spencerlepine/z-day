@@ -37,6 +37,7 @@
     - { block: 3, chance: 0.3, objects: { oil-stain-*: 3, oil-puddle-*: 2, scorch-mark-*: 1, shell-casings: 1 } }
     - { block: 5, chance: 0.2, objects: { puddle-*: 2, storm-drain-grate*: 1 } }
   roads: { paved-road: 3, gravel-path: 1, rail-road: 1 }
+  layout: null
   walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.05 }
   fences: { metal_fence_c: 1 }
   interactables:
@@ -78,6 +79,7 @@
   decals:
     - { block: 3, chance: 0.3, objects: { oil-stain-*: 2, tyre-skid-*: 2, asphalt-seam-*: 1, puddle-*: 1 } }
   roads: { paved-road: 4, gravel-path: 1 }
+  layout: null
   walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.05 }
   fences: { metal_fence_c: 1 }
   interactables:
@@ -111,6 +113,7 @@
   decals:
     - { block: 4, chance: 0.2, objects: { puddle-*: 1 } }
   roads: {  }
+  layout: null
   walls: null
   fences: {  }
   interactables:
@@ -146,6 +149,7 @@
     - { block: 5, chance: 0.25, objects: { asphalt-seam-*: 2, asphalt-patch: 2, tyre-skid-*: 1, oil-stain-*: 1 } }
     - { block: 4, chance: 0.2, objects: { scorch-mark-*: 2, blood-*: 1, shell-casings: 1 } }
   roads: { paved-road: 4 }
+  layout: null
   walls: null
   fences: { guardrail: 1 }
   interactables:
@@ -191,6 +195,7 @@
   decals:
     - { block: 4, chance: 0.2, objects: { puddle-*: 2, mud-footprints-*: 1 } }
   roads: { dirt-path: 3, gravel-path: 1 }
+  layout: null
   walls: { materials: { stone: 2, hedge: 1 }, damage: partial, overgrown: 0.35 }
   fences: { picket-fence: 1, farm-fence: 1 }
   interactables:
@@ -232,6 +237,7 @@
   decals:
     - { block: 4, chance: 0.25, objects: { puddle-*: 3, oil-stain-*: 1, storm-drain-grate*: 1 } }
   roads: { gravel-path: 3, paved-road: 1 }
+  layout: null
   walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.05 }
   fences: { metal_fence_c: 1 }
   interactables:

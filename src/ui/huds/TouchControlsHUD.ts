@@ -20,7 +20,7 @@
  * still shows in the next frame.
  *
  * Shown over every screen, title and menus included, while the Settings "Mobile Controls" toggle
- * (`gameStore.mobileControls`) is on. In a game its frame goes to `Input`; on the pre-game screens, which
+ * (`gameStore.mobileControls`) is on, except while a loading screen is up (`setLoading`). In a game its frame goes to `Input`; on the pre-game screens, which
  * read key events, it dispatches those instead (`applySynthetic`).
  */
 import {
@@ -80,6 +80,8 @@ export class TouchControlsHUD {
 	private readonly ring = document.createElement('div');
 	private readonly knob = document.createElement('div');
 	private visible = false;
+	/** True while the studio splash or a loading screen is up. The page opens on the splash. */
+	private loading = true;
 	private syntheticHeld = new Set<Control>();
 	private readonly cluster = document.createElement('div');
 	/** Buttons placed on the screen itself rather than inside the cluster: shoulders and home. */
@@ -186,9 +188,9 @@ export class TouchControlsHUD {
 		for (const el of this.screenButtons) root.appendChild(el);
 		root.appendChild(this.home);
 
-		// Shown whenever the setting is on, over every screen, title included.
-		gameStore.subscribe((s) => this.setVisible(s.mobileControls));
-		this.setVisible(gameStore.getState().mobileControls);
+		// Shown whenever the setting is on, over every screen but the loading ones, title included.
+		gameStore.subscribe(() => this.syncVisible());
+		this.syncVisible();
 		this.syncHome();
 		onFrameInputLiveChange((live) => {
 			this.syncHome();
@@ -336,8 +338,18 @@ export class TouchControlsHUD {
 		if (!show) this.releaseFace(Button.PLUS);
 	}
 
+	/** Hides every control while the studio splash or a loading screen is up. */
+	setLoading(loading: boolean) {
+		this.loading = loading;
+		this.syncVisible();
+	}
+
+	private syncVisible() {
+		this.setVisible(gameStore.getState().mobileControls && !this.loading);
+	}
+
 	/** Shows or hides every control. Hiding lets go of all of them, so nothing stays held. */
-	setVisible(visible: boolean) {
+	private setVisible(visible: boolean) {
 		if (visible === this.visible) return;
 		this.visible = visible;
 		this.ring.style.display = visible ? 'block' : 'none';

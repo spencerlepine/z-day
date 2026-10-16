@@ -36,7 +36,7 @@ export interface KeyHint {
 	action: Action;
 	label: string;
 	/**
-	 * A second key for the same label, drawn after a slash — `[-]/[+] Zoom`. For a pair of keys
+	 * A second key for the same label, drawn after a slash — `[Q]/[E] Zoom`. For a pair of keys
 	 * that are two directions of one control, where two separate hints would read as two features.
 	 */
 	pairedAction?: Action;

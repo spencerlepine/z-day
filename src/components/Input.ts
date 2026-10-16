@@ -15,8 +15,8 @@
  * Y (KeyA): open inventory
  * B (KeyX, Escape): roll in gameplay (equip when standing still), back/close in menus
  *   (Escape is the exception in live play, where it pauses — see `keyboardFrame`)
- * L (KeyQ, Shift+Tab): scroll slot left
- * R (KeyE, Tab): scroll slot right
+ * L (KeyQ, Shift+Tab): scroll slot left; in the map, zoom out
+ * R (KeyE, Tab): scroll slot right; in the map, zoom in
  * ZL (KeyZ): hold to lock facing onto the crosshair target in gameplay; scroll slot left elsewhere
  * PLUS (KeyP, =): pause; in the map, zoom in
  * MINUS (KeyM, -): open the world map; in the map, zoom out
@@ -76,7 +76,7 @@ export enum InputMode {
 	/** The pause menu: PLUS resumes, and the d-pad, L/R, A and B drive its button list. */
 	PAUSE = 'pause',
 	DIALOG = 'dialog',
-	/** The full-screen world map: d-pad pans, MINUS/PLUS zoom, B closes. */
+	/** The full-screen world map: d-pad pans, L/R (or MINUS/PLUS) zoom, B closes. */
 	MAP = 'map',
 	/**
 	 * Live gameplay on a mounted gun: d-pad aims the cursor, attack fires, use dismounts. A
@@ -167,9 +167,14 @@ const DIALOG_MAP: ControlMap = {
 	[Button.B]: Action.BACK,
 };
 
-/** In the map PLUS zooms in, so pause is unreachable until it closes. */
+/**
+ * In the map PLUS zooms in, so pause is unreachable until it closes. L/R zoom too, so touch (which
+ * has shoulder buttons but no MINUS) can zoom; L/R precede them in `Button`, so hints name L/R.
+ */
 const MAP_MAP: ControlMap = {
 	...DPAD_WALK,
+	[Button.L]: Action.ZOOM_OUT,
+	[Button.R]: Action.ZOOM_IN,
 	[Button.MINUS]: Action.ZOOM_OUT,
 	[Button.PLUS]: Action.ZOOM_IN,
 	[Button.B]: Action.BACK,
@@ -412,15 +417,6 @@ const BUTTON_LABELS: Record<Button, string> = {
 	[Button.MINUS]: '-',
 };
 
-/**
- * Keys a keyboard hint names instead of the button's first key: the map's zoom reads `+`/`-`
- * rather than the `P`/`M` that pause and open the map with the same buttons.
- */
-const KEYBOARD_HINT_KEYS: Partial<Record<Action, string>> = {
-	[Action.ZOOM_IN]: 'Equal',
-	[Action.ZOOM_OUT]: 'Minus',
-};
-
 /** Modes searched for an action's button, in order. Every action binds to one button across them. */
 const HINT_MODE_ORDER: readonly InputMode[] = [
 	InputMode.GAMEPLAY,
@@ -541,8 +537,6 @@ const KEY_CODE_LABELS: Record<string, string> = {
  * anything the game reacts to. Returns null when the action has no bound key.
  */
 export function getKeyCodeForAction(action: Action): string | null {
-	const preferred = KEYBOARD_HINT_KEYS[action];
-	if (preferred) return preferred;
 	const button = buttonForAction(action);
 	return button ? keyCodeForControl(button) : null;
 }

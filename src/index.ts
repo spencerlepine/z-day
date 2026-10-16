@@ -110,7 +110,6 @@ import { MapOverlay } from './ui/overlays/MapOverlay';
 import { InventoryOverlay } from './ui/overlays/InventoryOverlay';
 import { gameStore, setItemCutsceneHandler } from './state/gameStore';
 import { globalStore } from './state/globalStore';
-import { ensurePlayerId } from './state/playerId';
 import type { StorySceneId } from './entities/world/StoryScenes';
 import {
 	debugRuntime,
@@ -295,6 +294,7 @@ function showTitleScreen() {
 		loadingScreen.classList.add('hidden');
 		setTimeout(() => loadingScreen.remove(), LOADING_SCREEN_FADE_MS);
 	}
+	touchStick.setLoading(false);
 	const { masterVolume, screenShake } = gameStore.getState();
 	Howler.volume(masterVolume);
 	setScreenShakeEnabled(screenShake);
@@ -359,14 +359,13 @@ function waitForStudioSplash(): Promise<unknown> {
 const studioSplashDone = scriptDriven ? null : waitForStudioSplash();
 
 // Wait for IndexedDB rehydration of both save shards before showing title (so save detection works)
-// A script-driven run (AI training) never asks for a player id. The id prompt waits for the
-// studio splash so it doesn't pop up over the logo, and the title waits for its images to decode.
+// The title waits for the studio splash and for its images to decode.
 const afterHydration = scriptDriven
 	? startScriptDrivenGame
 	: () =>
-			void Promise.all([studioSplashDone, titleScreen.imagesReady])
-				.then(ensurePlayerId)
-				.then(showTitleScreen);
+			void Promise.all([studioSplashDone, titleScreen.imagesReady]).then(
+				showTitleScreen,
+			);
 // Synchronous when both are already hydrated (the in-memory script-driven store), as before.
 const hydrationStores = [gameStore.persist, globalStore.persist];
 const runIfHydrated = () => {
@@ -407,6 +406,7 @@ async function bootGame() {
 	// is driven. Each `progress.begin` below names the stage that follows it.
 	const progress = new BootOverlay(document.getElementById('game-container')!);
 	const bootOverlay = progress.element;
+	touchStick.setLoading(true);
 
 	progress.begin(BootPhase.RENDERER);
 	const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
@@ -1558,6 +1558,7 @@ async function bootGame() {
 	// ignored until the fade-in ended and the overlay would snap to fully opaque for a frame
 	// first, which is the flash this was meant to remove. Pinning the opacity it has reached
 	// right now, and dropping the class, hands the fade-out a correct starting point.
+	touchStick.setLoading(false);
 	if (scriptDriven) {
 		// No fade: a recorder's first frame is already the game.
 		bootOverlay.remove();

@@ -57,6 +57,6 @@ console.log(`roads: ${JSON.stringify(roads.stats)}`);
 console.log(`props: ${JSON.stringify(props.stats)}`);
 console.log(`forest: ${JSON.stringify(props.forest.stats)}`);
 console.log(`areas: ${JSON.stringify(areaStats)}`);
-console.log(`stamped: ${areaMaps.reduce((n, m) => n + (m.stats?.buildings ?? 0), 0)} buildings, biome props ${JSON.stringify(props.stats.total)}`);
+console.log(`stamped: ${areaMaps.reduce((n, m) => n + Number(m.stats?.buildings ?? 0), 0)} buildings, biome props ${JSON.stringify(props.stats.total)}`);
 console.log(['cache:', ...cache.report()].join('\n'));
 console.log(`done in ${((Date.now() - started) / 1000).toFixed(1)}s`);

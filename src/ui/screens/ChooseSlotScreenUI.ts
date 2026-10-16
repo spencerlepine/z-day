@@ -6,6 +6,7 @@ import {
 } from '../../state/saveSlots';
 import { setDebugMode } from '../../constants';
 import { gameStore } from '../../state/gameStore';
+import { ensurePlayerId } from '../../state/playerId';
 import { PLAY_TESTING_SAVE_SLOT_ID } from '../../state/saveSlotStorage';
 import { MenuNavigation } from '../components/MenuNavigation';
 import type { Screen } from '../ScreenManager';
@@ -19,6 +20,8 @@ import { injectBunkerStyles, windowHtml } from '../styles/BunkerStyles';
  * starts a new mission in it. Read-only; exporting, deleting and importing live in
  * SaveDataScreenUI. Like it, this is a menu, so it may call `switchSaveSlot` (see saveSlots.ts).
  * On the dev server, a "Demo World" button under the slots enters the dev testing world on a wiped slot.
+ * Asks for the player id (`ensurePlayerId`) on open if none is saved yet, so the splash, loading and
+ * title screens play through uninterrupted.
  */
 export class ChooseSlotScreenUI implements Screen {
 	readonly id = ScreenId.CHOOSE_SLOT;
@@ -44,6 +47,8 @@ export class ChooseSlotScreenUI implements Screen {
 		const token = ++this.showToken;
 		this.overlay.style.display = 'flex';
 		await this.render();
+		if (token !== this.showToken) return;
+		await ensurePlayerId();
 		if (token !== this.showToken || this.overlay.style.display === 'none')
 			return;
 		this.nav.attach(this.overlay, {

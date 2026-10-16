@@ -13,7 +13,9 @@
 #   paths: null = none; else walkways from every building door to its foundation's edge; material -> ground tilesheet id (dirt-path, gravel-path, dirt-road, paved-road, sidewalk), width 1 | 2
 #   buildings: the area's buildings, one slot per building: { pick: [items] }; the slot's candidates are every variant any item matches, one is rolled per area
 #     item: { building, facing, height, condition }, each a value or a list; building -> world/buildings ids, the rest pick the building's variants (see world/buildings/_common.yaml)
-#     TODO_PENDING: not placed on the map yet (the building placement / clustering algorithm reads these); validated by content/content.test.ts
+#     optional per slot: weight (draws per pass with layout fill: repeat; default 1), max (copies per area), role: anchor (placed first, at a
+#     settlement core), landmark: true (the area's one landmark: placed first at the main core, kept in view from the way in)
+#     placed by the map generator (.claude/tools/data/maps/lib/areas/place-buildings.ts); validated by content/content.test.ts
 #   sheets: every object tilesheet the area's props and decals draw, as served paths (/art/world/<kind folder>/<id>.json, e.g. /art/world/outdoor/biome/props/oak-trees.json);
 #     a sprite-placeholder.json path stands in for a sheet not drawn yet (its objects are named by their TODO(art) lines, see below)
 #   props: scatter rules over the area's open ground, same shape as a biome's props (block, chance, objects, on, shore, canCross);
@@ -23,8 +25,14 @@
 #     object is lives in world/props (decor entries, by sheet + object)
 #   decals: flat paint stamped on the ground (stains, cracks, road markings, scorch marks), same shape as props; never collide
 #   roads: the kinds of road or path the area may have, ground path sheet id -> weight (dirt-path, gravel-path, dirt-road, paved-road, sidewalk,
-#     rail-road; content/art/world/tilesets.json); {} = none. Which kind runs where and how they join is the generator's; `paths` above stays
-#     the one door-to-edge walkway the generator reads today
+#     rail-road; content/art/world/tilesets.json); {} = none. Which kind runs where is the generator's, by urbanity (lib/areas/roads.ts):
+#     structured towns pave their streets and sidewalks, mixed ones gravel / dirt road, rural ones at most a dirt path; rail-road is not
+#     painted yet. `paths` above is no longer read by the generator
+#   layout: how the area's buildings fill its foundations (lib/areas/layout.ts); null = every key derived; else any of:
+#     urbanity 0 (sprawled, rural) .. 1 (structured grid; default from the roads' paved / sidewalk / rail share, +0.1 for brick or concrete walls),
+#     clusters [min, max] settlement cores, density (footprint share of the town), fill repeat | once, lot { front, side, back } yard tiles,
+#     skyline center | flat, envelope { warp, stretch, ragged, fill }, landmark (a building id), decay { strength, pool: [conditions] },
+#     fire { chance, radius: [min, max] }, secret { types: { container id: weight }, count: [min, max] }
 #   walls: null = no walls; else the area's compound and yard walls: materials -> weight per outdoor-walls-<material> sheet
 #     (/art/world/outdoor/structures/walls-fence/: brick, concrete, hedge, sandstone, stone; they autotile, so no pieces are named here),
 #     damage: partial | heavy (how much of the sheet's walls_damaged_N pieces the runs show), overgrown: chance per cell of a walls_overgrown_N piece
@@ -49,6 +57,7 @@ sheets: []
 props: []
 decals: []
 roads: {}
+layout: null
 walls:
   materials: {}
   damage: ''

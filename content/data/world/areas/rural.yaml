@@ -36,6 +36,7 @@
   decals:
     - { block: 4, chance: 0.15, objects: { puddle-*: 2, mud-footprints-*: 1 } }
   roads: { dirt-road: 3, dirt-path: 2, gravel-path: 1 }
+  layout: null
   walls: { materials: { stone: 2, hedge: 1 }, damage: partial, overgrown: 0.35 }
   fences: { farm-fence: 3, stone-wall-tight: 2, barbed-wire-fence: 1 }
   interactables:
@@ -87,6 +88,7 @@
   decals:
     - { block: 4, chance: 0.2, objects: { puddle-*: 1, blood-*: 1, scorch-mark-*: 1 } }
   roads: { dirt-road: 3, dirt-path: 2 }
+  layout: null
   walls: { materials: { stone: 2, hedge: 1 }, damage: heavy, overgrown: 0.6 }
   fences: { farm-fence: 3, stone-wall-tight: 1, barbed-wire-fence: 1 }
   interactables:
@@ -122,6 +124,7 @@
   decals:
     - { block: 3, chance: 0.25, objects: { leaf-litter-*: 3, leaf-pile-wet-*: 1, gravel-spill-*: 1, dead-petals-*: 1, moss-patch-*: 1, trampled-weeds-*: 1 } }
   roads: { gravel-path: 4 }
+  layout: null
   walls: { materials: { hedge: 1 }, damage: partial, overgrown: 0.3 }
   fences: { iron-fence: 1 }
   interactables:
@@ -160,6 +163,7 @@
     - { block: 3, chance: 0.25, objects: { leaf-litter-*: 3, leaf-pile-wet-*: 1, gravel-spill-*: 1, dead-petals-*: 1, moss-patch-*: 1, trampled-weeds-*: 1 } }
     - { block: 6, chance: 0.2, objects: { pot-shards-*: 2, topiary-clippings-*: 1, stepping-stones-*: 1 } }
   roads: { gravel-path: 4, sidewalk: 1 }
+  layout: null
   walls: { materials: { hedge: 3, brick: 1 }, damage: partial, overgrown: 0.3 }
   fences: { iron-fence: 3, picket-fence: 1 }
   interactables:
@@ -202,6 +206,7 @@
     - { block: 3, chance: 0.2, objects: { blood-*: 2, shell-casings: 2, scorch-mark-*: 1 } }
     - { block: 8, chance: 0.2, objects: { storm-drain-grate*: 1 } }
   roads: { dirt-road: 3, paved-road: 1, sidewalk: 1 }
+  layout: null
   walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.1 }
   fences: { metal_fence_c: 1 }
   interactables:
@@ -245,6 +250,7 @@
   decals:
     - { block: 3, chance: 0.2, objects: { leaf-litter-*: 2, blood-*: 2, moss-patch-*: 1, newspaper-litter-*: 1 } }
   roads: { gravel-path: 3, sidewalk: 1 }
+  layout: null
   walls: { materials: { brick: 3, stone: 1 }, damage: partial, overgrown: 0.4 }
   fences: { iron-fence: 1 }
   interactables:

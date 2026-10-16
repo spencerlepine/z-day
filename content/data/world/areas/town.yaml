@@ -27,6 +27,7 @@
     - { block: 5, chance: 0.25, objects: { asphalt-seam-*: 2, asphalt-patch: 2, tyre-skid-*: 1, oil-stain-*: 1 } }
     - { block: 5, chance: 0.15, objects: { blood-*: 1, scorch-mark-*: 1, newspaper-litter-*: 1 } }
   roads: { paved-road: 5, gravel-path: 1 }
+  layout: null
   walls: null
   fences: { guardrail: 1 }
   interactables:
@@ -67,6 +68,7 @@
     - { block: 5, chance: 0.25, objects: { asphalt-seam-*: 2, asphalt-patch: 2, tyre-skid-*: 1, oil-stain-*: 1 } }
     - { block: 3, chance: 0.3, objects: { blood-*: 3, scorch-mark-*: 2, newspaper-litter-*: 2, shell-casings: 1 } }
   roads: { paved-road: 5 }
+  layout: null
   walls: null
   fences: { guardrail: 1 }
   interactables:
@@ -119,6 +121,7 @@
     - { block: 3, chance: 0.2, objects: { blood-*: 1, oil-stain-*: 2, scorch-mark-*: 1, newspaper-litter-*: 2, shell-casings: 1 } }
     - { block: 8, chance: 0.3, objects: { manhole-closed*: 1, storm-drain-grate*: 2 } }
   roads: { sidewalk: 3, paved-road: 3, gravel-path: 1 }
+  layout: null
   walls: { materials: { brick: 1, concrete: 1 }, damage: partial, overgrown: 0.1 }
   fences: { picket-fence: 3, privacy-fence: 2, iron-fence: 1 }
   interactables:
@@ -206,6 +209,7 @@
     - { block: 3, chance: 0.2, objects: { blood-*: 1, oil-stain-*: 2, scorch-mark-*: 1, newspaper-litter-*: 2, shell-casings: 1 } }
     - { block: 8, chance: 0.3, objects: { manhole-closed*: 1, storm-drain-grate*: 2 } }
   roads: { paved-road: 3, sidewalk: 3, gravel-path: 1 }
+  layout: null
   walls: { materials: { sandstone: 3, concrete: 1 }, damage: heavy, overgrown: 0.1 }
   fences: { metal_fence_c: 1, iron-fence: 1 }
   interactables:
@@ -258,6 +262,7 @@
     - { block: 8, chance: 0.3, objects: { manhole-closed*: 1, storm-drain-grate*: 2 } }
     - { block: 5, chance: 0.15, objects: { blood-*: 3 } }
   roads: { paved-road: 3, sidewalk: 3, gravel-path: 1 }
+  layout: null
   walls: { materials: { brick: 1, concrete: 1 }, damage: partial, overgrown: 0.1 }
   fences: { iron-fence: 1, metal_fence_c: 1 }
   interactables:
@@ -324,6 +329,7 @@
     - { block: 4, chance: 0.25, objects: { scorch-mark-*: 3, shell-casings: 2, blood-*: 1, bomb-crater-*: 1 } }  # TODO(art): bomb-crater-*
     - { block: 4, chance: 0.3, objects: { bomb-crater-*: 1, asphalt-seam-*: 2, asphalt-patch: 1, newspaper-litter-*: 1 } }  # TODO(art): bomb-crater-*
   roads: { paved-road: 4, sidewalk: 2 }
+  layout: null
   walls: { materials: { concrete: 2, brick: 1 }, damage: heavy, overgrown: 0.05 }
   fences: { metal_fence_c: 1 }
   interactables:
@@ -381,6 +387,7 @@
     - { block: 8, chance: 0.3, objects: { manhole-closed*: 1, storm-drain-grate*: 2 } }
     - { block: 4, chance: 0.2, objects: { asphalt-seam-*: 2, asphalt-patch: 1, tyre-skid-*: 1 } }
   roads: { paved-road: 4, sidewalk: 4 }
+  layout: null
   walls: { materials: { concrete: 2, brick: 1 }, damage: heavy, overgrown: 0.05 }
   fences: { metal_fence_c: 2, iron-fence: 1 }
   interactables:
@@ -434,6 +441,7 @@
     - { block: 3, chance: 0.2, objects: { oil-stain-*: 2, blood-*: 1, newspaper-litter-*: 1, scorch-mark-*: 1 } }
     - { block: 5, chance: 0.15, objects: { puddle-*: 1 } }
   roads: { gravel-path: 3, dirt-road: 2 }
+  layout: null
   walls: { materials: { hedge: 2, concrete: 1 }, damage: partial, overgrown: 0.25 }
   fences: { picket-fence: 2, metal_fence_c: 1 }
   interactables:
@@ -482,6 +490,7 @@
     - { block: 3, chance: 0.2, objects: { blood-*: 1, oil-stain-*: 2, scorch-mark-*: 1, newspaper-litter-*: 2, shell-casings: 1 } }
     - { block: 5, chance: 0.25, objects: { asphalt-seam-*: 2, asphalt-patch: 2, tyre-skid-*: 1, oil-stain-*: 1 } }
   roads: { paved-road: 3, gravel-path: 3, sidewalk: 1 }
+  layout: null
   walls: { materials: { brick: 1, concrete: 1 }, damage: partial, overgrown: 0.1 }
   fences: { metal_fence_c: 1, picket-fence: 1 }
   interactables:
@@ -529,6 +538,7 @@
     - { block: 5, chance: 0.25, objects: { asphalt-seam-*: 2, asphalt-patch: 2, tyre-skid-*: 1, oil-stain-*: 1 } }
     - { block: 6, chance: 0.2, objects: { jet-blast-scorch: 1, scorch-mark-*: 1, blood-*: 1 } }
   roads: { paved-road: 4, sidewalk: 2 }
+  layout: null
   walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.1 }
   fences: { metal_fence_c: 1 }
   interactables:

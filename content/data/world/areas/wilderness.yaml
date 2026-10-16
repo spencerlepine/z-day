@@ -29,6 +29,7 @@
   decals:
     - { block: 4, chance: 0.15, objects: { puddle-*: 2, mushroom-cluster-*: 1 } }
   roads: { dirt-path: 4, dirt-road: 1 }
+  layout: null
   walls: { materials: { stone: 2, hedge: 1 }, damage: partial, overgrown: 0.35 }
   fences: { picket-fence: 2, farm-fence: 1, stone-wall-chunky: 1 }
   interactables:
@@ -67,6 +68,7 @@
   decals:
     - { block: 3, chance: 0.2, objects: { moss-patch-*: 3, leaf-litter-*: 2, blood-*: 1 } }
   roads: { dirt-path: 3, gravel-path: 1 }
+  layout: null
   walls: { materials: { stone: 1 }, damage: heavy, overgrown: 0.2 }
   fences: { stone-wall-chunky: 3, stone-wall-tight: 1 }
   interactables:
@@ -106,6 +108,7 @@
   decals:
     - { block: 4, chance: 0.2, objects: { oil-stain-*: 1, gravel-spill-*: 2 } }
   roads: { gravel-path: 3, dirt-road: 2, rail-road: 1 }
+  layout: null
   walls: { materials: { stone: 1 }, damage: heavy, overgrown: 0.2 }
   fences: { metal_fence_c: 2, farm-fence: 1 }
   interactables:
@@ -145,6 +148,7 @@
   decals:
     - { block: 3, chance: 0.3, objects: { hanging-vines-*: 3, moss-patch-*: 3, leaf-litter-*: 2, blood-*: 1 } }  # TODO(art): hanging-vines-*
   roads: { dirt-path: 1 }
+  layout: null
   walls: { materials: { stone: 1 }, damage: heavy, overgrown: 0.2 }
   fences: { stone-wall-chunky: 1 }
   interactables:
@@ -188,6 +192,7 @@
   decals:
     - { block: 4, chance: 0.15, objects: { puddle-*: 2, mushroom-cluster-*: 1, leaf-litter-*: 1 } }
   roads: { dirt-road: 3, dirt-path: 2 }
+  layout: null
   walls: { materials: { stone: 2, hedge: 1 }, damage: partial, overgrown: 0.35 }
   fences: { farm-fence: 2, stone-wall-chunky: 1 }
   interactables:

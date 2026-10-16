@@ -33,6 +33,7 @@
   decals:
     - { block: 4, chance: 0.25, objects: { gravel-spill-*: 2, oil-stain-*: 1, scorch-mark-*: 1 } }
   roads: { dirt-road: 3, gravel-path: 2, rail-road: 2 }
+  layout: null
   walls: { materials: { stone: 1 }, damage: heavy, overgrown: 0.2 }
   fences: { metal_fence_c: 1, farm-fence: 1 }
   interactables:
@@ -80,6 +81,7 @@
   decals:
     - { block: 4, chance: 0.25, objects: { cattle-skull-*: 2, blood-*: 1, scorch-mark-*: 1 } }  # TODO(art): cattle-skull-*
   roads: { dirt-road: 4, dirt-path: 1 }
+  layout: null
   walls: { materials: { sandstone: 3, concrete: 1 }, damage: heavy, overgrown: 0.1 }
   fences: { boardwalk: 2, farm-fence: 1 }
   interactables:
@@ -113,6 +115,7 @@
     - { block: 4, chance: 0.2, objects: { rock-large-*: 2, rock-cluster-*: 1, dead_trunk: 1 } }
   decals: []
   roads: {  }
+  layout: null
   walls: null
   fences: {  }
   interactables:
@@ -146,6 +149,7 @@
   decals:
     - { block: 4, chance: 0.2, objects: { blood-*: 1, mushroom-cluster-*: 2, puddle-*: 1 } }
   roads: { dirt-path: 1 }
+  layout: null
   walls: null
   fences: {  }
   interactables:

@@ -43,6 +43,7 @@
     - { block: 4, chance: 0.25, objects: { scorch-mark-*: 3, shell-casings: 2, blood-*: 1, bomb-crater-*: 1 } }  # TODO(art): bomb-crater-*
     - { block: 4, chance: 0.2, objects: { oil-stain-*: 1, tyre-skid-*: 1 } }
   roads: { gravel-path: 3, paved-road: 2, rail-road: 1 }
+  layout: null
   walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.1 }
   fences: { metal_fence_c: 2, stone-wall-tight: 1, farm-fence: 1 }
   interactables:
@@ -101,6 +102,7 @@
   decals:
     - { block: 4, chance: 0.2, objects: { shell-casings: 2, oil-stain-*: 2, blood-*: 1, tyre-skid-*: 1 } }
   roads: { paved-road: 3, gravel-path: 2, sidewalk: 1 }
+  layout: null
   walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.1 }
   fences: { metal_fence_c: 1 }
   interactables:
@@ -146,6 +148,7 @@
   decals:
     - { block: 3, chance: 0.35, objects: { oil-stain-*: 4, oil-puddle-*: 2, tyre-skid-*: 2, scorch-mark-*: 1 } }
   roads: { paved-road: 3, gravel-path: 2 }
+  layout: null
   walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.1 }
   fences: { metal_fence_c: 1 }
   interactables:
@@ -196,6 +199,7 @@
     - { block: 5, chance: 0.25, objects: { asphalt-seam-*: 2, asphalt-patch: 2, tyre-skid-*: 1, oil-stain-*: 1 } }
     - { block: 6, chance: 0.2, objects: { jet-blast-scorch: 1, shell-casings: 1, scorch-mark-*: 1 } }
   roads: { paved-road: 4, sidewalk: 1 }
+  layout: null
   walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.1 }
   fences: { metal_fence_c: 1 }
   interactables:
@@ -242,6 +246,7 @@
   decals:
     - { block: 4, chance: 0.2, objects: { gravel-spill-*: 2, oil-stain-*: 1 } }
   roads: { gravel-path: 3, paved-road: 1 }
+  layout: null
   walls: { materials: { concrete: 1 }, damage: heavy, overgrown: 0.1 }
   fences: { metal_fence_c: 1 }
   interactables:

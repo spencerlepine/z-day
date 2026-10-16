@@ -3,19 +3,22 @@
 // touch every transition — an exit a player cannot walk to is no exit.
 import { LIQUIDS } from './config/biomes/index.ts';
 import { groundMaterialOf } from './tiles.ts';
+import { gidBlocks } from './areas/buildings.ts';
 import type { Layer } from './types.ts';
 
 const layerOf = (layers: Layer[], name: string) => layers.find((l) => l.name === name)!.data;
 const GROUND = ['ground-base', 'ground-underlay', 'ground-overlay'];
 
-// Per tile, 1 if the world shuts it: anything on `objects` (trees, rocks, ledge / cliff art) or
-// water. Buildings (`structures`) are no border, so not counted.
+// Per tile, 1 if the world shuts it: anything on `objects` (trees, rocks, ledge / cliff art), water, or a
+// `structures` tile whose art collides in its own cell (a building's footprint, a wall, a fence, a blocking
+// prop; a roof row or a wall top's collider sits lower, so the player walks behind it).
 function blockedOf(width: number, height: number, layers: Layer[]): Uint8Array {
   const out = new Uint8Array(width * height);
   const objects = layerOf(layers, 'objects');
+  const structures = layerOf(layers, 'structures');
   const ground = GROUND.map((n) => layerOf(layers, n));
   for (let i = 0; i < out.length; i++) {
-    if (objects[i]) out[i] = 1;
+    if (objects[i] || (structures[i] && gidBlocks(structures[i]!))) out[i] = 1;
     else if (ground.some((g) => g[i] && LIQUIDS.includes(groundMaterialOf(g[i]!) ?? ''))) out[i] = 1;
   }
   return out;
@@ -38,6 +41,8 @@ function unreachable(m: ReachMap): string[] {
   const blocked = blockedOf(w, h, m.layers);
   const stop = new Map<number, string>();
   for (const it of m.interactables) {
+    // A crate or barrel stands in the way; a chain-link segment can be cut.
+    if (!it.destination && it.type !== 'area_exit' && it.type !== 'door' && !/^(metal_fence_|fence_gate)/.test(it.type)) blocked[it.y * w + it.x] = 1;
     if (!it.destination) continue;
     for (let y = it.y; y < it.y + (it.height ?? 1); y++) for (let x = it.x; x < it.x + (it.width ?? 1); x++) stop.set(y * w + x, it.destination);
   }

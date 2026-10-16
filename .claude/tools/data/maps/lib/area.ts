@@ -1,11 +1,17 @@
 import type { AreaExit, Door, GameMap, Layer, Node, Point } from './types.ts';
-import { CONTENT } from './config/area-content.ts';
+import { BUILDING_SLOTS, CONTENT, DIFFICULTY_OF, ENTRY_OF } from './config/area-content.ts';
+import { ROOMS } from './config/indoors.ts';
 import { AMBIENT_MUSIC } from './config/music.ts';
 import { stampArea } from './areas/stamp.ts';
-import type { Terrain } from './areas/paths.ts';
+import type { Terrain } from './areas/canvas.ts';
 import type { Transition } from './transitions.ts';
 import { spawnFor } from './spawn.ts';
 import { mainRegion } from './reach.ts';
+
+// One door per area enters its first ground-level room (lib/config/indoors.ts; an area with no room gets a
+// door back onto itself): the landmark's door, else the first placed building's door, else (no building
+// with a door) a log door in the middle of the area.
+const CENTER_DOOR = 'doors-indoor-log';
 
 // Step 7 — an area: its slice of the world grid (`layers`, with the grid's `tilesets`), then its content
 // (buildings, paving, paths: lib/areas/stamp.ts) and doors. `flat` is 1 per tile on level land,
@@ -15,24 +21,25 @@ function buildArea(area: Node, layers: Layer[], tilesets: string[], flat: number
   // The area's claimed clear markers, map-local: where its buildings are stamped.
   const foundations = (area.foundations ?? []).map((f) => ({ x: f.x - area.x, y: f.y - area.y, width: f.width, height: f.height }));
   const maps = [...tilesets];
-  const { doors, stats } = stampArea(area, CONTENT[area.id], foundations, layers, maps, reserved, terrain);
+  const plan = { content: CONTENT[area.id], entry: ENTRY_OF[area.id], slots: BUILDING_SLOTS[area.id] ?? [], difficulty: DIFFICULTY_OF[area.id] ?? 'moderate' };
+  const { doors, interactables, zones, stats } = stampArea(area, plan, foundations, layers, maps, reserved, terrain);
   const id = (n: number) => `${area.id}_${String(n + 1).padStart(3, '0')}`;
   // A door's arrival is the tile in front of it, where a player stepping back out lands.
-  const doorInteractables = doors.map((d, i): Door => ({
-    id: id(i),
-    type: 'door',
-    x: d.x,
-    y: d.y,
-    destination: d.enter,
-    arrival: { x: d.x, y: d.y + 2 },
-    arrivalFacing: 'down',
-    sprites: { intact: d.frames.closed, damaged: d.frames.open, highlight: d.frames.highlight },
-  }));
-  const exitInteractables = transitions.map((t, i): AreaExit => ({ id: id(doors.length + i), type: 'area_exit', ...t }));
+  const room = doors.find((d) => d.landmark) ?? doors[0];
+  const door = room
+    ? { x: room.x, y: room.y, sprites: { intact: room.frames.closed, damaged: room.frames.open, highlight: room.frames.highlight } }
+    : { x: area.width >> 1, y: area.height >> 1, sprites: { intact: `${CENTER_DOOR}-closed`, damaged: `${CENTER_DOOR}-open`, highlight: `${CENTER_DOOR}-highlight` } };
+  if (room) layers.find((l) => l.name === 'structures')!.data[room.y * area.width + room.x] = 0; // the door interactable draws it
+  const doorInteractables: Door[] = [
+    { id: id(0), type: 'door', x: door.x, y: door.y, destination: ROOMS.find((r) => r.door === area.id)?.id ?? area.id, arrival: { x: door.x, y: door.y + 2 }, arrivalFacing: 'down', sprites: door.sprites },
+  ];
+  const placed = interactables.map((it, i) => ({ id: id(doorInteractables.length + i), type: it.type, x: it.x, y: it.y }));
+  const exitInteractables = transitions.map((t, i): AreaExit => ({ id: id(doorInteractables.length + placed.length + i), type: 'area_exit', ...t }));
   // Where the player belongs: the largest piece of ground left once the exits are walls (walking into one
   // carries them off). Never spawn in an exit; always where the exits can be walked to.
   const exitTiles = new Set<number>();
   for (const t of transitions) for (let y = t.y; y < t.y + t.height; y++) for (let x = t.x; x < t.x + t.width; x++) exitTiles.add(y * area.width + x);
+  for (const it of placed) exitTiles.add(it.y * area.width + it.x); // crates, barrels, fence segments stand there
   const main = mainRegion(area.width, area.height, layers, exitTiles);
   // Foundations are building lots: never spawn in one, built on or not.
   const lots = new Set<number>();
@@ -53,8 +60,9 @@ function buildArea(area: Node, layers: Layer[], tilesets: string[], flat: number
     spawnY: spawn.y,
     tilesets: maps,
     layers,
-    interactables: [...doorInteractables, ...exitInteractables],
+    interactables: [...doorInteractables, ...placed, ...exitInteractables],
     foundations,
+    ...(zones ? { zones } : {}),
     stats,
   };
 }

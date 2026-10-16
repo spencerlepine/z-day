@@ -207,8 +207,18 @@ for (const m of maps.filter((m) => !m.indoor)) {
   for (const n of ['objects', 'structures']) if (world.get(n)![i]) failures.push(`overworld: spawn is on a ${n} tile`);
 }
 
+// What each area's own verify layer proved (lib/areas/verify.ts): its violations fail the run, its warnings
+// (unplaced slots, clutter on the roads, a square-filling town) are content to tune in the area YAML.
+const warnings: string[] = [];
+for (const m of maps.filter((x) => !x.indoor)) {
+  for (const v of (m.stats?.violations as string[] | undefined) ?? []) failures.push(`area: ${m.id} ${v}`);
+  for (const w of (m.stats?.warnings as string[] | undefined) ?? []) warnings.push(`area: ${m.id} ${w}`);
+}
+
 if (failures.length) {
   console.error(failures.join('\n'));
   process.exit(1);
 }
-console.log(`verified ${maps.length} maps, ${graph.links.length} links, minimap: no overlaps, spawns on land, all links local, all reachable`);
+if (warnings.length) console.warn(warnings.join('\n'));
+const placed = maps.reduce((n, m) => n + Number(m.stats?.buildings ?? 0), 0);
+console.log(`verified ${maps.length} maps, ${graph.links.length} links, ${placed} buildings, minimap: no overlaps, spawns on land, all links local, all reachable, areas sound (${warnings.length} warnings)`);

@@ -2,6 +2,7 @@
 // preview/renders/crop-<name>.png — for checking art up close without the browser preview.
 //   node scripts/render-crop.ts <x> <y> [w=64] [h=40]   grid-local tile of the crop's top-left
 //   node scripts/render-crop.ts stair|bridge|paved      centred on the first such road tile
+//   node scripts/render-crop.ts area <mapId>            an overworld area's foundations (interactables as dots)
 // Reads preview/world.json (run `npm run regen:maps` first).
 import fs from 'fs';
 import path from 'path';
@@ -49,7 +50,17 @@ const imageOf = (s: Sheet) => {
 const args = process.argv.slice(2);
 let [x0, y0, cw, ch] = [0, 0, 64, 40];
 let name = 'crop';
-if (args[0] && isNaN(+args[0])) {
+let dots: { x: number; y: number; type: string }[] = [];
+if (args[0] === 'area') {
+  const map = JSON.parse(fs.readFileSync(path.join(AREAS_DIR, `${args[1]}.json`), 'utf-8')) as GameMap;
+  const fs_ = map.foundations ?? [];
+  const [ax, ay] = [map.globalPosistion.x - grid.x, map.globalPosistion.y - grid.y];
+  const x1 = Math.min(...fs_.map((f) => f.x)) - 2;
+  const y1 = Math.min(...fs_.map((f) => f.y)) - 2;
+  [x0, y0, cw, ch] = [ax + x1, ay + y1, Math.max(...fs_.map((f) => f.x + f.width)) + 2 - x1, Math.max(...fs_.map((f) => f.y + f.height)) + 2 - y1];
+  name = `area-${args[1]}`;
+  dots = (map.interactables as { x: number; y: number; type: string }[]).filter((i) => i.type !== 'area_exit').map((i) => ({ x: ax + i.x, y: ay + i.y, type: i.type }));
+} else if (args[0] && isNaN(+args[0])) {
   name = args[0];
   const layer = (n: string) => grid.layers.find((l) => l.name === n)!.data;
   const [base, under, over, decor] = ['ground-base', 'ground-underlay', 'ground-overlay', 'ground-decor'].map(layer);
@@ -127,6 +138,18 @@ for (const [t, hue] of zone) {
       const o = ((y * T + py) * cw * T + x * T + px) * 4;
       if (edge) [png.data[o], png.data[o + 1], png.data[o + 2]] = [r, g, b];
       else for (const [c, v] of [[0, r], [1, g], [2, b]] as const) png.data[o + c] = png.data[o + c]! * 0.7 + v * 0.3;
+    }
+  }
+}
+// Interactables (area mode): a 10px square per instance, coloured by type (chain-link grey, doors white).
+for (const d of dots) {
+  const [x, y] = [d.x - x0, d.y - y0];
+  if (x < 0 || y < 0 || x >= cw || y >= ch) continue;
+  const [r, g, b] = d.type === 'door' ? [255, 255, 255] : d.type.startsWith('metal_fence') || d.type === 'fence_gate' ? [150, 150, 160] : rgb(hueOf(d.type));
+  for (let py = 3; py < T - 3; py++) {
+    for (let px = 3; px < T - 3; px++) {
+      const o = ((y * T + py) * cw * T + x * T + px) * 4;
+      [png.data[o], png.data[o + 1], png.data[o + 2]] = py === 3 || py === T - 4 || px === 3 || px === T - 4 ? [20, 20, 20] : [r, g, b];
     }
   }
 }

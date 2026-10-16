@@ -2,9 +2,8 @@
 // tile's absolute gid and its cell, the footprint's bounding box in tiles, and the door cell with its
 // frame names. Building sheets are generated (.claude/tools/art/world/structures/buildings): read, never edited.
 import fs from 'fs';
-import path from 'path';
 
-import { objectSheetFile } from '../paths.ts';
+import { objectSheetFile, objectSheetFiles } from '../paths.ts';
 import type { Rect } from '../types.ts';
 
 
@@ -23,7 +22,7 @@ export interface SheetObject {
   entry?: string; // 'enter' (a door that opens) or 'facade' (door art only)
   footprint: Rect; // bounding box of its colliders, tiles from the object's top-left (the whole sprite if none)
   door?: { x: number; y: number; frames: DoorFrames };
-  cells: { dx: number; dy: number; gid: number }[];
+  cells: { dx: number; dy: number; gid: number; blocks: boolean }[]; // blocks: the tile's collider covers part of its own cell
 }
 
 interface SheetTile {
@@ -40,6 +39,14 @@ interface PxRect {
 }
 
 const isSolid = (solid: SheetTile['solid']): boolean => (Array.isArray(solid) ? solid.length > 0 : !!solid);
+
+// True if the tile's collider covers part of its own cell (a roof tile's collider sits rows below it, on the
+// footprint: the player walks behind the roof, not into it). `solid: true` is the whole cell.
+function blocksOwnCell(solid: SheetTile['solid'], tile: number): boolean {
+  if (solid === true) return true;
+  const boxes = (Array.isArray(solid) ? solid : solid && typeof solid === 'object' ? [solid] : []) as PxRect[];
+  return boxes.some((b) => b.x < tile && b.x + b.width > 0 && b.y < tile && b.y + b.height > 0);
+}
 
 // The tiles the pixel rects cover, as one box.
 function boundingBox(rects: PxRect[], tile: number, whole: Rect): Rect {
@@ -70,24 +77,40 @@ function sheetObjects(sheet: string): Map<string, SheetObject> {
       entry: o.entry,
       footprint: boundingBox(o.footprint ?? [], json.tileWidth, { x: 0, y: 0, width: o.size.x, height: o.size.y }),
       door: o.door ? { x: o.door.cell[0], y: o.door.cell[1], frames: o.door.frames } : undefined,
-      cells: tiles.map((t) => ({ dx: t.position.x / json.tileWidth - o.position.x, dy: t.position.y / json.tileHeight - o.position.y, gid: t.gid })),
+      cells: tiles.map((t) => ({ dx: t.position.x / json.tileWidth - o.position.x, dy: t.position.y / json.tileHeight - o.position.y, gid: t.gid, blocks: blocksOwnCell(t.solid, json.tileWidth) })),
     });
   }
   sheets.set(sheet, out);
   return out;
 }
 
-// The sheet's objects a `pick` list names: exact names or `*` patterns. Throws if a pattern matches none.
-function pickObjects(sheet: string, pick: string[]): SheetObject[] {
-  const all = [...sheetObjects(sheet).values()];
-  const found = new Set<SheetObject>();
-  for (const pattern of pick) {
-    const re = new RegExp(`^${pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
-    const hits = all.filter((o) => re.test(o.name));
-    if (!hits.length) throw new Error(`buildings: no object in ${sheet} matches '${pattern}'`);
-    hits.forEach((o) => found.add(o));
+// The sheet's objects one `*` pattern (or several joined by `|`) names; [] if none (or the sheet is missing).
+function objectsMatching(sheet: string, pattern: string): SheetObject[] {
+  let all: SheetObject[];
+  try {
+    all = [...sheetObjects(sheet).values()];
+  } catch {
+    return [];
   }
-  return [...found];
+  const res = pattern.split('|').map((p) => new RegExp(`^${p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`));
+  return all.filter((o) => res.some((re) => re.test(o.name)));
+}
+
+// Per gid of every object sheet, whether its art blocks its own cell (blocksOwnCell): what lib/reach.ts
+// reads to treat buildings and walls on `structures` as walls and their roofs and wall tops as walk-behind.
+let blocking: Map<number, boolean> | null = null;
+function gidBlocks(gid: number): boolean {
+  if (!blocking) {
+    blocking = new Map();
+    for (const file of objectSheetFiles()) {
+      const json = JSON.parse(fs.readFileSync(file, 'utf-8'));
+      if (!json.objects || json.firstgid === undefined) continue;
+      for (const o of Object.values<any>(json.objects)) {
+        for (const t of Object.values<SheetTile>(o.tiles ?? {})) blocking.set(t.gid, blocksOwnCell(t.solid, json.tileWidth ?? 16));
+      }
+    }
+  }
+  return blocking.get(gid) ?? true;
 }
 
 function sheetObject(sheet: string, name: string): SheetObject {
@@ -99,4 +122,4 @@ function sheetObject(sheet: string, name: string): SheetObject {
 // The sheets' JSON: what a stamped area depends on.
 const sheetFiles = (names: string[]): string[] => [...new Set(names)].map((s) => objectSheetFile(s));
 
-export { pickObjects, sheetObject, sheetFiles };
+export { sheetObject, sheetObjects, objectsMatching, gidBlocks, sheetFiles };

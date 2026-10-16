@@ -5,7 +5,7 @@
   rarities: []
   itemIds: []
   entries:
-    - { itemId: spamCan, chance: 0.5, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: spamCan, chance: 0.4, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
     - { itemId: waterBottle, chance: 0.5, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
     - { itemId: bandage, chance: 0.5, minQuantity: 1, maxQuantity: 3, minDifficulty: '' }
     - { itemId: medKit, chance: 0.2, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
@@ -26,3 +26,6 @@
     - { itemId: tacticalCrocs, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: warehouseKeyCard, chance: 0.04, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: hospitalKeyCard, chance: 0.03, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: syringe, chance: 0.2, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
+    - { itemId: medKit, chance: 0.25, minQuantity: 1, maxQuantity: 1, minDifficulty: nightmare }
+    - { itemId: militaryMre, chance: 0.3, minQuantity: 1, maxQuantity: 2, minDifficulty: hostile }

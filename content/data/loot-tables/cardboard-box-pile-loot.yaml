@@ -5,7 +5,7 @@
   rarities: []
   itemIds: []
   entries:
-    - { itemId: beans, chance: 0.4, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: beans, chance: 0.3, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
     - { itemId: colaBottle, chance: 0.3, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: matches, chance: 0.3, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: ductTape, chance: 0.2, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }

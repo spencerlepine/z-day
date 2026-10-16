@@ -53,7 +53,7 @@ function buildArea(area: Node, layers: Layer[], tilesets: string[], flat: number
     width: area.width,
     height: area.height,
     tileSize: 16,
-    difficulty: 'moderate',
+    difficulty: plan.difficulty,
     ambientMusic: AMBIENT_MUSIC,
     indoor: false,
     spawnX: spawn.x,

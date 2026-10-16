@@ -13,4 +13,4 @@
     - { itemId: propaneTank, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: molotov, chance: 0.1, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
     - { itemId: fireExtinguisher, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
-    - { itemId: flamethrower, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: flamethrower, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }

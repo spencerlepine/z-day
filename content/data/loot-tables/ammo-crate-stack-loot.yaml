@@ -9,7 +9,7 @@
     - { itemId: ammo9mm, chance: 0.5, minQuantity: 10, maxQuantity: 30, minDifficulty: '' }
     - { itemId: ammo12g, chance: 0.4, minQuantity: 4, maxQuantity: 12, minDifficulty: '' }
     - { itemId: grenade, chance: 0.2, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
-    - { itemId: m4a4, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: m4a4, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
     - { itemId: militaryMre, chance: 0.3, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: powerPlantBadge, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: generatorControlModule, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
@@ -20,6 +20,6 @@
     - { itemId: flashBang, chance: 0.04, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
     - { itemId: kevlarHelmet, chance: 0.04, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: nightVisionGoggles, chance: 0.04, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
-    - { itemId: m249, chance: 0.03, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
-    - { itemId: grenadeLauncher, chance: 0.03, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: m249, chance: 0.04, minQuantity: 1, maxQuantity: 1, minDifficulty: nightmare }
+    - { itemId: grenadeLauncher, chance: 0.03, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
     - { itemId: c4, chance: 0.02, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }

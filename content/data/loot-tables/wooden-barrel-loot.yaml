@@ -5,13 +5,13 @@
   rarities: []
   itemIds: []
   entries:
-    - { itemId: bread, chance: 0.55, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
-    - { itemId: potato, chance: 0.45, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
-    - { itemId: rice, chance: 0.2, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: bread, chance: 0.4, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
+    - { itemId: potato, chance: 0.35, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: rice, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: bandage, chance: 0.5, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
     - { itemId: ammo9mm, chance: 0.4, minQuantity: 5, maxQuantity: 10, minDifficulty: '' }
     - { itemId: ammo22lr, chance: 0.4, minQuantity: 10, maxQuantity: 20, minDifficulty: '' }
-    - { itemId: crowbar, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: crowbar, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: whiskey, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: fuelCan, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: molotov, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }

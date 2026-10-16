@@ -8,3 +8,7 @@
     - { itemId: bandage, chance: 0.7, minQuantity: 1, maxQuantity: 3, minDifficulty: '' }
     - { itemId: syringe, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: dangerous }
     - { itemId: medKit, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: dangerous }
+    - { itemId: syringe, chance: 0.25, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
+    - { itemId: medKit, chance: 0.25, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
+    - { itemId: medKit, chance: 0.3, minQuantity: 1, maxQuantity: 1, minDifficulty: nightmare }
+    - { itemId: bandage, chance: 0.5, minQuantity: 1, maxQuantity: 2, minDifficulty: nightmare }

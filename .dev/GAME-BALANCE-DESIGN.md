@@ -205,6 +205,33 @@ They use expected values — one unlucky seed can dip below; the floor is the de
 
 ---
 
+## 10. Region floors: the world is finite, so every area stocks its tier
+
+Nothing refills. A container is rolled once and is gone, so the supply line is measured **per
+area, in expectation**, against what a player who reaches that area needs to live off it until the
+next one: minutes of food, instant healing, bandages, strong medicine, ammo, the gating tool
+(a crowbar, from containers that open without one) and a weapon of the tier's rarity.
+
+- The floors are **keyed on the area's difficulty tier** and live in the balance data, next to the
+  tier → weapon-rarity ladder. They are *minimums*: what an area's own rules place stays, so areas
+  vary and a rich one stays rich.
+- The **map generator meets the floor when it writes the map**: after the area's rules have placed
+  their containers it measures the expected stock and tops the area up, one container at a time
+  from the area's own container types (plus a few staples), until every metric clears. A metric it
+  cannot serve fails the build, never silently ships a starving area.
+- Food, bandages and the crowbar count only containers that **open bare-handed**, because the
+  first bite comes before the first crowbar. Healing, ammo and weapons may sit behind a pry.
+- Harder tiers ask for more healing and more ammo, and their containers offer more: loot rows gated
+  by `minDifficulty` add the stronger medicine, the better arms and the tier's ammo as the player
+  goes deeper, so one container type can serve every area and still climb with it.
+- Difficulty is **assigned by distance from the start along the exits, shifted by theme** (a farm
+  stays gentle, a barracks hardens), so progression radiates outward without being a straight line.
+  The start and its neighbours are early tiers; a hard area reached early is meant to be left and
+  come back to.
+
+**Principle:** reason about survival as *expected stock per area at its tier*. If a floor moves,
+the generator restocks the world; the tests then prove the written maps still clear it.
+
 ## Tuning checklist
 
 When changing any number, walk the chain:
@@ -213,6 +240,6 @@ When changing any number, walk the chain:
 2. **Weapon** → still inside its rarity's DPS band? Fists still weakest?
 3. **Enemy** → time to kill against its tier's expected weapon? Damage vs. that tier's healing supply?
 4. **Food / healing item** → minutes or health per *slot* still sensible?
-5. **Container table** → expected yield per region still clears the floors? Every item still reachable?
-6. **Map tier / spawn override** → does the start stay early-tier and boss-free?
+5. **Container table** → expected yield per area still clears its tier's floor (§10)? Every item still reachable? Chest tables still fit the grid on the hardest tier?
+6. **Map tier / spawn override** → does the start stay early-tier and boss-free, its neighbours early? Regenerate the maps: the generator restocks each area for its new tier.
 7. Run the tests — they report exactly which floor broke and by how much.

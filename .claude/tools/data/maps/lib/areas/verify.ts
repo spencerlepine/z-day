@@ -4,7 +4,8 @@
 //               sprite off buildable land or across levels; a roof band over another building's sprite; two
 //               footprints closer than the walk gap east, west or south; a wall cell with more than two wall
 //               neighbours or in a 2×2 block, an enclosure with no gate; another sprite in the landmark's
-//               sightline; a secret pocket reached without the tool, or not reached with it
+//               sightline; a secret pocket reached without the tool, or not reached with it; a region-floor
+//               metric the supply layer could not meet (lib/areas/supply.ts)
 //   warnings    unplaced slots; clutter not thinner on roads than off them; a square-filling town (more than
 //               6% of a 32+ foundation's outer 3-tile band is street, footprint or wall)
 import type { Canvas } from './canvas.ts';
@@ -29,6 +30,7 @@ interface VerifyInput {
   seeds: number[];
   gap: number;
   unplaced: Record<string, number>;
+  supplyShort: Record<string, number>;
   clutter: { on: number; off: number };
 }
 
@@ -73,6 +75,7 @@ function verifyArea(v: VerifyInput): { violations: string[]; warnings: string[] 
       if (e.cells.has(i + 1) && e.cells.has(i + W) && e.cells.has(i + W + 1) && x + 1 < W) violations.push(`wall 2x2 block at ${x},${y}`);
     }
   }
+  for (const [m, n] of Object.entries(v.supplyShort)) violations.push(`supply: ${m} short by ${n} of the tier's region floor`);
   if (Object.keys(v.unplaced).length) warnings.push(`unplaced slots ${Object.keys(v.unplaced).join(', ')}: grow the area's chunks or lower its density`);
   const { on, off } = v.clutter;
   if (on + off >= 6 && on > off) warnings.push(`clutter thicker on roads (${on}) than off them (${off}): a mis-tagged family?`);

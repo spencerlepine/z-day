@@ -13,6 +13,7 @@
 //   7  patches           gravel / dirt ground owned by buildings, yards, compounds, fires (lib/areas/patches.ts)
 //   8a story             the secret pocket and its breadcrumbs (lib/areas/story.ts)
 //   8  props             interactables at sites, props and decals by the signal field (lib/areas/props.ts)
+//   8b supply            the tier's region floor met by topping up containers (lib/areas/supply.ts)
 //   9  verify            the invariants, into stats (lib/areas/verify.ts)
 //   9b zones             the per-tile zone tags (lib/areas/zones-tag.ts)
 // Planned ground is painted once (lib/areas/ground.ts), then the buildings are stamped. Never throws on
@@ -35,6 +36,7 @@ import { applyConditions } from './condition.ts';
 import { layPatches } from './patches.ts';
 import { placeInteractables, placeProps, signalField } from './props.ts';
 import { placeSecret } from './story.ts';
+import { ensureSupply } from './supply.ts';
 import { verifyArea } from './verify.ts';
 import { tagZones } from './zones-tag.ts';
 import { FEATURES } from '../config/features.ts';
@@ -123,6 +125,7 @@ function stampArea(area: Rect & { id: string }, plan: AreaPlan, foundations: Rec
     const ctx = { c, L, env, signal: signalField(c), keepClear };
     const secret = placeSecret(ctx, profile, plan.difficulty);
     const loot = placeInteractables(ctx, plan.entry, records, walls.enclosures, plan.difficulty);
+    const supply = ensureSupply(ctx, plan.entry, plan.difficulty, records, walls.enclosures);
     const props = placeProps(ctx, plan.entry);
     const checks = verifyArea({
       c,
@@ -135,6 +138,7 @@ function stampArea(area: Rect & { id: string }, plan: AreaPlan, foundations: Rec
       seeds,
       gap,
       unplaced: placed.stats.unplaced,
+      supplyShort: supply.supplyShort,
       clutter: { on: props.clutterOnSignal, off: props.clutterOffSignal },
     });
     tags = tagZones(c, env, ctx.signal, sk.vista, records.flatMap((r) => (r.lot ? [r.lot] : [])), secret.pocket);
@@ -150,6 +154,7 @@ function stampArea(area: Rect & { id: string }, plan: AreaPlan, foundations: Rec
       ...patches,
       ...story,
       ...loot,
+      ...supply,
       ...props,
       ...checks,
     });

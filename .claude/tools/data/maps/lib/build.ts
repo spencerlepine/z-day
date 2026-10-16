@@ -20,6 +20,7 @@ import { buildProps } from './props/index.ts';
 import type { Transition } from './transitions.ts';
 import { propFiles } from './props/catalog.ts';
 import { planSheets } from './areas/stamp.ts';
+import { balanceFiles } from './config/balance.ts';
 import type { Depth, Door, Rect } from './types.ts';
 import { hash, codeHash, contentHash } from './cache.ts';
 import { artFiles } from './depth/art.ts';
@@ -113,7 +114,7 @@ function buildWorld(cache: Cache) {
     // Ledge levels and stairs (the stairs are the ground-decor before props added walk-through ones), for the area's own paths.
     const terrain = { level: sliceMask(depth, depth.level, area), floor: sliceMask(depth, depth.floor, area), stair: sliceMask(painted, getLayer(painted, 'ground-decor')!.data, area) };
     const content = { content: CONTENT[area.id], entry: ENTRY_OF[area.id], slots: BUILDING_SLOTS[area.id], difficulty: DIFFICULTY_OF[area.id] };
-    const sheets = contentHash(planSheets(content.entry, content.slots ?? []));
+    const sheets = contentHash([...planSheets(content.entry, content.slots ?? []), ...balanceFiles()]);
     // The area's entry is content (content/data/world/areas/*.yaml), not code: hashed by value so a YAML edit rebuilds.
     const key = hash(codeHash(import.meta.resolve('./area.ts')), area, content, planted.tilesets, layers, flat, keep, terrain, transitions, sheets);
     return cache.step('area', key, () => buildArea(area, layers, planted.tilesets, flat, keep, terrain, transitions)); // 7. areas

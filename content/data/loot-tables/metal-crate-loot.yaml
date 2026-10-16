@@ -9,7 +9,7 @@
     - { itemId: ammo12g, chance: 0.5, minQuantity: 4, maxQuantity: 10, minDifficulty: '' }
     - { itemId: bandage, chance: 0.4, minQuantity: 1, maxQuantity: 3, minDifficulty: '' }
     - { itemId: ammo44mag, chance: 0.4, minQuantity: 5, maxQuantity: 12, minDifficulty: '' }
-    - { itemId: shotgun, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: shotgun, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: dangerous }
     - { itemId: scrapMetal, chance: 0.4, minQuantity: 1, maxQuantity: 3, minDifficulty: '' }
     - { itemId: salvagedCircuitBoard, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: powerPack, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
@@ -24,13 +24,19 @@
     - { itemId: dynamite, chance: 0.05, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
     - { itemId: explodingPotato, chance: 0.06, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
     - { itemId: potatoLauncher, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
-    - { itemId: ak47, chance: 0.04, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: ak47, chance: 0.04, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
     - { itemId: medKit, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
     - { itemId: morphine, chance: 0.06, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
     - { itemId: c4, chance: 0.02, minQuantity: 1, maxQuantity: 2, minDifficulty: '' }
-    - { itemId: rocketLauncher, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: rocketLauncher, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: nightmare }
     - { itemId: ghillieSuit, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: assaultPack, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
     - { itemId: powerPlantKeyCard, chance: 0.03, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: labKeyCard, chance: 0.02, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: biolabKeyCard, chance: 0.015, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: revolver, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: dangerous }
+    - { itemId: shotgun, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: hostile }
+    - { itemId: ak47, chance: 0.08, minQuantity: 1, maxQuantity: 1, minDifficulty: nightmare }
+    - { itemId: ammo556, chance: 0.4, minQuantity: 15, maxQuantity: 40, minDifficulty: hostile }
+    - { itemId: ammo12g, chance: 0.4, minQuantity: 4, maxQuantity: 12, minDifficulty: nightmare }
+    - { itemId: medKit, chance: 0.15, minQuantity: 1, maxQuantity: 1, minDifficulty: nightmare }

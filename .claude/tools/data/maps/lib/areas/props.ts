@@ -50,7 +50,8 @@ const PLACEABLE = new Set([
   ...readEntries<{ id: string }>('containers').map((e) => e.id),
   'generator',
 ]);
-const LOOT: Record<string, number> = { easy: 1.3, moderate: 1, hard: 0.8, deadly: 0.6 };
+// How many loot groups a tier's area rolls, on top of its YAML counts: richer deeper in (the loot is gated and guarded).
+const LOOT: Record<string, number> = { safe: 0.8, moderate: 1, dangerous: 1, hostile: 1.1, nightmare: 1.2, hell: 1.3 };
 
 // Per tile, S(c): 1 on a road or door apron, falling to 0 six tiles away (8-connected distance).
 function signalField(c: Canvas): Float32Array {
@@ -92,6 +93,19 @@ function simplePoint(c: Canvas, i: number, extra?: Set<number>): boolean {
   let arcs = 0;
   for (let k = 0; k < 8; k++) if (open[k] && !open[(k + 7) % 8]) arcs++;
   return arcs <= 1 && open.some(Boolean);
+}
+
+// True if filling `cells` would leave a neighbouring interactable with no walkable side to be opened from.
+function starves(c: Canvas, cells: Set<number>): boolean {
+  const W = c.area.width;
+  const side = (n: number) => [n - 1, n + 1, n - W, n + W].filter((k) => k >= 0 && k < c.solid.length && Math.abs((k % W) - (n % W)) <= 1);
+  for (const i of cells) {
+    for (const n of side(i)) {
+      if (!occupied(c, n)) continue;
+      if (!side(n).some((k) => walkable(c, k) && !occupied(c, k) && !cells.has(k))) return true;
+    }
+  }
+  return false;
 }
 
 // True if a 1-tile thing may stand at i (interactable or prop cell).
@@ -169,7 +183,7 @@ function sitesOf(ctx: PropContext, kind: string, records: StructureRecord[], enc
 function siteFits(ctx: PropContext, s: Site, open: boolean, taken: Set<number>): boolean {
   const { c } = ctx;
   const W = c.area.width;
-  if (!freeCell(ctx, s.i, true) || taken.has(s.i) || !simplePoint(c, s.i, taken)) return false;
+  if (!freeCell(ctx, s.i, true) || taken.has(s.i) || !simplePoint(c, s.i, taken) || starves(c, new Set([...taken, s.i]))) return false;
   const out = s.i + s.nx + s.ny * W;
   if (out < 0 || out >= c.solid.length || !walkable(c, out) || occupied(c, out) || taken.has(out)) return false;
   if (open) {
@@ -312,7 +326,7 @@ function fitsProp(ctx: PropContext, o: SheetObject, x: number, y: number, clutte
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!blocks.has(i + dx + dy * W) && c.solid[(by + dy) * W + bx + dx]) return false;
     if (!simplePoint(c, i, blocks)) return false;
   }
-  return true;
+  return !starves(c, blocks);
 }
 
 function fitsDecal(ctx: PropContext, o: SheetObject, x: number, y: number, on?: string[]): boolean {
@@ -335,4 +349,4 @@ function placeProps(ctx: PropContext, entry: AreaEntry) {
   return { props: props.placed, decals: decals.placed, clutterOnSignal: props.clutterOnSignal, clutterOffSignal: props.clutterOffSignal };
 }
 
-export { signalField, placeInteractables, placeProps, placeGroup, simplePoint, freeCell, walkable, PLACEABLE, LOOT, pickWeighted };
+export { signalField, placeInteractables, placeProps, placeGroup, sitesOf, simplePoint, starves, freeCell, walkable, PLACEABLE, LOOT, pickWeighted };

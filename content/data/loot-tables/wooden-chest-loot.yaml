@@ -16,3 +16,4 @@
     - { itemId: medKit, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: dangerous }
     - { itemId: revolver, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
     - { itemId: doorKey, chance: 0.1, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }
+    - { itemId: lamp, chance: 0.05, minQuantity: 1, maxQuantity: 1, minDifficulty: '' }

@@ -34,6 +34,7 @@ re-tuning a later layer never moves an earlier one:
 | 7 | ground patches owned by buildings, yards, compounds, fires | `patches.ts` |
 | 8a | secret pocket (chain-link pen) + loot breadcrumbs | `story.ts` |
 | 8 | interactables at sites, props and decals by the signal field | `props.ts` |
+| 8b | supply: the tier's region floor (`content/data/balance/targets.yaml`) met by topping up containers | `supply.ts`, `config/balance.ts` |
 | 9 | verify: violations fail `verify-maps`, warnings are content to tune | `verify.ts` |
 | 9b | zone tags (`zones` on each area map) | `zones-tag.ts` |
 

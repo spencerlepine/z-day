@@ -10,7 +10,7 @@
 import { hashAt, seeded } from '../random.ts';
 import { addInteractable } from './canvas.ts';
 import { walk } from './paths.ts';
-import { freeCell, LOOT, pickWeighted, PLACEABLE, simplePoint, walkable } from './props.ts';
+import { freeCell, LOOT, pickWeighted, PLACEABLE, simplePoint, starves, walkable } from './props.ts';
 import type { PropContext } from './props.ts';
 import type { LayoutProfile } from './layout.ts';
 import type { Rect } from '../types.ts';
@@ -64,7 +64,7 @@ function placeSecret(ctx: PropContext, profile: LayoutProfile, difficulty: strin
   let loot = 0;
   for (const i of inside) {
     if (loot >= count || !types.length) break;
-    if (!simplePoint(c, i)) continue;
+    if (!simplePoint(c, i) || starves(c, new Set([i]))) continue;
     addInteractable(c, { type: pickWeighted(types, hashAt(`${id}:secret:type`, i, 0))!, x: i % W, y: Math.floor(i / W) });
     loot++;
   }
@@ -81,7 +81,7 @@ function placeSecret(ctx: PropContext, profile: LayoutProfile, difficulty: strin
   for (let k = path.length < 8 ? path.length - 1 : 4; k >= 0 && k < path.length && crumbs < want; k += path.length < 8 ? 1 : 4 + Math.floor(hashAt(`${id}:crumb`, k, 0) * 3)) {
     const t = path[k];
     for (const n of [t - 1, t + 1, t - W, t + W]) {
-      if (n < 0 || n >= W * H || path.includes(n) || !freeCell(ctx, n, false) || !simplePoint(c, n)) continue;
+      if (n < 0 || n >= W * H || path.includes(n) || !freeCell(ctx, n, false) || !simplePoint(c, n) || starves(c, new Set([n]))) continue;
       addInteractable(c, { type: pickWeighted(CRUMBS, hashAt(`${id}:crumb:type`, n, 0))!, x: n % W, y: Math.floor(n / W) });
       crumbs++;
       break;

@@ -162,6 +162,12 @@ export interface MapChunk {
 	 */
 	indoor?: boolean;
 	/**
+	 * An indoor map's storey: 0 at ground level, +1 a floor up (an attic, a loft), -1 a floor down (a
+	 * cellar, a bunker level, a mine). Written by the map generator from the room YAML's `entry` chain
+	 * (`.claude/tools/data/maps` `lib/rooms/load.ts`); absent on the overworld and on older room maps.
+	 */
+	storey?: number;
+	/**
 	 * The overworld: one world-sized map whose layers `OverworldStream` fills chunk by chunk. A cell is
 	 * solid until its chunk is written (`getSolidGrid`), and the derived grids are patched per region
 	 * (`applyRegion`) rather than built once.

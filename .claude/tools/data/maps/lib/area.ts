@@ -1,6 +1,5 @@
 import type { AreaExit, Door, GameMap, Layer, Node, Point } from './types.ts';
 import { BUILDING_SLOTS, CONTENT, DIFFICULTY_OF, ENTRY_OF } from './config/area-content.ts';
-import { ROOMS } from './config/indoors.ts';
 import { AMBIENT_MUSIC } from './config/music.ts';
 import { stampArea } from './areas/stamp.ts';
 import type { Terrain } from './areas/canvas.ts';
@@ -8,7 +7,7 @@ import type { Transition } from './transitions.ts';
 import { spawnFor } from './spawn.ts';
 import { mainRegion } from './reach.ts';
 
-// One door per area with a room enters its first ground-level room (lib/config/indoors.ts): the landmark's
+// One door per area with a room enters `entrance`, its entrance map (lib/rooms/load.ts entranceOf): the landmark's
 // door, else the first placed building's door, else (no building with a door) a log door in the middle of
 // the area. An area with no room gets no door transition: its buildings' painted doors stay as they are.
 // (A door whose destination the game cannot load fades to black and never comes back; scripts/verify-maps.ts
@@ -19,7 +18,8 @@ const CENTER_DOOR = 'doors-indoor-log';
 // (buildings, paving, paths: lib/areas/stamp.ts) and doors. `flat` is 1 per tile on level land,
 // `reserved` 1 per tile to keep clear of buildings (roads, lib/roads/reserve.ts), `terrain` the ledge level and
 // stair per tile (the area's own paths walk over it), `transitions` its invisible exits to linked areas; all map-local, row by row.
-function buildArea(area: Node, layers: Layer[], tilesets: string[], flat: number[], reserved: number[], terrain: Terrain, transitions: Transition[]): GameMap {
+// `entrance` is the indoor map its door enters, if it has one.
+function buildArea(area: Node, layers: Layer[], tilesets: string[], flat: number[], reserved: number[], terrain: Terrain, transitions: Transition[], entrance: string | undefined): GameMap {
   // The area's claimed clear markers, map-local: where its buildings are stamped.
   const foundations = (area.foundations ?? []).map((f) => ({ x: f.x - area.x, y: f.y - area.y, width: f.width, height: f.height }));
   const maps = [...tilesets];
@@ -27,7 +27,7 @@ function buildArea(area: Node, layers: Layer[], tilesets: string[], flat: number
   const { doors, interactables, zones, stats } = stampArea(area, plan, foundations, layers, maps, reserved, terrain);
   const id = (n: number) => `${area.id}_${String(n + 1).padStart(3, '0')}`;
   // A door's `facing` is the wall it is set in: a player stepping back out lands one step out from it (the game's arrivalTile).
-  const destination = ROOMS.find((r) => r.door === area.id)?.id;
+  const destination = entrance;
   const room = destination ? (doors.find((d) => d.landmark) ?? doors[0]) : undefined;
   const door = room
     ? { x: room.x, y: room.y, facing: room.facing, sprites: { intact: room.frames.closed, damaged: room.frames.open, highlight: room.frames.highlight } }

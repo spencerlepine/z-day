@@ -1,4 +1,6 @@
 // Shared shapes of the generator's data.
+import type { LinkId } from './rooms/links.ts';
+
 export interface Rect {
   x: number;
   y: number;
@@ -13,7 +15,7 @@ export interface Point {
 
 export type Plane = string; // 'overworld' or `indoor:<storey>` (0 ground, +1 up, -1 down)
 
-// Config entries, as listed in lib/config/areas.ts and indoors.ts.
+// Config entries, as listed in lib/config/areas.ts. Indoor rooms are lib/rooms/load.ts RoomMap.
 export interface AreaConfig {
   id: string;
   name: string;
@@ -21,17 +23,6 @@ export interface AreaConfig {
   height: number;
   x?: number;
   y?: number;
-}
-
-export interface RoomConfig {
-  id: string;
-  name: string;
-  width: number;
-  height: number;
-  door?: string; // entered from this map: an area (ground storey) or the room above (one storey down)
-  stairs?: string; // entered by stairs up from this room: one storey up
-  link?: string; // joined to this room on its storey
-  exits?: string[];
 }
 
 // A laid-out area or room: config plus its position and plane.
@@ -132,7 +123,7 @@ export interface Grid extends Rect {
 // they carry no `sprites`.
 export interface Door {
   id: string;
-  type: 'door' | 'cellar_hatch' | 'cellar_ladder' | 'stairs_up' | 'stairs_down';
+  type: LinkId; // any link id in content/data/world/props/{doors,hatches,ladders,stairs}.yaml (lib/rooms/links.ts)
   x: number;
   y: number;
   destination: string;
@@ -173,6 +164,7 @@ export interface GameMap {
   difficulty: string;
   ambientMusic: string;
   indoor: boolean;
+  storey?: number; // indoor maps: 0 ground level, +1 up, -1 down (lib/rooms/load.ts)
   spawnX: number;
   spawnY: number;
   tilesets: string[];

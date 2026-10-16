@@ -1,9 +1,10 @@
 import type { Random } from './random.ts';
-import type { Graph, Link, Node, Point, Rect, RoomConfig } from './types.ts';
+import type { Graph, Link, Node, Point, Rect } from './types.ts';
+import type { RoomMap } from './rooms/load.ts';
 import { seeded } from './random.ts';
 import { overlaps } from './world.ts';
 import { center, createGraph, addNode, addLink, canPlace } from './graph.ts';
-import { linkExits } from './exits.ts';
+import { ROOM_SIZE } from './indoor.ts';
 
 interface Gap {
   touchChance: number;
@@ -17,8 +18,6 @@ type Size = Pick<Rect, 'width' | 'height'>;
 type Spot = Point & { from?: string | null };
 type Unplaced = Omit<Node, 'x' | 'y'> & Partial<Point>;
 
-// `001-001-001_room` → 2. Overworld ids have one segment, nesting 0.
-const nestingOf = (id: string): number => id.split('_')[0].split('-').length - 1;
 const planeOf = (storey: number): string => `indoor:${storey}`;
 
 // A spot off one side of `anchor`, `gap` tiles out, slid along that side so the two still face each other.
@@ -63,42 +62,37 @@ function place(graph: Graph, area: Unplaced, attempts: number, attempt: (i: numb
   return spot;
 }
 
-// Indoor: each storey is its own plane. A `door` or `stairs` room starts a cluster near the center of
-// what it is entered from (widening the search if crowded) and links to it across planes; a `link` room
-// goes off a side of its same-storey neighbour and links to it on the plane. `exits` add doors out
-// (lib/exits.ts). Indoor positions are best-effort, for the preview only: rooms may overlap when
-// crowded, as their x/y means nothing in the game.
-function layoutRooms(graph: Graph, rng: Random, rooms: RoomConfig[], config: LayoutConfig): Node[] {
-  for (const room of rooms) {
-    const nesting = nestingOf(room.id);
-    const parentId = room.door ?? room.stairs ?? room.link;
-    const parent = graph.nodes.get(parentId!);
-    if (!parent) throw new Error(`layout: ${room.id} is listed before ${parentId}`);
-    const entered = !!(room.door || room.stairs);
-    const expected = entered ? nestingOf(parentId!) + 1 : nestingOf(parentId!);
-    if (nesting !== expected) throw new Error(`layout: ${room.id} should be nested ${expected} deep under ${parentId}`);
-    // The storey: a ground room off its area, a cellar one down from the room above, an attic one up.
-    const storey = parent.storey === undefined ? 0 : room.door ? parent.storey - 1 : room.stairs ? parent.storey + 1 : parent.storey;
-
-    const area = { ...room, indoor: true, storey, plane: planeOf(storey) };
-    if (entered) {
-      place(graph, area, config.attempts, (i) => nearSpot(rng, parent, area, config.indoor.entryJitter + i), false);
-      addLink(graph, parentId!, room.id);
-    } else {
+// Indoor: each storey is its own plane, and each map sits on its own storey (lib/rooms/load.ts, from the
+// YAML `entry` chain). A map entered across storeys, or straight off the overworld, starts a cluster near
+// the center of what it is entered from (widening the search if crowded) and links to it across planes; a
+// map entered level from another map (a door, a mine drift, a wall vent) goes off a side of it and links to
+// it on the plane. Each `joins` request adds one more link into the map. Indoor positions are best-effort,
+// for the preview only: maps may overlap when crowded, as their x/y means nothing in the game.
+function layoutRooms(graph: Graph, rng: Random, maps: RoomMap[], config: LayoutConfig): Node[] {
+  for (const map of maps) {
+    const parentId = map.parent ?? map.home;
+    const parent = graph.nodes.get(parentId);
+    if (!parent) throw new Error(`layout: ${map.id} is listed before ${parentId}`);
+    const area = { id: map.id, name: map.name, ...ROOM_SIZE, storey: map.storey, plane: planeOf(map.storey) };
+    if (map.parent && parent.storey === map.storey) {
       place(graph, area, config.attempts, () => ({ ...sideSpot(rng, parent, area, gapFor(rng, config.indoor)), from: parentId }), false);
+    } else {
+      place(graph, area, config.attempts, (i) => nearSpot(rng, parent, area, config.indoor.entryJitter + i), false);
+      addLink(graph, parentId, map.id);
     }
   }
-  linkExits(graph, seeded('layout:exits'), rooms); // last, so an exit can lead to any room
-  return rooms.map((r) => graph.nodes.get(r.id)!);
+  // Joins last, so one can come from any map.
+  for (const map of maps) for (const join of map.joins) addLink(graph, join.from ?? map.home, map.id);
+  return maps.map((m) => graph.nodes.get(m.id)!);
 }
 
-// Lays out the indoor rooms around the already-placed areas (lib/areas/place.ts does the overworld).
-// Returns the rooms and the full link list (area links + room doors/links/exits).
-function layoutIndoor(areas: Node[], areaLinks: Link[], rooms: RoomConfig[], config: LayoutConfig) {
+// Lays out the indoor maps around the already-placed areas (lib/areas/place.ts does the overworld).
+// Returns the maps' nodes and the full link list (area links + each map's way in and its joins).
+function layoutIndoor(areas: Node[], areaLinks: Link[], maps: RoomMap[], config: LayoutConfig) {
   const graph = createGraph();
   areas.forEach((a) => addNode(graph, a));
   areaLinks.forEach((l) => addLink(graph, l.from, l.to));
-  const placed = layoutRooms(graph, seeded('layout:indoor'), rooms, config);
+  const placed = layoutRooms(graph, seeded('layout:indoor'), maps, config);
   return { rooms: placed, links: graph.links };
 }
 

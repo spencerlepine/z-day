@@ -25,14 +25,6 @@ function neighbors(graph: Graph, id: string): string[] {
   return graph.links.filter((l) => l.from === id || l.to === id).map((l) => (l.from === id ? l.to : l.from));
 }
 
-// The overworld area a map belongs to: its id's first segment (`004-002-001_room` → `004_overworld`).
-const homeOf = (id: string): string => `${id.split(/[-_]/)[0]}_overworld`;
-
-// Overworld areas one overworld link away from `areaId`.
-function areaNeighbors(graph: Graph, areaId: string): string[] {
-  return neighbors(graph, areaId).filter((id) => graph.nodes.get(id)!.plane === 'overworld');
-}
-
 const planeLinks = (graph: Graph, plane: Plane): Link[] =>
   graph.links.filter((l) => graph.nodes.get(l.from)!.plane === plane && graph.nodes.get(l.to)!.plane === plane);
 
@@ -107,4 +99,4 @@ function canPlace(graph: Graph, area: Node, fromId: string | null | undefined): 
   return true;
 }
 
-export { center, homeOf, createGraph, addNode, addLink, neighbors, areaNeighbors, linkSegment, canPlace };
+export { center, createGraph, addNode, addLink, neighbors, linkSegment, canPlace };

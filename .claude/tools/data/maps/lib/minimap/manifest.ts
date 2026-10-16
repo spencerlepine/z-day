@@ -13,6 +13,7 @@ import { WORLD_ART } from '../paths.ts';
 import type { createCache } from '../cache.ts';
 import type { createTileColors } from './colors.ts';
 import type { GameMap, Grid, Point } from '../types.ts';
+import { homeOf, topMapOf } from '../rooms/load.ts';
 
 type Cache = ReturnType<typeof createCache>;
 type Colors = ReturnType<typeof createTileColors>;
@@ -75,14 +76,14 @@ function encoder(colors: Colors, tpp: number, cache: Cache) {
 
 const header = (map: GameMap) => ({ mapId: map.id, name: map.name || map.id, difficulty: map.difficulty || 'safe' });
 
-// Where a room's building is entered from outside, on the world image: the door on its home area
-// into the cluster's ground-level room (`004-002-001_room` → `004-002_room`, entered from
-// `004_overworld`). Until doors are placed on the maps, the home area's center stands in for it.
+// Where a room's building is entered from outside, on the world image: the door on its home area into
+// the top map of its parent chain (lib/rooms/load.ts homeOf / topMapOf). Until doors are placed on the
+// maps, the home area's center stands in for it.
 function entranceOf(room: GameMap, areasById: Map<string, GameMap>, placed: Map<string, PixelRect>, tpp: number): Point {
-  const [home, top] = room.id.replace(/_room$/, '').split('-');
-  const area = areasById.get(`${home}_overworld`)!;
+  const area = areasById.get(homeOf(room.id))!;
   const rect = placed.get(area.id)!;
-  const door = (area.interactables as { destination?: string; x: number; y: number }[]).find((it) => it.destination === `${home}-${top}_room`);
+  const top = topMapOf(room.id);
+  const door = (area.interactables as { destination?: string; x: number; y: number }[]).find((it) => it.destination === top);
   const tile = door ? { x: door.x + 0.5, y: door.y + 0.5 } : { x: area.width / 2, y: area.height / 2 };
   return { x: rect.x + tile.x / tpp, y: rect.y + tile.y / tpp };
 }

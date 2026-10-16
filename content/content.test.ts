@@ -795,6 +795,47 @@ describe('buildings', () => {
 	);
 });
 
+// Indoor rooms (data/world/rooms, schema in its _common.yaml): `plan` names one of the map generator's shape
+// builders or is '' (infer), and a map root with an explicit `plan: division` gives every zone of its map a
+// `size`. A map root is a room entered by anything but a doorway (or by a doorway from another depth); its
+// zones are the rooms reached from it through doorways at the same depth (.claude/tools/data/maps lib/rooms/load.ts).
+describe('rooms', () => {
+	const PLANS = ['', 'division', 'box', 'bsp', 'cave', 'mine', 'network'];
+	const rooms = entriesOf('data/world/rooms');
+	const byId = new Map(rooms.map(({ entry }) => [String(entry.id), entry]));
+	const isRoot = (room: Json) => {
+		const parent = byId.get(String(room.parent));
+		return room.entry !== 'doorway' || !parent || parent.depth !== room.depth;
+	};
+	const rootOf = (room: Json): Json => {
+		const seen = new Set<Json>();
+		let at = room;
+		while (!isRoot(at) && !seen.has(at)) {
+			seen.add(at);
+			at = byId.get(String(at.parent))!;
+		}
+		return at;
+	};
+
+	it.each(rooms.map(({ file, entry }) => [at(file, entry), entry] as const))(
+		'%s has a known plan',
+		(_, room) => {
+			expect(PLANS).toContain(room.plan);
+		},
+	);
+
+	it('gives every zone of a plan: division map a size', () => {
+		const unsized = rooms
+			.map(({ entry }) => entry)
+			.filter((room) => {
+				const root = rootOf(room);
+				return root.plan === 'division' && isRoot(root) && !room.size;
+			})
+			.map((room) => `${String(rootOf(room).id)}: ${String(room.id)}`);
+		expect(unsized).toEqual([]);
+	});
+});
+
 // Placeholders: art that stands in until the real art is drawn. Allowed, so this never fails; it prints
 // every place still using one so nothing is forgotten. Placeholder art is any `sprite-placeholder` file
 // (each art folder has one), the `placeholder-trees` sheet and its `placeholder-tree` object; a YAML

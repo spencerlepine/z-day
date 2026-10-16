@@ -7,8 +7,8 @@ import { readContent, text } from './content.ts';
 // is placed by lib/layout.ts, sprawling out from the ones before it. The world origin (0,0) is the Log
 // Cabin area's center. Each area's spawn is a seeded tile on land (lib/spawn.ts). A map's name is its
 // area's (`nameKey` in content/data/world/areas/*.yaml, text in content/locales/en.yaml).
-// Ids 003/004/006/009 keep their indoor rooms (lib/config/indoors.ts): Farmhouse, Sewer Entrance, Bunker,
-// Shack. Placement step 2 (each area on a biome that matches its buildings) is TODO.
+// Indoor rooms hang off an area by its `area` id (content/data/world/rooms, lib/rooms/load.ts). Placement
+// step 2 (each area on a biome that matches its buildings) is TODO.
 interface MapEntry {
   id: string;
   area: string;
@@ -51,8 +51,13 @@ const LAYOUT = {
 // (N/E/S/W) rolls its own 15..25 tiles from WORLD_SEED.
 const PADDING = { min: 15, max: 25 };
 
+// Each area's overworld map id (`suburbs` → `005_overworld`), the first map an area appears on: the map an
+// indoor room of that area (content/data/world/rooms, lib/rooms/load.ts) is entered from.
+const MAP_OF_AREA = new Map<string, string>();
+for (const map of OVERWORLD) if (!MAP_OF_AREA.has(map.area)) MAP_OF_AREA.set(map.area, map.id);
+
 // Each overworld map's boss, by map id; a map with none is absent.
 const BOSS_OF = new Map(OVERWORLD.filter((m) => m.boss).map((m) => [m.id, m.boss!]));
 
-export { AREAS, BOSS_OF, LAYOUT, PADDING };
+export { AREAS, BOSS_OF, LAYOUT, MAP_OF_AREA, PADDING };
 export type { MapBoss };

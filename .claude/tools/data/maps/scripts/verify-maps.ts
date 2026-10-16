@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { findOverlaps } from '../lib/world.ts';
-import { homeOf } from '../lib/graph.ts';
+import { homeOf } from '../lib/rooms/load.ts';
 import { groundMaterialOf } from '../lib/tiles.ts';
 import { LIQUIDS } from '../lib/config/biomes/index.ts';
 import { unreachable } from '../lib/reach.ts';

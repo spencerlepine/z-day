@@ -1,34 +1,29 @@
 import type { Door, GameMap, Node } from './types.ts';
 import type { LinkId } from './rooms/links.ts';
+import type { RoomMap } from './rooms/load.ts';
+import type { Plan, Slot } from './rooms/plan.ts';
 import { placementOf } from './rooms/links.ts';
-import { LAYER_NAMES, groundCenterGid } from './tiles.ts';
+import { FLOOR, WALL, planOf } from './rooms/plan.ts';
+import { paintRing } from './rooms/paint-ring.ts';
+import { skinWalls } from './rooms/skin.ts';
+import { approachOf, floodFloor, solidsOf } from './rooms/verify.ts';
+import { ROOM_LAYER_NAMES, groundCenterGid, isGroundSheet } from './tiles.ts';
+import { FALLBACK_FLOOR } from './config/rooms.ts';
 import { AMBIENT_MUSIC } from './config/music.ts';
 
-// The placeholder builder, until the room shape builders (indoor v2 phase 2 on) replace it: every map is a
-// ROOM_SIZE square of wood floor with no walls.
-const ROOM_SIZE = { width: 25, height: 25 };
-const FLOOR = 'wood-plank';
+// Step 8 builds each indoor map from its plan (lib/rooms/plan.ts): the plan's mask, its walls painted by the
+// `ring` painter (the `mass` painter, phase 4 of the indoor v2 plan, for mass plans) and skinned to the rolled
+// material, a flat floor, and the links in the plan's slots.
 const DOOR = 'doors-indoor-log';
 
 // One link on a map: its interactable id (lib/rooms/links.ts) and the map it leads to.
 export type RoomLink = { type: LinkId; to: string };
 
-// Where a map's links sit on the placeholder floor. The way back is in the middle of the top edge: a wall
-// link (a door, a doorway, a vent) in the top row, its front facing south into the room, so stepping back
-// in lands below it; a floor link (stairs, a ladder) one row down. The links deeper in spread out from it,
-// 3 tiles apart: wall links along the top row, floor links along a row 6 up from the bottom (further
-// rows above it when one fills). Where a player lands is the game's (arrivalTile), from each link's
-// facing; nothing is pinned here.
-const SPACING = 3;
-function spot(room: Node, at: 'wall' | 'floor', n: number): { x: number; y: number } {
-  const perRow = Math.floor((room.width - 1) / SPACING); // slots 0, -3, +3, -6, +6 … off the middle
-  const k = n % perRow;
-  const x = Math.floor(room.width / 2) + (k % 2 ? -1 : 1) * SPACING * Math.ceil(k / 2);
-  return at === 'wall' ? { x, y: 0 } : { x, y: room.height - 6 - SPACING * Math.floor(n / perRow) };
-}
-
 const idOf = (room: Node, n: number) => `${room.id}_${String(n).padStart(3, '0')}`;
 
+// A link in its slot. A wall link (a door, a doorway, a vent) stands in its gap in the north wall, its front
+// facing south into the room, so stepping back in lands two cells below it; a floor link (stairs, a ladder)
+// stands on its floor cell. Where a player lands is the game's (arrivalTile), from each link's facing.
 function linkDoor(room: Node, link: RoomLink, n: number, at: { x: number; y: number }): Door {
   const wall = placementOf(link.type) === 'wall';
   return {
@@ -41,38 +36,95 @@ function linkDoor(room: Node, link: RoomLink, n: number, at: { x: number; y: num
   };
 }
 
-// Step 8 — an indoor map: its own map, floored flat. `globalPosistion` is its spot on its storey's plane.
-// `back` is the way back out and the map the game loads through it: the streamed overworld for a map
-// entered through an area's building door, else the map it is entered from; never an area id, which the
-// game cannot load. `links` are the ways deeper in, one per map entered from this one (and per join).
-function buildRoom(room: Node, back: RoomLink | null, links: RoomLink[]): GameMap {
-  const size = room.width * room.height;
-  const backDoor = back ? [linkDoor(room, back, 1, placementOf(back.type) === 'wall' ? spot(room, 'wall', 0) : { x: Math.floor(room.width / 2), y: 1 })] : [];
-  const used = { wall: back && placementOf(back.type) === 'wall' ? 1 : 0, floor: 0 };
-  const deeper = links.map((link, i) => {
-    const at = placementOf(link.type);
-    return linkDoor(room, link, backDoor.length + i + 1, spot(room, at, used[at]++));
-  });
+// The floor: the centre tile of the first zone's highest-weight `floor.sheets` entry when that is a registered
+// ground sheet (content/art/world/tilesets.json), else FALLBACK_FLOOR. Real flooring is indoor v2 phase 9.
+function floorSheetOf(map: RoomMap): string {
+  const sheets = ((map.zones[0] ?? map.root).floor as { sheets?: Record<string, number> } | undefined)?.sheets ?? {};
+  const top = Object.entries(sheets).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const name = top ? (/([^/]+)\.png$/.exec(top)?.[1] ?? '') : '';
+  return name && isGroundSheet(name) ? name : FALLBACK_FLOOR;
+}
+
+// The spawn: the reachable floor cell nearest the middle that holds no link (v1 findRoomSpawn).
+function spawnOf(plan: Plan): { x: number; y: number } {
+  const solids = solidsOf(plan);
+  const start = plan.slots[0] ? approachOf(plan, plan.slots[0]) : null;
+  const reached = start ? floodFloor(plan, solids, start).reached : null;
+  const cx = Math.floor(plan.w / 2);
+  const cy = Math.floor(plan.h / 2);
+  let best = { x: cx, y: cy };
+  let bestD = Infinity;
+  for (let i = 0; i < plan.cell.length; i++) {
+    if (plan.cell[i] !== FLOOR || solids.has(i) || (reached && !reached[i])) continue;
+    const x = i % plan.w;
+    const y = (i - x) / plan.w;
+    if (plan.slots.some((s) => s.kind === 'wall' && s.x === x && y <= s.y + plan.northDepth)) continue;
+    const d = (x - cx) ** 2 + (y - cy) ** 2;
+    if (d < bestD) {
+      bestD = d;
+      best = { x, y };
+    }
+  }
+  return best;
+}
+
+// Step 8 — an indoor map, built from its plan. `globalPosistion` is its spot on its storey's plane (lib/layout.ts
+// sizes it to the plan). `back` is the way back out and the map the game loads through it: the streamed
+// overworld for a map entered through an area's building door, else the map it is entered from; never an area
+// id, which the game cannot load. `links` are the ways deeper in, one per map entered from this one (and per
+// join). The way back takes the plan's first slot; the rest take the next free slot of their kind.
+function buildRoom(room: Node, map: RoomMap, back: RoomLink | null, links: RoomLink[]): GameMap {
+  const plan = planOf(map);
+  if (plan.w !== room.width || plan.h !== room.height) throw new Error(`indoor: ${room.id} is laid out ${room.width}x${room.height}, its plan is ${plan.w}x${plan.h}`);
+  const size = plan.w * plan.h;
+
+  const free = { wall: plan.slots.filter((s) => s.kind === 'wall'), floor: plan.slots.filter((s) => s.kind === 'floor') };
+  const take = (link: RoomLink, first: boolean): Slot | undefined => {
+    const pool = free[placementOf(link.type)];
+    const slot = first && plan.slots[0] && pool.includes(plan.slots[0]) ? plan.slots[0] : pool.find((s) => s !== plan.slots[0]) ?? pool[0];
+    if (slot) pool.splice(pool.indexOf(slot), 1);
+    return slot;
+  };
+  // A link with no slot left (a plan that failed verify, reported by check-rooms) still goes in, on the spawn.
+  const spawn = spawnOf(plan);
+  const doors: Door[] = [];
+  if (back) doors.push(linkDoor(room, back, 1, take(back, true) ?? spawn));
+  for (const link of links) doors.push(linkDoor(room, link, doors.length + 1, take(link, false) ?? spawn));
+
+  const { gids, role } = paintRing(plan, map.id);
+  const skin = skinWalls(plan, map, gids, role);
+  const floor = floorSheetOf(map);
+  const floorGid = groundCenterGid(floor);
+  // The floor goes under every walkable cell and every wall inside the ring (piers, columns, the north face);
+  // the ring pieces are part-transparent, so floor under one would leak past the room's edge.
+  const ground = Array.from(plan.cell, (c, i) => (c === FLOOR || (c === WALL && !onEdge(plan, i)) ? floorGid : 0));
+
+  const data: Record<string, number[]> = { 'ground-base': ground, structures: skin.structures, 'wall-decor': skin.decor };
   return {
     id: room.id,
     globalPosistion: { x: room.x, y: room.y },
     name: room.name,
-    width: room.width,
-    height: room.height,
+    width: plan.w,
+    height: plan.h,
     tileSize: 16,
     difficulty: 'moderate',
     ambientMusic: AMBIENT_MUSIC,
     indoor: true,
     ...(room.storey !== undefined ? { storey: room.storey } : {}),
-    spawnX: Math.floor(room.width / 2),
-    spawnY: Math.floor(room.height / 2),
-    tilesets: [FLOOR],
-    layers: LAYER_NAMES.map((name) => ({
-      name,
-      data: new Array(size).fill(name === 'ground-base' ? groundCenterGid(FLOOR) : 0),
-    })),
-    interactables: [...backDoor, ...deeper],
+    floorCells: plan.stats.floorCells,
+    spawnX: spawn.x,
+    spawnY: spawn.y,
+    tilesets: [floor, ...skin.tilesets],
+    layers: ROOM_LAYER_NAMES.map((name) => ({ name, data: data[name] ?? new Array(size).fill(0) })),
+    interactables: doors,
   };
 }
 
-export { ROOM_SIZE, buildRoom };
+// A cell on the plan's outer edge: where a box's ring stands.
+function onEdge(plan: Plan, i: number): boolean {
+  const x = i % plan.w;
+  const y = (i - x) / plan.w;
+  return x === 0 || y === 0 || x === plan.w - 1 || y === plan.h - 1;
+}
+
+export { buildRoom };

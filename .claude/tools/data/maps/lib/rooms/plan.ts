@@ -1,0 +1,197 @@
+// The common plan model every room shape builder outputs, which algorithm builds a map (`planKind`), and the
+// build loop: reroll, then fall back. Phase 2 of the indoor v2 plan (.dev/indoor-v2). Every later pass (walls,
+// floors, ledges, furniture, links, containers, spawn) reads only the `Plan`, never the algorithm.
+//
+// Each builder draws only from `seeded(`${root.id}:<builder>:<attempt>`)` (and `hashAt`), so changing one room
+// never moves another. A builder that fails verify (lib/rooms/verify.ts) reruns on its next attempt, up to
+// PLAN.attempts, then falls back one step (PLAN.fallback). Generation never throws for content: a fallback, or a
+// `box` that still fails, is a warning on the plan, and scripts/check-rooms.ts reports it.
+import type { Rect } from '../types.ts';
+import type { Random } from '../random.ts';
+import type { PlanName, RoomEntry, RoomMap } from './load.ts';
+import type { LinkAt } from './links.ts';
+import { seeded } from '../random.ts';
+import { PLAN, PLAN_HINTS } from '../config/rooms.ts';
+import { ROOM_MAPS } from './load.ts';
+import { placementOf } from './links.ts';
+import { buildBox, boxInput } from './box.ts';
+import { verifyPlan } from './verify.ts';
+
+// One cell of the mask. WALL is a 1-cell building wall (the `ring` painter); ROCK is solid mass (caves, mines,
+// crypts: the `mass` painter, phase 4).
+const VOID = 0;
+const ROCK = 1;
+const WALL = 2;
+const FLOOR = 3;
+const LIQUID = 4;
+type Cell = typeof VOID | typeof ROCK | typeof WALL | typeof FLOOR | typeof LIQUID;
+
+// A zone of the plan: a YAML room id, or a generated role ('tunnel', 'chamber', 'alcove', 'stope', 'corridor', …).
+interface PlanZone {
+  id: string;
+  role: string;
+  rect: Rect;
+}
+
+// A link spot: a gap in the north wall (`wall`, the link stands in the gap at y), a floor cell (`floor`), or a
+// gap in the south wall (`south`). `zone` indexes `zones`.
+interface Slot {
+  x: number;
+  y: number;
+  kind: 'wall' | 'floor' | 'south';
+  zone: number;
+}
+
+interface PlanStats {
+  floorCells: number;
+  attempts: number; // builds run in all, across fallbacks
+  kind: string; // `built`, or `inferred>built` when a kind built as something else (a stand-in or a fallback)
+  inferred: PlanName; // planKind(map)
+  built: PlanName; // the builder that made this plan
+  fallback: boolean; // a builder failed every attempt and the map fell back
+  zones: number;
+  band: [number, number]; // the floorCells accept band verify checks
+  warnings: string[];
+}
+
+interface Plan {
+  w: number;
+  h: number;
+  cell: Uint8Array; // Cell per tile, row by row
+  zone: Int16Array; // index into zones, -1 = none
+  zones: PlanZone[];
+  walls: 'ring' | 'mass'; // which painter draws it
+  northDepth: 0 | 1; // face rows under the north wall (the root's walls.northDepth)
+  slots: Slot[]; // slots[0] is the way back (the map's entry); then the other wall slots, then the floor slots
+  doorways: { x: number; y: number }[][]; // cut gaps; later passes keep them and their approach cells clear
+  stats: PlanStats;
+}
+
+// How many links a map holds, by where they stand: the way back (`entry`, counted in its own kind) plus one per
+// map entered from this one and one per join out of it.
+interface LinkNeeds {
+  entry: LinkAt;
+  wall: number;
+  floor: number;
+}
+
+// One build: the map, the kind it builds for (a stand-in box sizes itself from it), what links it needs, and
+// whether this is the builder's last attempt.
+interface BuildContext {
+  map: RoomMap;
+  kind: PlanName;
+  needs: LinkNeeds;
+  last: boolean;
+}
+type Builder = (ctx: BuildContext, rng: Random) => Plan;
+
+// The builders that exist. Every other kind builds as a stand-in `box` (PLAN.built) until its phase adds it.
+const BUILDERS: Partial<Record<PlanName, Builder>> = {
+  box: (ctx, rng) => buildBox(boxInput(ctx), rng),
+};
+
+// The YAML `walls` block (_common.yaml).
+interface WallsArt {
+  sheets: Record<string, number>;
+  partitions: Record<string, number>;
+  northDepth: number;
+}
+const wallsOf = (room: RoomEntry): WallsArt => (room.walls ?? { sheets: {}, partitions: {}, northDepth: 0 }) as WallsArt;
+
+// A wall sheet path's material (`/art/…/indoor-rooms-mine-rock.json` → `mine-rock`); '' for anything else.
+const materialOf = (sheet: string): string => /indoor-rooms-(.+)\.json$/.exec(sheet)?.[1] ?? '';
+
+const CAVE_ID = /(cave|cavern|lake|river|cenote|hollow)$/;
+const CAVE_ENTRY = new Set(['cave-mouth', 'rope-hole', 'dirt-hole']);
+const BSP_WALLS = /^(crypt-stone|ossuary-bone|gothic-stone|bunker-.*|clinical)$/;
+const NETWORK_WALLS = /^(sewer-brick.*|duct-steel)$/;
+const MINE_WALLS = /^(mine-.*|shored-earth)$/;
+
+// Which algorithm builds `map`: the root's explicit `plan:` always wins, else it is inferred from the root (the
+// design table in .dev/indoor-v2): a sized root is a `division` (2+ zones) or a `box`; an unsized one is a
+// `cave` by its id, a `mine` (or a v1 hint, PLAN_HINTS) by its entry or walls, a `cave` by its entry, a `bsp`
+// by its walls or as an arena / boss lair, a `network` by its walls. Anything left over is a `network`.
+function planKind(map: RoomMap): PlanName {
+  const root = map.root;
+  if (root.plan) return root.plan;
+  if (root.size) return map.zones.length >= 2 ? 'division' : 'box';
+  const walls = Object.keys(wallsOf(root).sheets).map(materialOf);
+  if (CAVE_ID.test(root.id)) return 'cave';
+  if (PLAN_HINTS[root.id]) return PLAN_HINTS[root.id];
+  if (root.entry.startsWith('mine-') || walls.some((m) => MINE_WALLS.test(m))) return 'mine';
+  if (CAVE_ENTRY.has(root.entry)) return 'cave';
+  if (walls.some((m) => BSP_WALLS.test(m)) || /arena|boss-lair/.test(root.id)) return 'bsp';
+  if (walls.some((m) => NETWORK_WALLS.test(m))) return 'network';
+  return 'network';
+}
+
+// The links `map` holds (lib/build.ts places them): its way back, the way into every map entered from it, and
+// every join out of it.
+function linkNeeds(map: RoomMap, maps: RoomMap[] = ROOM_MAPS): LinkNeeds {
+  const entry = placementOf(map.link.back);
+  const needs: LinkNeeds = { entry, wall: 0, floor: 0 };
+  needs[entry]++;
+  for (const other of maps) {
+    if (other.parent === map.id) needs[placementOf(other.link.link)]++;
+    for (const join of other.joins) if (join.from === map.id) needs[placementOf(join.link.link)]++;
+  }
+  return needs;
+}
+
+// Builds `map`'s plan: its kind's builder (a stand-in box until the kind has one), rerolled up to PLAN.attempts,
+// then one step down PLAN.fallback per failed kind. Never throws: the last plan built is returned with the
+// problems as warnings when nothing verifies.
+function buildPlan(map: RoomMap, needs: LinkNeeds = linkNeeds(map)): Plan {
+  const inferred = planKind(map);
+  const warnings: string[] = [];
+  let kind: PlanName = inferred;
+  let attempts = 0;
+  let fallback = false;
+  for (;;) {
+    const name: PlanName = BUILDERS[kind] ? kind : 'box';
+    const build = BUILDERS[name]!;
+    let plan: Plan | null = null;
+    let errors: string[] = [];
+    for (let attempt = 0; attempt < PLAN.attempts; attempt++) {
+      attempts++;
+      plan = build({ map, kind, needs, last: attempt === PLAN.attempts - 1 }, seeded(`${map.id}:${name}:${attempt}`));
+      errors = verifyPlan(plan, needs).errors;
+      if (!errors.length) break;
+    }
+    const next = errors.length ? PLAN.fallback[name] : undefined;
+    if (errors.length && next && next !== name) {
+      warnings.push(`${map.id}: ${name} failed ${PLAN.attempts} attempts (${errors[0]}); falling back to ${next}`);
+      fallback = true;
+      kind = next;
+      continue;
+    }
+    if (errors.length) warnings.push(...errors.map((e) => `${map.id}: ${e}`));
+    const done = plan!;
+    done.stats = {
+      ...done.stats,
+      attempts,
+      inferred,
+      built: name,
+      kind: inferred === name ? name : `${inferred}>${name}`,
+      fallback,
+      zones: done.zones.length,
+      warnings: [...warnings, ...done.stats.warnings],
+    };
+    return done;
+  }
+}
+
+// Each map's plan, built once per run.
+const plans = new Map<string, Plan>();
+function planOf(map: RoomMap): Plan {
+  if (!plans.has(map.id)) plans.set(map.id, buildPlan(map));
+  return plans.get(map.id)!;
+}
+
+// The cell index of (x, y), and the cell at (x, y) (VOID outside the plan).
+const indexOf = (plan: Plan, x: number, y: number): number => y * plan.w + x;
+const cellAt = (plan: Plan, x: number, y: number): Cell =>
+  x < 0 || y < 0 || x >= plan.w || y >= plan.h ? VOID : (plan.cell[y * plan.w + x] as Cell);
+
+export { BUILDERS, FLOOR, LIQUID, ROCK, VOID, WALL, buildPlan, cellAt, indexOf, linkNeeds, materialOf, planKind, planOf, wallsOf };
+export type { BuildContext, Builder, Cell, LinkNeeds, Plan, PlanStats, PlanZone, Slot, WallsArt };

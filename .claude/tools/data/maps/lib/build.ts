@@ -140,7 +140,7 @@ function buildWorld(cache: Cache) {
     const from = map.parent ?? (entered.has(map.id) ? OVERWORLD_ID : null);
     const back: RoomLink | null = from ? { type: map.link.back, to: from } : null;
     const links = deeper.get(room.id) ?? [];
-    return cache.step('room', hash(codeHash(import.meta.resolve('./indoor.ts')), room, back, links), () => buildRoom(room, back, links)); // 8. indoor
+    return cache.step('room', hash(codeHash(import.meta.resolve('./indoor.ts')), room, map, back, links), () => buildRoom(room, map, back, links)); // 8. indoor
   });
   return { grid: planted, depth, roads, props, areas, areaStats, areaMaps, roomMaps, graph };
 }

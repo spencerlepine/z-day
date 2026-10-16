@@ -165,6 +165,7 @@ export interface GameMap {
   ambientMusic: string;
   indoor: boolean;
   storey?: number; // indoor maps: 0 ground level, +1 up, -1 down (lib/rooms/load.ts)
+  floorCells?: number; // indoor maps: walkable floor cells of the plan (lib/rooms/plan.ts), for the enemy cap
   spawnX: number;
   spawnY: number;
   tilesets: string[];

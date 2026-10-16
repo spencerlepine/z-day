@@ -8,6 +8,10 @@ const LAYER_NAMES = [
   'objects',
   'structures',
 ];
+// An indoor room map's layers: the above plus the wall layers MapSystem draws. `wall-decor` is a wall's decal,
+// drawn over the `structures` tile in the same cell; `wall-spill*` is what a shaped wall paints on the floor
+// beside it (lib/rooms/skin.ts, the `mass` painter of indoor v2 phase 4).
+const ROOM_LAYER_NAMES = [...LAYER_NAMES, 'wall-decor', 'wall-spill', 'wall-spill-w', 'wall-spill-e'];
 
 // Ground material sheet (.claude/tools/art/world/terrain/ground), 5 columns. Rows 0-2 are the 15-piece edge set —
 // only CENTER is fully opaque, every other piece has ragged transparent edges so the layer beneath
@@ -56,4 +60,4 @@ const groundCenterGid = (material: string): number => groundGid(material, Piece.
 // True if `name` is a ground material's sheet (tilesets.json), not an object sheet.
 const isGroundSheet = (name: string): boolean => name in GROUND_FIRSTGID;
 
-export { LAYER_NAMES, Piece, CENTER_VARIANTS, groundGid, groundCenterGid, groundMaterialOf, isGroundSheet };
+export { LAYER_NAMES, ROOM_LAYER_NAMES, Piece, CENTER_VARIANTS, groundGid, groundCenterGid, groundMaterialOf, isGroundSheet };

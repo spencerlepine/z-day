@@ -12,7 +12,8 @@
     "render:crop": "node scripts/render-crop.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --ext .ts",
-    "render:areas": "node scripts/render-areas.ts"
+    "render:areas": "node scripts/render-areas.ts",
+    "check:rooms": "node scripts/check-rooms.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.5",

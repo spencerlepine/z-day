@@ -4,7 +4,7 @@ import type { RoomMap } from './rooms/load.ts';
 import { seeded } from './random.ts';
 import { overlaps } from './world.ts';
 import { center, createGraph, addNode, addLink, canPlace } from './graph.ts';
-import { ROOM_SIZE } from './indoor.ts';
+import { planOf } from './rooms/plan.ts';
 
 interface Gap {
   touchChance: number;
@@ -73,7 +73,8 @@ function layoutRooms(graph: Graph, rng: Random, maps: RoomMap[], config: LayoutC
     const parentId = map.parent ?? map.home;
     const parent = graph.nodes.get(parentId);
     if (!parent) throw new Error(`layout: ${map.id} is listed before ${parentId}`);
-    const area = { id: map.id, name: map.name, ...ROOM_SIZE, storey: map.storey, plane: planeOf(map.storey) };
+    const plan = planOf(map); // a map is as big as its plan (lib/rooms/plan.ts)
+    const area = { id: map.id, name: map.name, width: plan.w, height: plan.h, storey: map.storey, plane: planeOf(map.storey) };
     if (map.parent && parent.storey === map.storey) {
       place(graph, area, config.attempts, () => ({ ...sideSpot(rng, parent, area, gapFor(rng, config.indoor)), from: parentId }), false);
     } else {

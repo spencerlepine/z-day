@@ -44,7 +44,7 @@
     {
       "label": "training-disabled",
       "type": "shell",
-      "command": "if tmux has-session -t z-day-training 2>/dev/null; then tmux attach -t z-day-training; else tmux new -s z-day-training \"$SHELL\" -ic 'cd ~/workplace/z-day/tools/ai-player  && while true; do uv run python -m ai_player train; [ $? -eq 130 ] && break; echo \"restarting in 10s\"; sleep 10; done'; fi",
+      "command": "if tmux has-session -t z-day-training 2>/dev/null; then tmux attach -t z-day-training; else tmux new -s z-day-training \"$SHELL\" -ic 'cd ~/workplace/z-day/.dev/ai-player  && while true; do uv run python -m ai_player train; [ $? -eq 130 ] && break; echo \"restarting in 10s\"; sleep 10; done'; fi",
       "options": {
         "shell": {
           "executable": "${env:SHELL}",

@@ -1,6 +1,15 @@
 ## Launch Blockers
 
-- Prompt review FINISH-V2-INDOORS.md
+- Finish ALL indoor rooms - git commit -m 'v0.7.8: build all indoor rooms in map v2'
+
+```
+ /loop I need you to loop and execute all 15 implementation phases of this feature:
+/Users/notspencer/workplace/z-day/.dev/indoor-v2/chunk-*.md
+Spin up a sub-agent to handle the entire single chunk task. When it completes, stage
+ALL changes, and spin up the next agent.
+
+They should have enough documentation to proceed without supervision.
+```
 
 ## Training Blockers
 

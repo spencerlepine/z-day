@@ -33,4 +33,4 @@ See `./packaging/desktop/README.md`
 
 ## Mobile App Build
 
-See `./capacitor/README.md`
+See `./packaging/mobile/README.md`

@@ -1,0 +1,4 @@
+# Mobile build output, Xcode derived data and dependencies
+# (native web-bundle copies are ignored by ios/.gitignore and android/.gitignore)
+build/
+node_modules/

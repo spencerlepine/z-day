@@ -1,3 +1,3 @@
 # id, area, parent + entry, size, skins, walls, floor, ledges, props, decor, floorDecals, wallDecals, containers: schema in _common.yaml
 # done: an entry for every indoor room of the old area checklist (TODO-AREAS.md), migrated from the v1 interior configs; art not drawn yet is a sprite-placeholder with a TODO(art) note
-# TODO_PENDING: music -> audio id, spawn-table -> spawn-tables id, loot-table overrides, effects -> status-effects ids (ambient, e.g. a radiation lab), map placement (the v2 generator still reads lib/config/indoors.ts)
+# TODO_PENDING: music -> audio id, spawn-table -> spawn-tables id, loot-table overrides, effects -> status-effects ids (ambient, e.g. a radiation lab), map placement (the v2 generator reads these rooms in lib/rooms/load.ts; shapes and links are still placeholders)

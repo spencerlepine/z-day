@@ -19,6 +19,12 @@
 #   joins: more ways into this same map ({ from: room id or '' = overworld, entry, chance }): v1 shared network maps, one map entered
 #     from several places (four mine adits into the galleries, the vent ducts from every bunker level)
 #   size: floor cells inside the walls, { width: [min, max], height: [min, max] } from the v1 floorplans; null = generator's choice (networks, caves)
+#   plan: the shape builder for the map this room roots ('' = infer from the room | division | box | bsp | cave | mine | network); read on map
+#     roots only (a room whose entry is not doorway). A root with plan: division needs a size on every zone of its map
+#   planParams: overrides for that builder's knobs, e.g. { fill: 0.5 } on one cave; null = the builder's defaults
+#   near: division only: room ids this zone should share a wall (and a doorway) with
+#   storey: null = derived from the entry chain (stairs-up / ladder-up +1, the ways down -1, doors and doorways 0; .claude/tools/data/maps
+#     lib/rooms/links.ts); a number pins the map's storey for an odd case (0 ground level, +1 up, -1 down)
 #   skins: condition variants -> weight (abandoned, ransacked, rotted, overgrown, ...); a prop's `skins` swap its object per skin
 #   walls: the room's wall art
 #     sheets: interior wall material sheet (/art/world/indoor/interior-walls/indoor-rooms-<material>.json) -> weight; one rolled per room
@@ -68,6 +74,10 @@ joins:
     entry: ''
     chance: 0
 size: null
+plan: ''
+planParams: null
+near: []
+storey: null
 skins: {}
 walls:
   sheets: {}

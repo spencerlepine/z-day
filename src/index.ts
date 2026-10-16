@@ -75,6 +75,10 @@ import {
 } from './components/Input';
 import { AgentBridge } from './contract/AgentBridge';
 import {
+	installNativeBridge,
+	NativeFrameSource,
+} from './platform/nativeBridge';
+import {
 	InventorySubMode,
 	MenuCursorRegion,
 	MenuSurface,
@@ -330,6 +334,9 @@ gamepadInput.start();
 // The keyboard's half of the human controller frame, merged with the pad's each loop iteration.
 const keyboardFrames = new KeyboardFrameSource();
 const touchStick = new TouchControlsHUD();
+// The native app's back button and lifecycle (packaging/mobile/); inert on the web and desktop.
+const nativeFrames = new NativeFrameSource();
+installNativeBridge(nativeFrames);
 // Tracks whether the player last used keyboard or controller, so on-screen hints show the
 // matching letters. Must be installed before any screen renders its hints.
 installInputSourceTracking();
@@ -445,6 +452,7 @@ async function bootGame() {
 	);
 	const input = new Input();
 	keyboardFrames.isLivePlay = () => input.isGameplayMode();
+	nativeFrames.isLivePlay = () => input.isGameplayMode();
 	const soundSystem = new SoundSystem();
 	const musicSystem = new MusicSystem();
 
@@ -1721,14 +1729,17 @@ async function bootGame() {
 	const agentBridge = new AgentBridge();
 
 	/**
-	 * This iteration's controller frame: keyboard and pad merged, unless the bridge is attached.
+	 * This iteration's controller frame: every human source merged, unless the bridge is attached.
 	 * Both human sources are sampled either way, so a tap made during an AI run can't surface the
 	 * moment it detaches.
 	 */
 	const nextControllerFrame = () =>
 		agentBridge.select(
 			mergeFrames(
-				mergeFrames(touchStick.frame(), keyboardFrames.sample()),
+				mergeFrames(
+					mergeFrames(nativeFrames.frame(), touchStick.frame()),
+					keyboardFrames.sample(),
+				),
 				gamepadInput.readFrame(),
 			),
 		);

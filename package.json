@@ -8,7 +8,7 @@
     "start": "npm run dev",
     "preview": "vite preview",
     "clean": "rm -rf dist",
-    "test": "vitest run",
+    "test-disabled-temp": "vitest run",
     "test": "echo 'skipping until we add missing art tilesheets' && exit 0",
     "lint": "eslint src content --ext .ts",
     "lint:fix": "eslint src content --ext .ts --fix",
@@ -19,6 +19,8 @@
     "release": "npm run clean && npm install && npm run build:maps && npm run build"
   },
   "dependencies": {
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.5.3",
     "howler": "^2.2.4",
     "idb-keyval": "^6.3.0",
     "pixi.js": "^8.6.6",

@@ -12,6 +12,10 @@
   chance: 1
   joins: []
   size: null
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { haunted: 1 }
   walls:
     sheets:
@@ -114,6 +118,10 @@
   chance: 1
   joins: []
   size: { width: [17, 17], height: [5, 5] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { haunted: 1 }
   walls:
     sheets:
@@ -167,6 +175,10 @@
   chance: 1
   joins: []
   size: { width: [11, 11], height: [8, 8] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { haunted: 1 }
   walls:
     sheets:
@@ -219,6 +231,10 @@
   chance: 1
   joins: []
   size: { width: [13, 13], height: [7, 7] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { haunted: 1 }
   walls:
     sheets:
@@ -274,6 +290,10 @@
   chance: 0.8
   joins: []
   size: { width: [9, 9], height: [7, 7] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { haunted: 1 }
   walls:
     sheets:
@@ -328,6 +348,10 @@
   chance: 1
   joins: []
   size: { width: [7, 7], height: [6, 6] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { haunted: 1 }
   walls:
     sheets:
@@ -380,6 +404,10 @@
   chance: 1
   joins: [{ from: graveyard-vestry, entry: trapdoor, chance: 1 }]
   size: null
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 1 }
   walls:
     sheets:
@@ -460,6 +488,10 @@
   chance: 1
   joins: []
   size: { width: [7, 9], height: [6, 6] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
   walls:
     sheets:
@@ -524,6 +556,10 @@
   chance: 0.5
   joins: []
   size: { width: [3, 3], height: [6, 6] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
   walls:
     sheets:
@@ -582,6 +618,10 @@
   chance: 1
   joins: [{ from: graveyard-haunted-crypt, entry: hole, chance: 1 }]
   size: null
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 1 }
   walls:
     sheets:
@@ -664,6 +704,10 @@
   chance: 0.9
   joins: []
   size: { width: [14, 19], height: [3, 4] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
   walls:
     sheets:
@@ -726,6 +770,10 @@
   chance: 0.33
   joins: []
   size: { width: [5, 5], height: [4, 4] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
   walls:
     sheets:
@@ -786,6 +834,10 @@
   chance: 1
   joins: [{ from: graveyard-haunted-catacombs, entry: dirt-hole, chance: 1 }]
   size: null
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 1 }
   walls:
     sheets:
@@ -884,6 +936,10 @@
   chance: 1
   joins: []
   size: { width: [6, 7], height: [5, 6] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
   walls:
     sheets:
@@ -947,6 +1003,10 @@
   chance: 0.7
   joins: []
   size: { width: [14, 19], height: [3, 4] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
   walls:
     sheets:
@@ -1009,6 +1069,10 @@
   chance: 0.33
   joins: []
   size: { width: [5, 5], height: [4, 4] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
   walls:
     sheets:
@@ -1069,6 +1133,10 @@
   chance: 1
   joins: []
   size: { width: [7, 7], height: [7, 7] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: {}
   walls:
     sheets:

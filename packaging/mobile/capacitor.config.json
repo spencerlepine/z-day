@@ -1,0 +1,7 @@
+{
+  "appId": "com.zday.game",
+  "appName": "Z-Day",
+  "webDir": "../../dist",
+  "backgroundColor": "#1a1a1a",
+  "ios": { "contentInset": "never" }
+}

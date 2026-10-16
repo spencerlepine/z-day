@@ -12,6 +12,10 @@
   chance: 1
   joins: []
   size: { width: [6, 7], height: [7, 7] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.6, ransacked: 0.4 }
   walls:
     sheets:
@@ -66,6 +70,10 @@
   chance: 1
   joins: []
   size: { width: [3, 3], height: [4, 4] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.6, ransacked: 0.4 }
   walls:
     sheets:
@@ -114,6 +122,10 @@
   chance: 1
   joins: []
   size: { width: [3, 3], height: [3, 3] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.6, ransacked: 0.4 }
   walls:
     sheets:
@@ -164,6 +176,10 @@
   chance: 1
   joins: []
   size: { width: [4, 4], height: [7, 7] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.6, ransacked: 0.4 }
   walls:
     sheets:
@@ -218,6 +234,10 @@
   chance: 0.6
   joins: []
   size: { width: [8, 8], height: [8, 8] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: {}
   walls:
     sheets:
@@ -276,6 +296,10 @@
   chance: 1
   joins: []
   size: null
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.6, ransacked: 0.4 }
   walls:
     sheets:
@@ -349,6 +373,10 @@
   chance: 1
   joins: []
   size: { width: [8, 8], height: [8, 8] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: {}
   walls:
     sheets:
@@ -397,6 +425,10 @@
   chance: 1
   joins: []
   size: null
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.6, ransacked: 0.4 }
   walls:
     sheets:
@@ -478,6 +510,10 @@
   chance: 0.8
   joins: []
   size: { width: [8, 8], height: [8, 8] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: {}
   walls:
     sheets:
@@ -537,6 +573,10 @@
   chance: 1
   joins: []
   size: null
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.5, ransacked: 0.5 }
   walls:
     sheets:
@@ -626,6 +666,10 @@
   chance: 1
   joins: []
   size: { width: [7, 9], height: [6, 6] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { overgrown: 0.6, collapsed: 0.4 }
   walls:
     sheets:  # TODO(art): mossy temple-stone interior wall material (crypt-stone / stone are the stand-ins); indoor-rooms-temple-stone interior wall sheet
@@ -686,6 +730,10 @@
   chance: 1
   joins: []
   size: { width: [7, 9], height: [6, 6] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { overgrown: 0.6, collapsed: 0.4 }
   walls:
     sheets:  # TODO(art): mossy temple-stone interior wall material (crypt-stone / stone are the stand-ins); indoor-rooms-temple-stone interior wall sheet
@@ -746,6 +794,10 @@
   chance: 1
   joins: []
   size: { width: [7, 9], height: [6, 6] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { collapsed: 1 }
   walls:
     sheets:  # TODO(art): mossy temple-stone interior wall material (crypt-stone / stone are the stand-ins); indoor-rooms-temple-stone interior wall sheet
@@ -803,6 +855,10 @@
   chance: 1
   joins: []
   size: null
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { overgrown: 0.6, collapsed: 0.4 }
   walls:
     sheets:  # TODO(art): mossy temple-stone interior wall material (crypt-stone / stone are the stand-ins); indoor-rooms-temple-stone interior wall sheet
@@ -868,6 +924,10 @@
   chance: 1
   joins: []
   size: { width: [7, 9], height: [9, 12] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.5, collapsed: 0.5 }
   walls:
     sheets:
@@ -931,6 +991,10 @@
   chance: 1
   joins: []
   size: { width: [3, 3], height: [5, 8] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.5, collapsed: 0.5 }
   walls:
     sheets:
@@ -989,6 +1053,10 @@
   chance: 1
   joins: []
   size: { width: [3, 3], height: [2, 2] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.5, collapsed: 0.5 }
   walls:
     sheets:
@@ -1050,6 +1118,10 @@
   chance: 0.6
   joins: []
   size: { width: [7, 9], height: [6, 6] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
   walls:
     sheets:
@@ -1114,6 +1186,10 @@
   chance: 0.5
   joins: []
   size: { width: [3, 3], height: [6, 6] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.45, robbed: 0.35, desecrated: 0.2 }
   walls:
     sheets:
@@ -1172,6 +1248,10 @@
   chance: 0.9
   joins: []
   size: { width: [7, 7], height: [7, 7] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: {}
   walls:
     sheets:
@@ -1226,6 +1306,10 @@
   chance: 1
   joins: []
   size: { width: [7, 7], height: [7, 8] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.55, ransacked: 0.45 }
   walls:
     sheets:
@@ -1279,6 +1363,10 @@
   chance: 1
   joins: []
   size: { width: [4, 4], height: [4, 5] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.55, ransacked: 0.45 }
   walls:
     sheets:
@@ -1328,6 +1416,10 @@
   chance: 1
   joins: []
   size: { width: [4, 4], height: [3, 3] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.55, ransacked: 0.45 }
   walls:
     sheets:
@@ -1379,6 +1471,10 @@
   chance: 0.5
   joins: []
   size: { width: [8, 8], height: [8, 8] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: {}
   walls:
     sheets:
@@ -1437,6 +1533,10 @@
   chance: 1
   joins: []
   size: { width: [6, 7], height: [7, 7] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.6, ransacked: 0.4 }
   walls:
     sheets:
@@ -1490,6 +1590,10 @@
   chance: 1
   joins: []
   size: { width: [3, 3], height: [4, 4] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.6, ransacked: 0.4 }
   walls:
     sheets:
@@ -1538,6 +1642,10 @@
   chance: 1
   joins: []
   size: { width: [3, 3], height: [3, 3] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.6, ransacked: 0.4 }
   walls:
     sheets:
@@ -1588,6 +1696,10 @@
   chance: 0.6
   joins: []
   size: { width: [8, 8], height: [8, 8] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: {}
   walls:
     sheets:
@@ -1646,6 +1758,10 @@
   chance: 1
   joins: []
   size: { width: [10, 10], height: [7, 7] }
+  plan: ''
+  planParams: null
+  near: []
+  storey: null
   skins: { abandoned: 0.5, ransacked: 0.5 }
   walls:
     sheets:

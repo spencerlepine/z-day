@@ -1,0 +1,25 @@
+{
+  "name": "z-day-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Capacitor iOS/Android wrapper for Z-Day. Self-contained — delete this folder to drop mobile support.",
+  "scripts": {
+    "build:game": "npm --prefix ../.. run release",
+    "build:android": "npm run build:game && node scripts/build-mobile.mjs android",
+    "build:ios": "npm run build:game && node scripts/build-mobile.mjs ios",
+    "sync": "npm run build:game && npx cap sync",
+    "open:android": "npx cap open android",
+    "open:ios": "npx cap open ios",
+    "icons": "./scripts/gen-icons.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.5.3",
+    "@capacitor/ios": "^8.5.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.3"
+  }
+}

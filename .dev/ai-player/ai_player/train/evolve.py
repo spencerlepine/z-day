@@ -137,7 +137,7 @@ def train(cfg: dict, run: str, generations: int | None = None) -> None:
                     for _ in range(pop["size"] - 1 - fresh)
                 ] + [init_params(sizes, rng) for _ in range(fresh)]
             if sigma != pop["mutation_sigma"] or fresh:
-                print(f"  no new top score since generation {plateau['generation']}: sigma {sigma:.4f}, {fresh} fresh random members")
+                print(f"  no new top score (target {plateau['fitness']:.3f}) since generation {plateau['generation']}: sigma {sigma:.4f}, {fresh} fresh random members")
             started = time.monotonic()
             games = pop["games_per_member"]
             played: list[list[dict]] = [[] for _ in members]

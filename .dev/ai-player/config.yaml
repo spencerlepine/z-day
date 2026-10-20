@@ -16,14 +16,14 @@ population:
   size: 25                  # the parent unchanged + size-1 mutated copies
   selection: copy_best      # copy_best | top_k (mean of the top_k members' weights)
   top_k: 5
-  games_per_member: 1       # each member's fitness is the mean over this many fresh games
+  games_per_member: 3       # each member's fitness is the mean over this many fresh games
   mutation_sigma: 0.02      # stddev of the noise added to every weight
   adaptive:                 # when the top generation score stalls: more noise, plus a catastrophe
     enabled: true
     patience: 20            # generations without a new top score per step
     sigma_factor: 1.5       # mutation_sigma grows by this each step; back to base on a new top score
     sigma_max: 0.08
-    catastrophe_fraction: 0.9   # at each step, this share of the members are fresh random agents; 0 = off
+    catastrophe_fraction: 0.3   # at each step, this share of the members are fresh random agents; 0 = off
 
 network:
   hidden: [32, 32]
@@ -47,7 +47,7 @@ episode:
 fitness:                    # minutes alive + w_rooms*(rooms - 1) + w_tiles*tiles + w_kills*kills + w_items*items - w_idle*idle minutes - w_frozen*(ended frozen)
   w_rooms: 5.0             # rooms past the starting one; 1 new room = 5 minutes survived, so exploring beats hiding until starving
   w_tiles: 0.01            # per unique (room, tile) stepped on; laps in one room stop paying after one pass
-  w_idle: 0.5              # per minute standing in one spot past 5 s; < 1 so fighting in place still beats hiding
+  w_idle: 1.5              # per minute standing in one spot past 5 s; < 1 so fighting in place still beats hiding
   w_frozen: 5.0            # flat, when the episode ends frozen (a menu left open): hiding scores below playing
   w_kills: 0.25
   w_items: 0.1

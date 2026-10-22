@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "schema_version": 1,
+    "observation_sizes": {
+      "tile_grid": 15,
+      "entity_slots": 16,
+      "inventory_slots": 128,
+      "weapon_slots": 5,
+      "debuff_flags": 16
+    },
+    "buttons": [
+      "A",
+      "B",
+      "X",
+      "Y",
+      "L",
+      "R",
+      "ZL",
+      "ZR",
+      "PLUS",
+      "MINUS"
+    ],
+    "dpad": [
+      "none",
+      "up",
+      "down",
+      "left",
+      "right",
+      "up_left",
+      "up_right",
+      "down_left",
+      "down_right"
+    ],
+    "tile_categories": [
+      "floor",
+      "wall",
+      "water",
+      "door_open",
+      "door_locked",
+      "fence_locked",
+      "bed",
+      "chest",
+      "hazard",
+      "placed_object",
+      "unknown"
+    ],
+    "entity_categories": [
+      "none",
+      "enemy",
+      "boss",
+      "animal",
+      "dog_wild",
+      "dog_tamed",
+      "ground_item",
+      "interactable",
+      "placed_object"
+    ],
+    "item_categories": [
+      "none",
+      "food",
+      "medicine",
+      "bandage",
+      "melee",
+      "firearm",
+      "ammo",
+      "throwable",
+      "tool",
+      "key",
+      "buildable",
+      "armor",
+      "other"
+    ],
+    "debuff_categories": [
+      "bleeding",
+      "starving",
+      "burning",
+      "poisoned",
+      "shocked",
+      "slowed",
+      "other",
+      "chilled",
+      "overheated",
+      "irradiated"
+    ],
+    "menu_surfaces": [
+      "none",
+      "inventory",
+      "chest",
+      "map",
+      "pause",
+      "dialog",
+      "build",
+      "mounted",
+      "dead"
+    ],
+    "menu_cursor_regions": [
+      "none",
+      "grid",
+      "armor_row",
+      "weapon_row",
+      "chest_grid",
+      "chest_inventory",
+      "list"
+    ],
+    "input_modes": [
+      "gameplay",
+      "inventory",
+      "pause",
+      "dialog",
+      "map",
+      "mounted"
+    ],
+    "inventory_sub_modes": [
+      "none",
+      "default",
+      "item_action",
+      "slot_select"
+    ],
+    "facings": [
+      "down",
+      "up",
+      "left",
+      "right",
+      "down_left",
+      "down_right",
+      "up_left",
+      "up_right"
+    ]
+  },
+  "network": {
+    "sizes": [
+      841,
+      32,
+      32,
+      19
+    ],
+    "activation": "tanh"
+  },
+  "encoder_version": 2,
+  "action_repeat": 6,
+  "governor": {
+    "enabled": true,
+    "rate": 5.0,
+    "burst": 3,
+    "reversal_cooldown_ticks": 10
+  },
+  "run": "main",
+  "promoted_at": "2026-10-22T01:19:07+00:00",
+  "game_commit": "88b1db8c-dirty",
+  "generation": 1570,
+  "fitness": 31.0628,
+  "max_ticks": 216000
+}

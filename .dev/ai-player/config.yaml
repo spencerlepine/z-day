@@ -47,7 +47,7 @@ episode:
 fitness:                    # minutes alive + w_rooms*(rooms - 1) + w_tiles*tiles + w_kills*kills + w_items*items - w_idle*idle minutes - w_frozen*(ended frozen)
   w_rooms: 5.0             # rooms past the starting one; 1 new room = 5 minutes survived, so exploring beats hiding until starving
   w_tiles: 0.01            # per unique (room, tile) stepped on; laps in one room stop paying after one pass
-  w_idle: 1.5              # per minute standing in one spot past 5 s; < 1 so fighting in place still beats hiding
+  w_idle: 1.5              # per minute standing in one spot past 5 s; > 1 so standing still loses score
   w_frozen: 5.0            # flat, when the episode ends frozen (a menu left open): hiding scores below playing
   w_kills: 0.25
   w_items: 0.1

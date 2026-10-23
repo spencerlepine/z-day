@@ -84,7 +84,9 @@ export class ChooseSlotScreenUI implements Screen {
 			body: `
         <div class="ui-menu">
           ${slotButtons}
-          ${import.meta.env.DEV ? menuEntryHtml({ label: 'Demo World', data: { action: 'demo' } }) : ''}
+          ${/* TEMP: Demo World shown in production builds too. Original dev-only gate:
+          import.meta.env.DEV ? menuEntryHtml({ label: 'Demo World', data: { action: 'demo' } }) : '' */
+					menuEntryHtml({ label: 'Demo World', data: { action: 'demo' } })}
           ${menuEntryHtml({ label: 'Back', data: { action: 'back' }, variant: ButtonVariant.BACK })}
         </div>`,
 		});

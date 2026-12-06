@@ -1,3 +1,10 @@
+(Done) Keyboard
+(Done) Nintendo Switch JoyCons Pair (dual mode, never single)
+Steam Deck
+XBox Controller
+Playstation Controller
+Nintendo Switch Pro controller
+
 ## Launch Blockers
 
 - Finish ALL indoor rooms - git commit -m 'v0.7.8: build all indoor rooms in map v2'

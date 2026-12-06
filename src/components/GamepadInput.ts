@@ -64,6 +64,14 @@ export const GAMEPAD_BUTTON_CONTROLS: Readonly<Record<number, Control>> = {
 	16: Button.PLUS, // Home (some browsers expose this instead of +)
 };
 
+/** Face buttons as the fused Joy-Con pad reports them in the browser's standard mapping. */
+const FUSED_JOYCON_FACE_BUTTONS: Readonly<Record<number, Button>> = {
+	0: Button.B,
+	1: Button.A,
+	2: Button.Y,
+	3: Button.X,
+};
+
 /** The pre-game screens don't read ZL's key and the keyboard has no ZR, so they send L/R's keys, as they always have. */
 const SYNTHETIC_ALIASES: Partial<Record<Control, Control>> = {
 	[Button.ZL]: Button.L,
@@ -79,8 +87,17 @@ const STICK_DEADZONE = 0.5;
 
 /** What `gamepadControls` reads from one pad. */
 export interface PadState {
+	id?: string;
 	buttons: readonly { pressed: boolean }[];
 	axes: readonly number[];
+}
+
+/** The OS exposes a fused Joy-Con pair and one of its individual halves as separate pads. */
+function isJoyConPair(pads: readonly PadState[]): boolean {
+	return (
+		pads.some((pad) => /Joy-Con L\+R/i.test(pad.id ?? '')) &&
+		pads.some((pad) => /Joy-Con \(L\/R\)/i.test(pad.id ?? ''))
+	);
 }
 
 /**
@@ -89,11 +106,22 @@ export interface PadState {
  * reachable from both the D-pad and the stick is a single entry, so it can't double-fire.
  */
 export function gamepadControls(pads: Iterable<PadState>): Set<Control> {
+	const states = [...pads];
+	const joyConPair = isJoyConPair(states);
 	const held = new Set<Control>();
-	for (const pad of pads) {
+	for (const pad of states) {
 		pad.buttons.forEach((button, index) => {
 			if (!button.pressed) return;
-			const control = GAMEPAD_BUTTON_CONTROLS[index];
+			const individualJoyCon = /Joy-Con \(L\/R\)/i.test(pad.id ?? '');
+			// The individual half echoes the fused pad's face buttons, so use only the
+			// fused pad's face signals. Its standard mapping labels each physical face
+			// button as its opposite (A↔B, X↔Y), which we normalize here.
+			if (joyConPair && individualJoyCon && index < 4) return;
+			const fusedJoyConFaceButton =
+				joyConPair && /Joy-Con L\+R/i.test(pad.id ?? '') && index < 4;
+			const control = fusedJoyConFaceButton
+				? FUSED_JOYCON_FACE_BUTTONS[index]
+				: GAMEPAD_BUTTON_CONTROLS[index];
 			if (control) held.add(control);
 		});
 		const x = pad.axes[AXIS_LEFT_X] ?? 0;
@@ -192,7 +220,9 @@ export class GamepadInput {
 				});
 			}
 		}
-		return gamepadControls(pads);
+		return gamepadControls(
+			pads.map((pad) => ({ id: pad.id, buttons: pad.buttons, axes: pad.axes })),
+		);
 	}
 
 	/**

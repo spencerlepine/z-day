@@ -61,6 +61,7 @@ import {
 	PLAYER_SPRINT,
 	PLAYER_RUN_GAIT,
 	PLAYER_STATS,
+	PLAYER_MOVEMENT,
 	PLAYER_WALK_GAIT,
 	PLAYER_WALK_SOUND,
 	PLAYER_WALK_PITCH_VARIATION,
@@ -172,6 +173,10 @@ export class PlayerSystem {
 	 * Deliberately not persisted: sprinting is transient presentation-adjacent state.
 	 */
 	private sprinting = false;
+	/** Ordinary ground velocity; roll motion is scripted separately and never inherits it. */
+	private velocityX = 0;
+	private velocityY = 0;
+	private sprintStartBoostRemaining = 0;
 	private moveSpeedScale: () => number = () => 1;
 	private miscHeldTime = 0;
 	/**
@@ -333,6 +338,8 @@ export class PlayerSystem {
 		this.rolling = false;
 		this.rollRemaining = 0;
 		this.rollElapsed = 0;
+		this.velocityX = 0;
+		this.velocityY = 0;
 		// A sprint is dropped alongside the roll: the same non-gameplay transitions (menu,
 		// death, map change) that must not leave a roll running must not leave a sprint
 		// running either. `miscHeldTime` is left alone so a roll that ends naturally with the
@@ -638,14 +645,48 @@ export class PlayerSystem {
 				((u1 - u0) * (1 + k) - k * (u1 * u1 - u0 * u0));
 		}
 
+		// Normalize digital diagonals while preserving analog stick magnitude. Without this,
+		// pressing two directions moves √2 faster than pressing one.
+		const inputLength = Math.hypot(movement.x, movement.y);
+		const inputScale = inputLength > 1 ? 1 / inputLength : 1;
+		const targetX = movement.x * inputScale * moveSpeed;
+		const targetY = movement.y * inputScale * moveSpeed;
+		if (this.rolling || this.anchored) {
+			this.velocityX = 0;
+			this.velocityY = 0;
+		} else {
+			const deltaX = targetX - this.velocityX;
+			const deltaY = targetY - this.velocityY;
+			const deltaLength = Math.hypot(deltaX, deltaY);
+			const sprintBoost = this.sprinting && this.sprintStartBoostRemaining > 0;
+			const response =
+				inputLength > 0
+					? PLAYER_MOVEMENT.acceleration *
+					  (sprintBoost
+							? PLAYER_MOVEMENT.sprintStartAccelerationMultiplier
+							: 1)
+					: PLAYER_MOVEMENT.braking;
+			if (this.sprinting) {
+				this.sprintStartBoostRemaining = Math.max(
+					0,
+					this.sprintStartBoostRemaining - dt,
+				);
+			} else {
+				this.sprintStartBoostRemaining = 0;
+			}
+			const maxChange = response * dt;
+			const changeScale = deltaLength > maxChange ? maxChange / deltaLength : 1;
+			this.velocityX += deltaX * changeScale;
+			this.velocityY += deltaY * changeScale;
+		}
 		const velocity = this.rolling
 			? {
 					x: this.rollDirX * rollStep,
 					y: this.rollDirY * rollStep,
 				}
 			: {
-					x: movement.x * moveSpeed * dt,
-					y: movement.y * moveSpeed * dt,
+					x: this.velocityX * dt,
+					y: this.velocityY * dt,
 				};
 
 		const playerBox = {
@@ -686,6 +727,12 @@ export class PlayerSystem {
 					this.tileColliderBuf,
 					hardBodies,
 				);
+		// A blocked axis must not retain hidden momentum that instantly pushes against the wall
+		// on the next frame. Keep the other axis so collision sliding remains responsive.
+		if (!this.rolling && !this.anchored) {
+			if (Math.abs(resolved.x - velocity.x) > 0.001) this.velocityX = 0;
+			if (Math.abs(resolved.y - velocity.y) > 0.001) this.velocityY = 0;
+		}
 
 		if (resolved.x !== 0 || resolved.y !== 0) {
 			player.setPosition(player.x + resolved.x, player.y + resolved.y);
@@ -890,6 +937,7 @@ export class PlayerSystem {
 	 * a sprint runs on whatever the pool has left. This is what drains and refills that pool.
 	 */
 	private updateSprintState(movement: { x: number; y: number }, dt: number) {
+		const wasSprinting = this.sprinting;
 		if (!this.input.isActive(Action.MISC) || player.stamina?.isExhausted) {
 			this.miscHeldTime = 0;
 			this.sprintHoldGranted = false;
@@ -923,6 +971,11 @@ export class PlayerSystem {
 				this.sprintHoldGranted = false;
 				this.sprinting = false;
 			}
+		}
+		if (this.sprinting && !wasSprinting) {
+			this.sprintStartBoostRemaining = PLAYER_MOVEMENT.sprintStartBoostDuration;
+		} else if (!this.sprinting) {
+			this.sprintStartBoostRemaining = 0;
 		}
 	}
 

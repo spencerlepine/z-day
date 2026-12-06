@@ -1,3 +1,4 @@
+Heart indicator when taming a dog
 (Done) Keyboard
 (Done) Nintendo Switch JoyCons Pair (dual mode, never single)
 Steam Deck

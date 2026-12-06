@@ -36,12 +36,22 @@ export const PLAYER_STATS = {
 	attackCooldown: 0.5,
 	// Bare fists: 12 damage/s, under every weapon (commons deal 20-30/s), so the first pickup is an upgrade.
 	damage: 6,
-	speed: 60,
-	// speed: 100,
+	speed: 72,
 	hitboxW: 14,
 	hitboxH: 10,
 	hitboxOffsetX: 9,
 	hitboxOffsetY: 19,
+};
+
+/** Ground response for ordinary walking and sprinting. Speeds are world units/second. */
+export const PLAYER_MOVEMENT = {
+	/** Acceleration toward the requested direction; 600 reaches walk speed in ~0.1s. */
+	acceleration: 600,
+	/** Stronger release braking keeps stops crisp while giving movement a little weight. */
+	braking: 900,
+	/** Briefly helps the player reach running speed when a sprint starts. */
+	sprintStartAccelerationMultiplier: 1.5,
+	sprintStartBoostDuration: 0.14,
 };
 
 /**
